@@ -421,7 +421,7 @@ public class MainActivity extends Activity {
     }
 
     /* ================= مدقق التجويد على المعالج: two lanes (0 = judge a piece, 1 = follow the reader) ================= */
-    volatile TajweedEngine tj;
+    volatile TajweedEngine tj, tjP;
     volatile boolean tjLoading = false;
     final ExecutorService tjJudge = Executors.newSingleThreadExecutor(), tjFollow = Executors.newSingleThreadExecutor();
     void tjEmit(String type, String payload) {
@@ -449,8 +449,11 @@ public class MainActivity extends Activity {
                     if (!tmp.renameTo(f)) throw new Exception("rename");
                 }
                 int cores = Runtime.getRuntime().availableProcessors();
+                /* two sessions: the judge gets the cores, the pointer a lane of its own — neither waits for the other */
                 tj = new TajweedEngine(f.getAbsolutePath(), Math.max(1, Math.min(4, cores - 1)));
-                tjEmit("ready", String.valueOf(cores));
+                try { tjP = new TajweedEngine(f.getAbsolutePath(), 1); } catch (Throwable e) { tjP = tj; }
+                String ver = ""; try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+                tjEmit("ready", cores + "|" + ver);
             } catch (Throwable e) { tjEmit("error", String.valueOf(e)); }
             finally { tjLoading = false; }
         });
@@ -460,6 +463,8 @@ public class MainActivity extends Activity {
         /** the page asks the app to run the tajweed model natively */
         @JavascriptInterface
         public boolean tjNative() { return true; }
+        @JavascriptInterface
+        public String appVersion() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
         @JavascriptInterface
         public void tjInit(String ver) { tjStart(ver == null ? "1" : ver); }
         /** mel: base64 of 80 × T little-endian floats */
@@ -471,7 +476,7 @@ public class MainActivity extends Activity {
                     byte[] b = Base64.decode(melB64, Base64.NO_WRAP);
                     float[] mel = new float[b.length / 4];
                     java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(mel);
-                    String r = tj.run(mel, T, nSamples);
+                    String r = (lane == 1 && tjP != null ? tjP : tj).run(mel, T, nSamples);
                     tjEmit("heard", id + "|" + r);
                 } catch (Throwable e) { tjEmit("fail", id + "|" + e); }
             });
