@@ -3604,11 +3604,13 @@ function renderFathView(host){S.fath=S.fath||{seen:{},pos:{},rate:1};const F=S.f
   fathMarks(host);fathPlay(host,Math.min(F.last||0,FATH.length-1),false)}
 function stopFath(){const v=document.getElementById("ftV");if(v)try{v.pause()}catch(e){}const f=document.querySelector("#ftW iframe");if(f)f.src="about:blank"}
 /* ================= التسميع: الطالب يقرأ، والبرنامج يتابع كلمةً كلمة ويُظهر الأخطاء والمتروك وينبّه عليها ================= */
+let QHAFS=null,QHLOAD=null;function loadHafs(){if(QHAFS)return Promise.resolve(QHAFS);if(QHLOAD)return QHLOAD;QHLOAD=fetch("quran-hafs-match.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{QHAFS=d.surahs;return QHAFS}).catch(()=>{QHLOAD=null;return null});return QHLOAD}
 const TS={on:false,eng:null,rec:null,W:[],base:0,tent:null,alerted:{},s:1,a0:1,a1:7,t0:0,done:false};
 function tsN(w,keepDagger){w=String(w||"");w=keepDagger?w.replace(/ٰ/g,""):w.replace(/ٰ/g,"ا");return w.replace(/[ً-ٟۖ-ۭـ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"").replace(/[^ء-ي]/g,"")}
 function tsLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){c[0]=i;for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));[p,c]=[c,p]}return p[n]}
-function tsSim(r,w){const f=(a,b)=>{if(!a||!b)return 0;return 1-tsLev(a,b)/Math.max(a.length,b.length)};let s=Math.max(f(r,w.n),f(r,w.n2));
-  if(s<1){const r2=r.replace(/^(و|ف)/,""),w2=w.n.replace(/^(و|ف)/,"");if(r2!==r||w2!==w.n)s=Math.max(s,f(r2,w2)*.92)}return s}
+function tsSim(r,w){if(!r||!w.n)return 0;if(r===w.n)return 1;const s=1-tsLev(r,w.n)/Math.max(r.length,w.n.length);
+  /* the same consonants with a long vowel added or dropped (ملك / مالك، يخدعون / يخادعون) is another reading, not Hafs */
+  const k=x=>x.replace(/[اوي]/g,"");if(k(r)===k(w.n))return Math.min(s,.5);return s}
 function tsTH(w){return w.n.length<=2?.99:w.n.length<=3?.66:.7}
 /* align heard words R with the expected words from TS.base; free end. Returns ops and the new pointer */
 function tsAlign(R){const W=TS.W,b=TS.base,m=R.length,L=Math.min(W.length-b,m*2+12);if(!m||L<=0)return{ops:[],p:b};
@@ -3642,7 +3644,7 @@ function tsPaint(){const box=document.getElementById("tsText");if(!box)return;co
 function tsBeep(){if(S.tsm&&S.tsm.snd===false)return;try{const C=tsBeep.c||(tsBeep.c=new (window.AudioContext||window.webkitAudioContext)());const t=C.currentTime;[[440,0],[330,.14]].forEach(([f,o])=>{const g=C.createGain(),os=C.createOscillator();os.type="sine";os.frequency.value=f;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.25,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.13);os.connect(g).connect(C.destination);os.start(t+o);os.stop(t+o+.14)})}catch(e){}
   try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
 function tsAlert(i,kind){const w=TS.W[i];if(!w||TS.alerted[i])return;TS.alerted[i]=kind;tsBeep();const c=document.getElementById("tsCard");if(!c)return;
-  c.innerHTML=kind===2?`<b>✗ تنبيه: خطأ في الآية ${ar(w.ay)}</b><span>الصواب: <q>${esc(w.t)}</q></span>${w.h?`<i>سُمع: ${esc(w.h)}</i>`:""}<em>أعد قراءة الكلمة صحيحة</em>`:`<b>↷ تنبيه: تُركت كلمة في الآية ${ar(w.ay)}</b><span><q>${esc(w.t)}</q></span><em>ارجع واقرأها</em>`;
+  c.innerHTML=kind===2?`<b>✗ تنبيه: خطأ في الآية ${ar(w.ay)}</b><span>الصواب على رواية حفص: <q>${esc(w.t)}</q></span>${w.h?`<i>سُمع: ${esc(w.h)}</i>`:""}<em>أعد قراءة الكلمة صحيحة</em>`:`<b>↷ تنبيه: تُركت كلمة في الآية ${ar(w.ay)}</b><span><q>${esc(w.t)}</q></span><em>ارجع واقرأها</em>`;
   c.className="tscard show "+(kind===2?"bad":"skip");clearTimeout(tsAlert.t);tsAlert.t=setTimeout(()=>c.classList.remove("show"),6000);
   const e=document.querySelectorAll("#tsText .tw")[i];if(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}}
 function tsApply(text,final){if(!TS.on&&!final)return;const R=tsWords(text);const {ops,p}=tsAlign(R);const T={};let aligned=0;
@@ -3687,8 +3689,9 @@ function tsFinish(){tsStop(true);const c={1:0,2:0,3:0,4:0};TS.W.forEach(w=>{if(w
 function renderTsLog(){const L=document.getElementById("tsLog");if(!L)return;const A=(S.tsmLog||[]).slice(0,12);
   L.innerHTML=A.length?`<h3>📋 آخر التسميعات</h3><table><tr><th>التاريخ</th><th>الطالب</th><th>السورة</th><th>الآيات</th><th>الدرجة</th><th>أخطاء</th><th>متروكة</th></tr>${A.map(x=>`<tr><td>${new Date(x.d).toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"short"})}</td><td>${esc(x.name||"—")}</td><td>${esc(SURAHS[x.s-1].n)}</td><td>${ar(x.a0)}–${ar(x.a1)}</td><td><b>${ar(x.score)}٪</b></td><td>${ar(x.bad)}</td><td>${ar(x.skip)}</td></tr>`).join("")}</table><button class="btn sm" id="tsClr">🗑️ مسح السجل</button>`:"";
   const c=document.getElementById("tsClr");if(c)c.onclick=()=>{if(!confirm("مسح سجل التسميع كله؟"))return;S.tsmLog=[];save();renderTsLog()}}
-function tsBuild(){const Q=QTEXT[TS.s-1];TS.W=[];for(let a=TS.a0;a<=TS.a1;a++){let t=Q[a-1]||"";let tk=t.split(/\s+/).filter(x=>tsN(x));if(TS.s!==1&&a===1&&tk.slice(0,4).map(x=>tsN(x)).join(" ")==="بسم الله الرحمان الرحيم")tk=tk.slice(4);
-    tk.forEach(x=>TS.W.push({t:x,n:tsN(x),n2:tsN(x,true),ay:a,st:0,h:""}))}
+function tsBuild(){const Q=QTEXT[TS.s-1];const HF=(QHAFS||[])[TS.s-1]||[];const key=TS.s+":"+TS.a0+":"+TS.a1+":"+(QHAFS?1:0);if(!(TS.W.length&&TS.key===key)){TS.key=key;TS.W=[];for(let a=TS.a0;a<=TS.a1;a++){let t=Q[a-1]||"";let tk=t.split(/\s+/).filter(x=>tsN(x)),hk=HF[a-1]&&HF[a-1].length===tk.length?HF[a-1].slice():null;if(TS.s!==1&&a===1&&tk.slice(0,4).map(x=>tsN(x)).join(" ")==="بسم الله الرحمان الرحيم"){tk=tk.slice(4);if(hk)hk=hk.slice(4)}
+    /* compare with the Hafs text in standard spelling (what the recognizer writes); the Uthmani word is what is shown */
+    tk.forEach((x,k)=>{const h=hk?hk[k]:"";TS.W.push({t:x,hs:h,n:h?tsN(h.replace(/\s+/g,"")):tsN(x),ay:a,st:0,h:""})})}}
   const box=document.getElementById("tsText");if(!box)return;let html="",ay=0;TS.W.forEach((w,i)=>{if(w.ay!==ay&&ay)html+=`<span class="tam">﴿${ar(ay)}﴾</span>`;ay=w.ay;html+=`<span class="tw" data-i="${i}">${esc(w.t)}</span> `});html+=`<span class="tam">﴿${ar(ay)}﴾</span>`;
   box.innerHTML=html;box.classList.toggle("hide",!!(S.tsm&&S.tsm.hide));
   box.querySelectorAll(".tw").forEach(e=>e.onclick=()=>{const i=+e.dataset.i,w=TS.W[i];
@@ -3697,7 +3700,7 @@ function tsBuild(){const Q=QTEXT[TS.s-1];TS.W=[];for(let a=TS.a0;a<=TS.a1;a++){l
   tsPaint()}
 function tsJuzOf(s,a){let j=1;JUZ_START.forEach(([s0,a0],k)=>{if(s>s0||(s===s0&&a>=a0))j=k+1});return j}
 function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:true};const T=S.tsm;if(!T.j)T.j=tsJuzOf(T.s||1,T.a0||1);const sup=tsSupport();
-  host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيتابعه البرنامج كلمةً كلمة: الصحيح بالأخضر، والخطأ بالأحمر مع تنبيه وتصحيح، والمتروك بالبرتقالي</span></div></div>
+  host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيتابعه البرنامج كلمةً كلمة على رواية حفص عن عاصم: الصحيح بالأخضر، والخطأ بالأحمر مع تنبيه وتصحيح، والمتروك بالبرتقالي</span></div></div>
    <div class="tsbar"><label>الجزء <select id="tsJ">${Array.from({length:30},(_,k)=>30-k).map(j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":""}</option>`).join("")}</select></label><label>السورة <select id="tsS"></select></label>
      <label>من آية <select id="tsA0"></select></label><label>إلى <select id="tsA1"></select></label>
      <label>الطالب <input id="tsName" list="tsNames" placeholder="اسم الطالب (اختياري)" value="${esc(T.name||"")}"><datalist id="tsNames">${arr(S.names).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
@@ -3714,7 +3717,7 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
     q("#tsS").innerHTML=L.map(x=>`<option value="${x.i}" ${x.i===T.s?"selected":""}>${ar(x.i)}. ${esc(x.n)}${x.whole?"":` (${ar(x.from)}–${ar(x.to)})`}</option>`).join("");
     const lo=cur.from,hi=cur.to;if(T.a0<lo||T.a0>hi)T.a0=lo;if(!T.a1||T.a1>hi||T.a1<T.a0)T.a1=Math.min(hi,T.a0+(hi-lo>20?9:hi));
     const opts=v=>Array.from({length:hi-lo+1},(_,k)=>lo+k).map(a=>`<option value="${a}" ${a===v?"selected":""}>${ar(a)}</option>`).join("");q("#tsA0").innerHTML=opts(T.a0);q("#tsA1").innerHTML=opts(T.a1)};
-  const rebuild=()=>{tsStop(true);TS.s=T.s;TS.a0=T.a0;TS.a1=T.a1;save();loadQuran().then(()=>{tsReset();tsBuild()}).catch(()=>{const b=q("#tsText");if(b)b.innerHTML='<span class="muted">تعذّر تحميل نص المصحف — تأكد من الاتصال ثم أعد فتح القسم</span>'})};
+  const rebuild=()=>{tsStop(true);TS.s=T.s;TS.a0=T.a0;TS.a1=T.a1;save();Promise.all([loadQuran(),loadHafs()]).then(()=>{tsReset();tsBuild()}).catch(()=>{const b=q("#tsText");if(b)b.innerHTML='<span class="muted">تعذّر تحميل نص المصحف — تأكد من الاتصال ثم أعد فتح القسم</span>'})};
   fill();
   q("#tsJ").onchange=e=>{T.j=+e.target.value;T.s=0;fill();rebuild()};
   q("#tsS").onchange=e=>{T.s=+e.target.value;T.a0=0;T.a1=0;fill();rebuild()};
@@ -3726,7 +3729,7 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
   q("#tsGo").onclick=()=>{if(TS.on)tsStop();else tsStart()};
   q("#tsEnd").onclick=()=>{if(!TS.W.length)return;TS.done=true;tsFinish()};
   q("#tsRst").onclick=()=>tsReset();
-  if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)loadQuran().then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
+  if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)Promise.all([loadQuran(),loadHafs()]).then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
 function renderGardenView(host){host.innerHTML="";let G=document.getElementById("gardenBox");
   /* built once and kept: coming back to the garden is instant and the child is where he left */
   if(!G){G=document.createElement("section");G.id="gardenBox";G.className="garden";
