@@ -2594,7 +2594,7 @@ function openReader(s,from,to){mobJump("#mushaf");Object.assign(QR,{pre:"",intro
 function qKeyA(s,a){return `a${s}:${a}`}
 function readerSrc(){const s=QR.s,L=qlib(),r=QR.rec;if(r&&bundleOf(r))return bundleOf(r).ss.includes(s)?"pack":"";if(!r||!L[r])return "";if(arr(L[r].ay&&L[r].ay[s]).length)return "ayah";if(L[r].full&&L[r].full[s])return "file";return ""}
 const tKey=()=>QR.rec+"|"+QR.s;
-function renderReader(host){const s=QR.s,sur=SURAHS[s-1];setTimeout(()=>{const t=document.getElementById("qTsm");if(t)t.onclick=()=>{S.tsm=S.tsm||{};S.tsm.s=s;S.tsm.a0=QR.from||1;S.tsm.a1=QR.to||sur.a;save();try{stopQ()}catch(e){}QR.playing=false;mode="tasmee";renderNav();renderMain();window.scrollTo({top:0})}},0);S.qTimes=S.qTimes||{};S.qAyahs=S.qAyahs||{};
+function renderReader(host){const s=QR.s,sur=SURAHS[s-1];setTimeout(()=>{const t=document.getElementById("qTsm");if(t)t.onclick=()=>{S.tsm=S.tsm||{};S.tsm.s=s;S.tsm.a0=QR.from||1;S.tsm.a1=QR.to||sur.a;S.tsm.j=tsJuzOf(s,S.tsm.a0);save();try{stopQ()}catch(e){}QR.playing=false;mode="tasmee";renderNav();renderMain();window.scrollTo({top:0})}},0);S.qTimes=S.qTimes||{};S.qAyahs=S.qAyahs||{};
   host.innerHTML=`<div class="quran"><div class="foot"><div><h2 style="font-size:1.6rem;font-family:'Amiri Quran','Amiri',serif">سُورَةُ ${esc(sur.n)}</h2><span class="small muted">${ar(sur.a)} آية${QR.from>1||QR.to<sur.a?` · المعروض: الآيات ${ar(QR.from)}–${ar(QR.to)}`:""}</span><button class="btn sm" id="qTsm" title="يقرأ الطالب من حفظه ويتابعه البرنامج" style="margin-inline-start:8px">🎙️ سمّع هذه السورة</button></div>
      <div class="row">${QR.from>1||QR.to<sur.a?`<button class="btn small ghost" id="qrAll">عرض السورة كاملة</button>`:""}<button class="btn small" id="qrBack">→ رجوع إلى السور</button></div></div>
    <div class="qrbar"><div class="modebar"><button data-qv="full" aria-pressed="${QR.view==="full"}">📜 السورة كاملة</button><button data-qv="ayah" aria-pressed="${QR.view==="ayah"}">🔢 آية آية</button></div>
@@ -3695,9 +3695,10 @@ function tsBuild(){const Q=QTEXT[TS.s-1];TS.W=[];for(let a=TS.a0;a<=TS.a1;a++){l
     if(i>=TS.base){/* the teacher moves the starting point here */TS.W.forEach((x,k)=>{if(k>=TS.base&&k<i&&!x.st)x.st=0});TS.base=i;TS.tent=null;TS.tp=null;flash("يتابع التسميع من هذه الكلمة","ok")}
     else{w.st=w.st===1?2:w.st===2?3:w.st===3?4:1;flash(["","✓ صحيحة","✗ خطأ","↷ متروكة","✎ صُحّحت"][w.st],"ok")}tsPaint()});
   tsPaint()}
-function renderTasmeeView(host){S.tsm=S.tsm||{s:1,a0:1,a1:7,hide:false,snd:true};const T=S.tsm;const sup=tsSupport();
+function tsJuzOf(s,a){let j=1;JUZ_START.forEach(([s0,a0],k)=>{if(s>s0||(s===s0&&a>=a0))j=k+1});return j}
+function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:true};const T=S.tsm;if(!T.j)T.j=tsJuzOf(T.s||1,T.a0||1);const sup=tsSupport();
   host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيتابعه البرنامج كلمةً كلمة: الصحيح بالأخضر، والخطأ بالأحمر مع تنبيه وتصحيح، والمتروك بالبرتقالي</span></div></div>
-   <div class="tsbar"><label>السورة <select id="tsS">${SURAHS.map(x=>`<option value="${x.i}" ${x.i===T.s?"selected":""}>${ar(x.i)}. ${esc(x.n)}</option>`).join("")}</select></label>
+   <div class="tsbar"><label>الجزء <select id="tsJ">${Array.from({length:30},(_,k)=>30-k).map(j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":""}</option>`).join("")}</select></label><label>السورة <select id="tsS"></select></label>
      <label>من آية <select id="tsA0"></select></label><label>إلى <select id="tsA1"></select></label>
      <label>الطالب <input id="tsName" list="tsNames" placeholder="اسم الطالب (اختياري)" value="${esc(T.name||"")}"><datalist id="tsNames">${arr(S.names).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
      <label class="tschk"><input type="checkbox" id="tsHide" ${T.hide?"checked":""}> إخفاء الآيات (اختبار الحفظ)</label>
@@ -3709,10 +3710,14 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:1,a0:1,a1:7,hide:false,snd:true}
    <div id="tsRes"></div><div class="tslog" id="tsLog"></div>
    <p class="small muted tsnote">💡 المس كلمة لم يصلها الطالب لتبدأ المتابعة منها، والمس كلمة مقروءة لتغيير حكمها (صحيحة ← خطأ ← متروكة ← صُحّحت) إذا أخطأ البرنامج في السماع. التعرّف على الكلام يحتاج اتصالًا بالإنترنت.</p></section>`;
   const q=x=>host.querySelector(x);
-  const fill=()=>{const n=SURAHS[T.s-1].a;if(T.a0>n)T.a0=1;if(T.a1>n||T.a1<T.a0)T.a1=Math.min(n,T.a0+(n>20?9:n));q("#tsA0").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}" ${i+1===T.a0?"selected":""}>${ar(i+1)}</option>`).join("");q("#tsA1").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}" ${i+1===T.a1?"selected":""}>${ar(i+1)}</option>`).join("")};
+  const fill=()=>{const L=juzSurahs(T.j).slice().reverse();let cur=L.find(x=>x.i===T.s);if(!cur){cur=L[0];T.s=cur.i;T.a0=cur.from;T.a1=0}
+    q("#tsS").innerHTML=L.map(x=>`<option value="${x.i}" ${x.i===T.s?"selected":""}>${ar(x.i)}. ${esc(x.n)}${x.whole?"":` (${ar(x.from)}–${ar(x.to)})`}</option>`).join("");
+    const lo=cur.from,hi=cur.to;if(T.a0<lo||T.a0>hi)T.a0=lo;if(!T.a1||T.a1>hi||T.a1<T.a0)T.a1=Math.min(hi,T.a0+(hi-lo>20?9:hi));
+    const opts=v=>Array.from({length:hi-lo+1},(_,k)=>lo+k).map(a=>`<option value="${a}" ${a===v?"selected":""}>${ar(a)}</option>`).join("");q("#tsA0").innerHTML=opts(T.a0);q("#tsA1").innerHTML=opts(T.a1)};
   const rebuild=()=>{tsStop(true);TS.s=T.s;TS.a0=T.a0;TS.a1=T.a1;save();loadQuran().then(()=>{tsReset();tsBuild()}).catch(()=>{const b=q("#tsText");if(b)b.innerHTML='<span class="muted">تعذّر تحميل نص المصحف — تأكد من الاتصال ثم أعد فتح القسم</span>'})};
   fill();
-  q("#tsS").onchange=e=>{T.s=+e.target.value;T.a0=1;T.a1=0;fill();rebuild()};
+  q("#tsJ").onchange=e=>{T.j=+e.target.value;T.s=0;fill();rebuild()};
+  q("#tsS").onchange=e=>{T.s=+e.target.value;T.a0=0;T.a1=0;fill();rebuild()};
   q("#tsA0").onchange=e=>{T.a0=+e.target.value;if(T.a1<T.a0)T.a1=T.a0;fill();rebuild()};
   q("#tsA1").onchange=e=>{T.a1=+e.target.value;if(T.a1<T.a0)T.a0=T.a1;fill();rebuild()};
   q("#tsName").onchange=e=>{T.name=e.target.value.trim();save()};
