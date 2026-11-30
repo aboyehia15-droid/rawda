@@ -3664,7 +3664,8 @@ function tjDiag(){const e=document.getElementById("tsDiag");if(!e)return;const o
   const pt=TJ.prt?` · المؤشر يتحدث كل ${ar(Math.max(0.6,TJ.pstep*0.02).toFixed(1))} ث`:"";
   const L=TJ.last,mic=TJ.peak!=null?` · أعلى صوت ${ar(Math.round(Math.min(1,TJ.peak*8)*100))}٪ ضجيج ${ar(Math.round(Math.min(1,((TJ.v&&TJ.v.noise)||0)*8)*100))}٪`:"";
   const ls=L?`<br>🔎 آخر مقطع ${ar(L.dur.toFixed(1))} ث · سُمع: «${esc((L.heard||"—").slice(0,40))}${L.heard&&L.heard.length>40?"…":""}» · ${L.err?"خطأ: "+esc(L.err):L.rate!=null?"التطابق "+ar(Math.max(0,Math.round((1-L.rate)*100)))+"٪"+(L.rate>0.5?" (لم يُعرف موضعه)":""):""} <button class="btn sm" id="tsSaveLast">💾 حفظ آخر مقطع</button>`:"";
-  e.innerHTML=`⚙️ ${eng}${sp}${pt}${mic}${TJ.appVer?" · التطبيق "+esc(TJ.appVer):""}${ls}`;e.className="tsdiag"+(TJ.jrt>0.6||(L&&L.rate>0.5)?" warn":"");
+  const cap=TJ.cap?` · الالتقاط ${TJ.cap==="worklet"?"مستقل":"عادي"} · مقاطع ${ar(TJ.npieces||0)}`:"";
+  e.innerHTML=`⚙️ ${eng}${sp}${pt}${mic}${cap}${TJ.appVer?" · التطبيق "+esc(TJ.appVer):""}${ls}`;e.className="tsdiag"+(TJ.jrt>0.6||(L&&L.rate>0.5)?" warn":"");
   const b=document.getElementById("tsSaveLast");if(b)b.onclick=tjSaveLast}
 /* the last piece as a WAV file, so it can be sent for diagnosis */
 function tjSaveLast(){const a=TJ.lastRaw;if(!a){flash("لا يوجد مقطع بعد","err");return}const n=a.length,buf=new ArrayBuffer(44+n*2),d=new DataView(buf);const w=(o,t)=>{for(let i=0;i<t.length;i++)d.setUint8(o+i,t.charCodeAt(i))};
@@ -3713,34 +3714,41 @@ function tjFrame(f){const v=TJ.v;let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i]
   if(v.sil>=15&&L>=100){tjCut(L-v.sil+8,true,true);return}           /* a short pause (0.3 s) after 2 s: stop or not, both are judged */
   if(L>=1000){let q=L-1,m=Infinity;for(let i=L-300;i<L;i++){const e=(v.en[i-1]||0)+v.en[i]+(v.en[i+1]||0);if(e<m){m=e;q=i}}tjCut(q,false,true);return}
   /* live pointer: short overlapping windows of what is being read, on their own thread */
-  if(TJ.pw&&!TJ.peeking&&!(!TJ.native&&TJ.slow&&TJ.pending)&&L-(v.sf||0)>=(TJ.pstep||30))tjStream(v,L)}
+  if(TJ.pw&&!TJ.peeking&&!(TJ.slow&&TJ.pending)&&performance.now()>=(TJ.pnext||0)&&L-(v.sf||0)>=(TJ.pstep||30))tjStream(v,L)}
 function tjStream(v,L){const a=Math.max(0,(v.sf||0)-20),core0=v.sf||0,core1=L-15;if(core1<=core0)return;
   const fr=v.frames.slice(a,L),n=fr.reduce((x,f)=>x+f.length,0),x=new Float32Array(n);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});
   const t0=(core0-a)*0.02,t1=(core1-a)*0.02,gen=v.gen,ts=performance.now(),wd=n/TJ.sr;v.sf=core1;TJ.peeking=true;
-  tjTo16k(x,TJ.sr).then(z=>tjHear(z,TJ.pw)).then(r=>{const took=(performance.now()-ts)/1000;TJ.prt=took;TJ.pstep=Math.min(150,Math.max(30,Math.round(took/0.02*1.15)));tjDiag();if(r.t!=="heard"||!TS.on||TJ.v!==v||v.gen!==gen)return;
+  tjTo16k(x,TJ.sr).then(z=>tjHear(z,TJ.pw)).then(r=>{const took=(performance.now()-ts)/1000;TJ.prt=took;TJ.pstep=Math.min(100,Math.max(30,Math.round(took/0.02*1.15)));TJ.pnext=performance.now()+(TJ.slow?took*2000:0);tjDiag();if(r.t!=="heard"||!TS.on||TJ.v!==v||v.gen!==gen)return;
     let add="";r.heard.split("").forEach((c,i)=>{const t=r.times[i];if(t>=t0&&t<t1)add+=c});v.sh=(v.sh||"")+add;tjPointer(v.sh)}).catch(()=>{}).finally(()=>{TJ.peeking=false})}
 /* the pointer stands on the word being read; the words before it are lit as read — never ahead of the reader */
 function tjPointer(h){if(!TS.TW||TJW.stripLen(h).length<2)return;const from=Math.max(TS.base,(TJ.v&&TJ.v.pbase)||0),loc=TJW.locate(TS.TW,from,h,{back:1,fwd:16});if(!loc||loc.rate>0.6)return;TJ.pend=loc.b;
   const cur=Math.max(TS.base,loc.b-1);if(TS.tp!=null&&cur<TS.tp-1)return;const T={};for(let i=TS.base;i<cur;i++)if(!TS.W[i].st)T[i]=1;TS.tent=T;TS.tp=cur;tsPaint()}
-function tjCut(n,end,open){const v=TJ.v,fr=v.frames.slice(0,n);const L=fr.reduce((a,f)=>a+f.length,0),x=new Float32Array(L);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});
+function tjCut(n,end,open){const v=TJ.v,fr=v.frames.slice(0,n);
+  /* a tap, a cough or a click is not reading: under 0.35 s of voice is dropped */
+  {const th=Math.max(0.0025,v.noise*3);let voiced=0;for(let i=0;i<Math.min(n,v.en.length);i++)if(v.en[i]>th)voiced++;if(voiced<18){if(end){v.inSpeech=false;v.frames=[];v.en=[]}else{v.frames=v.frames.slice(n);v.en=v.en.slice(n)}v.sf=0;v.sh="";v.gen=(v.gen||0)+1;return}}const L=fr.reduce((a,f)=>a+f.length,0),x=new Float32Array(L);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});
   if(end){v.inSpeech=false;v.frames=[];v.en=[]}else{v.frames=v.frames.slice(n);v.en=v.en.slice(n)}v.sf=0;v.sh="";v.gen=(v.gen||0)+1;v.pbase=Math.max(TS.base,TJ.pend||0)
   tjProcess(x,!!open)}
 function tjPeekUnused(fr){const L=fr.reduce((a,f)=>a+f.length,0),x=new Float32Array(L);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});TJ.peeking=true;const sr=TJ.sr;
   tjTo16k(x,sr).then(a=>tjHear(a)).then(r=>{if(r.t!=="heard"||!TS.on||TJ.pending||!TS.TW||TJW.stripLen(r.heard).length<3)return;
     const from=TS.tp!=null&&fr.length>=300?Math.max(TS.base,TS.tp-4):TS.base,loc=TJW.locate(TS.TW,from,r.heard,{back:2,fwd:14});if(!loc||loc.rate>0.55||loc.b<=TS.base)return;
     const T={};for(let i=TS.base;i<loc.b;i++)if(!TS.W[i].st)T[i]=1;TS.tent=T;TS.tp=loc.b;tsPaint()}).catch(()=>{}).finally(()=>{TJ.peeking=false})}
-function tjProcess(raw,openEnd){TJ.pending++;tsStatus("⏳ يحلّل القراءة…");const sr=TJ.sr,openStart=!!TJ.prevOpen;TJ.prevOpen=!!openEnd;
+function tjProcess(raw,openEnd){TJ.npieces=(TJ.npieces||0)+1;TJ.pending++;tsStatus("⏳ يحلّل القراءة…");const sr=TJ.sr,openStart=!!TJ.prevOpen;TJ.prevOpen=!!openEnd;
   TJ.queue=TJ.queue.then(async()=>{const a=await tjTo16k(raw,sr),dur=a.length/16000,t0=performance.now();TJ.lastRaw=a.slice(0);const r=await tjHear(a);TJ.last={dur,heard:r.heard||"",err:r.t!=="heard"?r.msg:""};TJ.jrt=(performance.now()-t0)/1000/Math.max(.5,dur);TJ.slow=TJ.jrt>0.4;tjDiag();if(r.t!=="heard")throw new Error(r.msg);tjJudge(r,{s:openStart,e:!!openEnd})}).catch(e=>{console.warn("tajweed",e);flash("تعذّر تحليل هذا المقطع — أعد قراءته","err")})
     .finally(()=>{TJ.pending--;if(!TJ.pending)tsStatus(TS.on?"🎙️ يستمع… تابع القراءة":TS.done?"✅ انتهى التسميع":"⏸️ متوقف")})}
 async function tjMicStart(){const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   if(!TS.on){st.getTracks().forEach(t=>t.stop());return}
   TJ.stream=st;const C=new (window.AudioContext||window.webkitAudioContext)();TJ.ctx=C;TJ.sr=C.sampleRate;try{await C.resume()}catch(e){}
-  const src=C.createMediaStreamSource(st),P=C.createScriptProcessor(4096,1,1);TJ.proc=P;TJ.src=src;const fl=Math.round(TJ.sr*0.02);let carry=new Float32Array(0);
+  const src=C.createMediaStreamSource(st);TJ.src=src;const fl=Math.round(TJ.sr*0.02);let carry=new Float32Array(0);
   TJ.v={inSpeech:false,speech:0,sil:0,noise:0.003,frames:[],en:[],pre:[],pen:[],sf:0,sh:"",gen:0};
-  P.onaudioprocess=e=>{e.outputBuffer.getChannelData(0).fill(0);if(!TS.on||!TJ.v)return;const x=e.inputBuffer.getChannelData(0),all=new Float32Array(carry.length+x.length);all.set(carry);all.set(x,carry.length);let o=0;while(o+fl<=all.length){tjFrame(all.subarray(o,o+fl));o+=fl}carry=all.slice(o)};
-  src.connect(P);P.connect(C.destination)}
+  const feed=x=>{if(!TS.on||!TJ.v)return;const all=new Float32Array(carry.length+x.length);all.set(carry);all.set(x,carry.length);let o=0;while(o+fl<=all.length){tjFrame(all.subarray(o,o+fl));o+=fl}carry=all.slice(o)};
+  let ok=false;
+  if(C.audioWorklet&&window.AudioWorkletNode){try{
+    const code=`class R extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(4096);this.n=0}process(i){const c=i[0]&&i[0][0];if(c){for(let k=0;k<c.length;k++){this.b[this.n++]=c[k];if(this.n===this.b.length){this.port.postMessage(this.b,[this.b.buffer]);this.b=new Float32Array(4096);this.n=0}}}return true}}registerProcessor("rawda-rec",R)`;
+    const url=URL.createObjectURL(new Blob([code],{type:"application/javascript"}));await C.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+    const N=new AudioWorkletNode(C,"rawda-rec",{numberOfInputs:1,numberOfOutputs:1,channelCount:1});N.port.onmessage=e=>feed(e.data);src.connect(N);N.connect(C.destination);TJ.proc=N;TJ.cap="worklet";ok=true}catch(e){console.warn("worklet",e)}}
+  if(!ok){const P=C.createScriptProcessor(4096,1,1);TJ.proc=P;TJ.cap="sp";P.onaudioprocess=e=>{e.outputBuffer.getChannelData(0).fill(0);feed(e.inputBuffer.getChannelData(0).slice())};src.connect(P);P.connect(C.destination)}}
 function tjMicStop(){const v=TJ.v;if(v&&v.inSpeech&&v.frames.length>30)tjCut(v.frames.length,true,true);TJ.prevOpen=false;TJ.v=null;
-  try{TJ.proc&&(TJ.proc.onaudioprocess=null,TJ.proc.disconnect())}catch(e){}try{TJ.src&&TJ.src.disconnect()}catch(e){}try{TJ.stream&&TJ.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{TJ.ctx&&TJ.ctx.close()}catch(e){}
+  try{if(TJ.proc){TJ.proc.onaudioprocess=null;if(TJ.proc.port)TJ.proc.port.onmessage=null;TJ.proc.disconnect()}}catch(e){}try{TJ.src&&TJ.src.disconnect()}catch(e){}try{TJ.stream&&TJ.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{TJ.ctx&&TJ.ctx.close()}catch(e){}
   TJ.proc=TJ.src=TJ.stream=TJ.ctx=null;const l=document.getElementById("tsLvl");if(l)l.style.width="0"}
 async function tjStart(){if(TS.done||TS.base>=TS.W.length)tsReset(true);TS.on=true;TS.eng="tj";tsBtns();tsPaint();
   try{tsStatus("⏳ يجهّز مدقق التجويد…");await tjInit();const R=await tjRefs(TS.s);TS.TW=TS.W.map(w=>({A:R[w.ay-1],k:w.k}));if(TS.TW.some(x=>!x.A))throw new Error("ref");
