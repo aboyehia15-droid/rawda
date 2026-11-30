@@ -7,21 +7,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
       - run: |
+          mkdir -p probe/wheels probe/model probe/audio
+          pip download -q -d probe/wheels --only-binary=:all: --python-version 313 --platform manylinux_2_17_x86_64 --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --implementation cp \
+             levenshtein pydantic xmltodict fuzzysearch numpy onnxruntime soundfile || echo WHEELFAIL
+          pip download -q -d probe/wheels --no-deps faster-whisper quran-transcript
+          ls probe/wheels
           pip install -q huggingface_hub
-          python - <<'P'
-          from huggingface_hub import list_repo_files, hf_hub_download, HfApi
-          import os,shutil
-          fs=list_repo_files("HisnLabs/tajweed-v2");print(fs)
-          os.makedirs("probe",exist_ok=True)
-          info=HfApi().model_info("HisnLabs/tajweed-v2",files_metadata=True)
-          open("probe/files.txt","w").write("\n".join(f"{s.rfilename} {s.size}" for s in info.siblings))
-          for f in fs:
-              if f.endswith((".py",".md",".json",".txt",".yaml",".yml",".toml",".cfg")) :
-                  p=hf_hub_download("HisnLabs/tajweed-v2",f);d=os.path.join("probe",f);os.makedirs(os.path.dirname(d) or ".",exist_ok=True);shutil.copy(p,d)
-          P
-          pip download -q quran-transcript --no-deps -d probe/qt || echo nopkg
-          pip index versions quran-transcript > probe/qt-versions.txt 2>&1 || true
-          git config user.name bot; git config user.email bot@x; git add probe; git commit -m probe; git push
+          python -c "
+          from huggingface_hub import hf_hub_download;import shutil
+          for f in ['onnx/model-int8.onnx','config.json']: shutil.copy(hf_hub_download('HisnLabs/tajweed-v2',f),'probe/model/'+f.split('/')[-1])"
+          for f in 112001 112002 112003 112004 001001 001002 001003 001004 001005 001006 001007 002004 103001 103002 103003; do
+            curl -sSfL -o probe/audio/alafasy_$f.mp3 https://everyayah.com/data/Alafasy_128kbps/$f.mp3 || echo "miss $f"
+            curl -sSfL -o probe/audio/husary_$f.mp3 https://everyayah.com/data/Husary_64kbps/$f.mp3 || echo "miss h $f"
+          done
+          ls -la probe/audio | head
+          git config user.name bot; git config user.email bot@x; git add probe; git commit -qm "probe assets"; git push
