@@ -1,0 +1,27 @@
+name: probe-tajweed
+on: push
+permissions: {contents: write}
+jobs:
+  p:
+    if: github.ref == 'refs/heads/probe-tajweed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install -q huggingface_hub
+          python - <<'P'
+          from huggingface_hub import list_repo_files, hf_hub_download, HfApi
+          import os,shutil
+          fs=list_repo_files("HisnLabs/tajweed-v2");print(fs)
+          os.makedirs("probe",exist_ok=True)
+          info=HfApi().model_info("HisnLabs/tajweed-v2",files_metadata=True)
+          open("probe/files.txt","w").write("\n".join(f"{s.rfilename} {s.size}" for s in info.siblings))
+          for f in fs:
+              if f.endswith((".py",".md",".json",".txt",".yaml",".yml",".toml",".cfg")) :
+                  p=hf_hub_download("HisnLabs/tajweed-v2",f);d=os.path.join("probe",f);os.makedirs(os.path.dirname(d) or ".",exist_ok=True);shutil.copy(p,d)
+          P
+          pip download -q quran-transcript --no-deps -d probe/qt || echo nopkg
+          pip index versions quran-transcript > probe/qt-versions.txt 2>&1 || true
+          git config user.name bot; git config user.email bot@x; git add probe; git commit -m probe; git push
