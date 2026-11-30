@@ -452,8 +452,8 @@ public class MainActivity extends Activity {
                 /* two sessions: the judge gets the cores, the pointer a lane of its own — neither waits for the other */
                 tj = new TajweedEngine(f.getAbsolutePath(), Math.max(1, Math.min(4, cores - 1)));
                 try { tjP = new TajweedEngine(f.getAbsolutePath(), 1); } catch (Throwable e) { tjP = tj; }
-                String ver = ""; try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
-                tjEmit("ready", cores + "|" + ver);
+                String av = ""; try { av = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception ignored) { }
+                tjEmit("ready", cores + "|" + av);
             } catch (Throwable e) { tjEmit("error", String.valueOf(e)); }
             finally { tjLoading = false; }
         });
@@ -463,8 +463,6 @@ public class MainActivity extends Activity {
         /** the page asks the app to run the tajweed model natively */
         @JavascriptInterface
         public boolean tjNative() { return true; }
-        @JavascriptInterface
-        public String appVersion() { try { return getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { return ""; } }
         @JavascriptInterface
         public void tjInit(String ver) { tjStart(ver == null ? "1" : ver); }
         /** mel: base64 of 80 × T little-endian floats */
