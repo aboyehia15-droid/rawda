@@ -7,22 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
       - run: |
-          mkdir -p probe/wheels probe/model probe/audio
-          true || pip download -q -d probe/wheels --only-binary=:all: --python-version 313 --platform manylinux_2_17_x86_64 --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --implementation cp \
-             levenshtein pydantic xmltodict numpy onnxruntime || echo WHEELFAIL
-          true || pip download -q -d probe/wheels --no-deps --no-binary=:all: fuzzysearch attrs || echo F2
-          true || pip download -q -d probe/wheels --no-deps faster-whisper quran-transcript
-          ls probe/wheels
-          mkdir -p probe/npm && (cd probe/npm && npm pack onnxruntime-web@1.20.1 >/dev/null && ls -la)
-          pip install -q huggingface_hub
-          true || python -c "
-          from huggingface_hub import hf_hub_download;import shutil
-          for f in ['onnx/model-int8.onnx','config.json']: shutil.copy(hf_hub_download('HisnLabs/tajweed-v2',f),'probe/model/'+f.split('/')[-1])"
-          for f in 999999; do :; done
-          for f in 112002 112003 112004 001001 001002 001003 001004 001005 001006 001007 002004 103001 103002 103003; do
-            curl -sSfL -o probe/audio/alafasy_$f.mp3 https://everyayah.com/data/Alafasy_128kbps/$f.mp3 || echo "miss $f"
-            curl -sSfL -o probe/audio/husary_$f.mp3 https://everyayah.com/data/Husary_64kbps/$f.mp3 || echo "miss h $f"
-          done
-          ls -la probe/audio | head
-          git config user.name bot; git config user.email bot@x; git add probe; git commit -qm "probe assets"; git push
+          pip install -q huggingface_hub onnx onnxruntime==1.20.1
+          python - <<'P'
+          from huggingface_hub import hf_hub_download;import shutil,onnx,collections
+          f=hf_hub_download('HisnLabs/tajweed-v2','onnx/model-fp32.onnx')
+          from onnxruntime.quantization import quantize_dynamic, QuantType
+          quantize_dynamic(f,'probe/model/model-web-int8.onnx',op_types_to_quantize=['MatMul','Gemm'],weight_type=QuantType.QInt8)
+          m=onnx.load('probe/model/model-web-int8.onnx');print(collections.Counter(n.op_type for n in m.graph.node))
+          m=onnx.load(hf_hub_download('HisnLabs/tajweed-v2','onnx/model-int8.onnx'));print('orig',collections.Counter(n.op_type for n in m.graph.node))
+          P
+          ls -la probe/model
+          git config user.name bot; git config user.email bot@x; git add probe/model; git commit -qm "web int8"; git push
