@@ -1,0 +1,13 @@
+.gitattributes 1628
+README.md 18225
+assets/banner.png 1444209
+assets/daghia-ai-recite.png 74073
+assets/daghia.webp 324670
+config.json 793
+imam.py 32009
+inference.py 3469
+model.safetensors 82532292
+modeling.py 3674
+onnx/model-fp32.onnx 82523204
+onnx/model-int8.onnx 23173931
+warsh.py 10204
