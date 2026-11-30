@@ -3665,7 +3665,7 @@ function tjInit(){if(TJ.ready)return TJ.ready;
   return TJ.ready}
 function tjHear(audio){return new Promise(res=>{const id=++TJ.id;TJ.cb[id]=res;TJ.worker.postMessage({t:"hear",audio,id,riwaya:0},[audio.buffer])})}
 /* juz 28–30 (surahs 58–114) are kept on the device: changing surah there is instant and needs no internet */
-async function tjKeepLast3(){if(tjKeepLast3.done)return;tjKeepLast3.done=1;for(let s=114;s>=58;s--){if(TS.on)await new Promise(r=>setTimeout(r,1500));try{await tjFetch("tajweed/ref/"+s+".json")}catch(e){tjKeepLast3.done=0;return}}}
+async function tjKeepLast3(){if(tjKeepLast3.done)return;tjKeepLast3.done=1;for(const s of [1].concat(Array.from({length:57},(_,k)=>114-k))){if(TS.on)await new Promise(r=>setTimeout(r,1500));try{await tjFetch("tajweed/ref/"+s+".json")}catch(e){tjKeepLast3.done=0;return}}}
 async function tjRefs(s){if(TJ.refs[s])return TJ.refs[s];const b=await tjFetch("tajweed/ref/"+s+".json");TJ.refs[s]=JSON.parse(new TextDecoder().decode(b));return TJ.refs[s]}
 async function tjTo16k(x,sr){if(sr===16000)return x;const len=Math.ceil(x.length*16000/sr);const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if(!OC){const o=new Float32Array(len);for(let i=0;i<len;i++){const t=i*sr/16000,k=Math.floor(t),f=t-k;o[i]=(x[k]||0)*(1-f)+(x[k+1]||0)*f}return o}
@@ -3796,10 +3796,10 @@ function tsBuild(){const Q=QTEXT[TS.s-1];const HF=(QHAFS||[])[TS.s-1]||[];const 
     if(i>=TS.base){/* the teacher moves the starting point here */TS.W.forEach((x,k)=>{if(k>=TS.base&&k<i&&!x.st)x.st=0});TS.base=i;TS.tent=null;TS.tp=null;flash("يتابع التسميع من هذه الكلمة","ok")}
     else{tsWordPop(i,e);return}tsPaint()});
   tsPaint()}
-function tsJuzOf(s,a){let j=1;JUZ_START.forEach(([s0,a0],k)=>{if(s>s0||(s===s0&&a>=a0))j=k+1});return j}
-function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:true};const T=S.tsm;if(!T.j)T.j=tsJuzOf(T.s||1,T.a0||1);const sup=tsSupport();
+function tsJuzOf(s,a){if(s===1)return 0;let j=1;JUZ_START.forEach(([s0,a0],k)=>{if(s>s0||(s===s0&&a>=a0))j=k+1});return j}
+function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:true};const T=S.tsm;if(T.j==null||T.j==="")T.j=tsJuzOf(T.s||114,T.a0||1);const sup=tsSupport();
   host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيحكم البرنامج على كل كلمة على رواية حفص عن عاصم: الصحيح بالأخضر، والخطأ الجلي (حرف أو حركة) بالأحمر، وملاحظة التجويد (مد، غنة، إخفاء، إدغام، قلقلة) بالبنفسجي، والمتروك بالبرتقالي</span></div></div>
-   <div class="tsbar"><label>الجزء <select id="tsJ">${(()=>{const o=j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":j===28?" (قد سمع)":""}</option>`;return `<optgroup label="الأجزاء الثلاثة الأخيرة">${[30,29,28].map(o).join("")}</optgroup><optgroup label="بقية الأجزاء">${Array.from({length:27},(_,k)=>27-k).map(o).join("")}</optgroup>`})()}</select></label><label>السورة <select id="tsS"></select></label>
+   <div class="tsbar"><label>الجزء <select id="tsJ">${(()=>{const o=j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":j===28?" (قد سمع)":""}</option>`;return `<optgroup label="الفاتحة وعمّ وتبارك وقد سمع"><option value="0" ${T.j===0?"selected":""}>سورة الفاتحة</option>${[30,29,28].map(o).join("")}</optgroup><optgroup label="بقية الأجزاء">${Array.from({length:27},(_,k)=>27-k).map(o).join("")}</optgroup>`})()}</select></label><label>السورة <select id="tsS"></select></label>
      <label>من آية <select id="tsA0"></select></label><label>إلى <select id="tsA1"></select></label>
      <label>الطالب <input id="tsName" list="tsNames" placeholder="اسم الطالب (اختياري)" value="${esc(T.name||"")}"><datalist id="tsNames">${arr(S.names).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
      <label class="tschk"><input type="checkbox" id="tsHide" ${T.hide?"checked":""}> إخفاء الآيات (اختبار الحفظ)</label>
@@ -3812,7 +3812,7 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
    <div id="tsRes"></div><div class="tslog" id="tsLog"></div>
    <p class="small muted tsnote">💡 في «الدقيق» يقرأ الطالب آية ثم يتوقف لحظة، فتُصحَّح الآية كلها مع أحكام التجويد، ويعمل بلا إنترنت بعد تحميله أول مرة. المس كلمة مقروءة لترى ملاحظاتها أو تغيّر حكمها، والمس كلمة لم يصلها الطالب لتبدأ المتابعة منها. البرنامج أداة مساعدة قد تخطئ، والحكم الأخير للمعلم.</p></section>`;
   const q=x=>host.querySelector(x);
-  const fill=()=>{const L=juzSurahs(T.j).slice().reverse();let cur=L.find(x=>x.i===T.s);if(!cur){cur=L[0];T.s=cur.i;T.a0=cur.from;T.a1=0}
+  const fill=()=>{const L=T.j===0?[{...SURAHS[0],from:1,to:7,whole:true}]:juzSurahs(T.j).slice().reverse();let cur=L.find(x=>x.i===T.s);if(!cur){cur=L[0];T.s=cur.i;T.a0=cur.from;T.a1=0}
     q("#tsS").innerHTML=L.map(x=>`<option value="${x.i}" ${x.i===T.s?"selected":""}>${ar(x.i)}. ${esc(x.n)}${x.whole?"":` (${ar(x.from)}–${ar(x.to)})`}</option>`).join("");
     const lo=cur.from,hi=cur.to;if(T.a0<lo||T.a0>hi)T.a0=lo;if(!T.a1||T.a1>hi||T.a1<T.a0)T.a1=Math.min(hi,T.a0+(hi-lo>20?9:hi));
     const opts=v=>Array.from({length:hi-lo+1},(_,k)=>lo+k).map(a=>`<option value="${a}" ${a===v?"selected":""}>${ar(a)}</option>`).join("");q("#tsA0").innerHTML=opts(T.a0);q("#tsA1").innerHTML=opts(T.a1)};
