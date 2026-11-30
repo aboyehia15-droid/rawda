@@ -9,11 +9,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p probe/wheels probe/model probe/audio
-          pip download -q -d probe/wheels --only-binary=:all: --python-version 313 --platform manylinux_2_17_x86_64 --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --implementation cp \
+          true || pip download -q -d probe/wheels --only-binary=:all: --python-version 313 --platform manylinux_2_17_x86_64 --platform manylinux2014_x86_64 --platform manylinux_2_28_x86_64 --implementation cp \
              levenshtein pydantic xmltodict numpy onnxruntime || echo WHEELFAIL
-          pip download -q -d probe/wheels --no-deps --no-binary=:all: fuzzysearch attrs || echo F2
-          pip download -q -d probe/wheels --no-deps faster-whisper quran-transcript
+          true || pip download -q -d probe/wheels --no-deps --no-binary=:all: fuzzysearch attrs || echo F2
+          true || pip download -q -d probe/wheels --no-deps faster-whisper quran-transcript
           ls probe/wheels
+          mkdir -p probe/npm && (cd probe/npm && npm pack onnxruntime-web@1.20.1 >/dev/null && ls -la)
           pip install -q huggingface_hub
           true || python -c "
           from huggingface_hub import hf_hub_download;import shutil
