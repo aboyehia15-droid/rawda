@@ -3664,6 +3664,8 @@ function tjInit(){if(TJ.ready)return TJ.ready;
     w.onmessage=e=>{const m=e.data;const f=TJ.cb[m.id];if(f){delete TJ.cb[m.id];f(m)}}})().catch(e=>{TJ.ready=null;if(TJ.worker)try{TJ.worker.terminate()}catch(x){}TJ.worker=null;throw e});
   return TJ.ready}
 function tjHear(audio){return new Promise(res=>{const id=++TJ.id;TJ.cb[id]=res;TJ.worker.postMessage({t:"hear",audio,id,riwaya:0},[audio.buffer])})}
+/* juz 28–30 (surahs 58–114) are kept on the device: changing surah there is instant and needs no internet */
+async function tjKeepLast3(){if(tjKeepLast3.done)return;tjKeepLast3.done=1;for(let s=114;s>=58;s--){if(TS.on)await new Promise(r=>setTimeout(r,1500));try{await tjFetch("tajweed/ref/"+s+".json")}catch(e){tjKeepLast3.done=0;return}}}
 async function tjRefs(s){if(TJ.refs[s])return TJ.refs[s];const b=await tjFetch("tajweed/ref/"+s+".json");TJ.refs[s]=JSON.parse(new TextDecoder().decode(b));return TJ.refs[s]}
 async function tjTo16k(x,sr){if(sr===16000)return x;const len=Math.ceil(x.length*16000/sr);const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;
   if(!OC){const o=new Float32Array(len);for(let i=0;i<len;i++){const t=i*sr/16000,k=Math.floor(t),f=t-k;o[i]=(x[k]||0)*(1-f)+(x[k+1]||0)*f}return o}
@@ -3797,7 +3799,7 @@ function tsBuild(){const Q=QTEXT[TS.s-1];const HF=(QHAFS||[])[TS.s-1]||[];const 
 function tsJuzOf(s,a){let j=1;JUZ_START.forEach(([s0,a0],k)=>{if(s>s0||(s===s0&&a>=a0))j=k+1});return j}
 function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:true};const T=S.tsm;if(!T.j)T.j=tsJuzOf(T.s||1,T.a0||1);const sup=tsSupport();
   host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيحكم البرنامج على كل كلمة على رواية حفص عن عاصم: الصحيح بالأخضر، والخطأ الجلي (حرف أو حركة) بالأحمر، وملاحظة التجويد (مد، غنة، إخفاء، إدغام، قلقلة) بالبنفسجي، والمتروك بالبرتقالي</span></div></div>
-   <div class="tsbar"><label>الجزء <select id="tsJ">${Array.from({length:30},(_,k)=>30-k).map(j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":""}</option>`).join("")}</select></label><label>السورة <select id="tsS"></select></label>
+   <div class="tsbar"><label>الجزء <select id="tsJ">${(()=>{const o=j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":j===28?" (قد سمع)":""}</option>`;return `<optgroup label="الأجزاء الثلاثة الأخيرة">${[30,29,28].map(o).join("")}</optgroup><optgroup label="بقية الأجزاء">${Array.from({length:27},(_,k)=>27-k).map(o).join("")}</optgroup>`})()}</select></label><label>السورة <select id="tsS"></select></label>
      <label>من آية <select id="tsA0"></select></label><label>إلى <select id="tsA1"></select></label>
      <label>الطالب <input id="tsName" list="tsNames" placeholder="اسم الطالب (اختياري)" value="${esc(T.name||"")}"><datalist id="tsNames">${arr(S.names).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
      <label class="tschk"><input type="checkbox" id="tsHide" ${T.hide?"checked":""}> إخفاء الآيات (اختبار الحفظ)</label>
@@ -3827,7 +3829,7 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
   q("#tsGo").onclick=()=>{if(TS.on)tsStop();else tsStart()};
   q("#tsEnd").onclick=()=>{if(!TS.W.length)return;TS.done=true;tsFinish()};
   q("#tsRst").onclick=()=>tsReset();
-  if(tsEngine()==="tj"){const warm=()=>tjInit().then(()=>tjRefs(T.s)).then(()=>{if(!TS.on)tsStatus("✅ مدقق التجويد جاهز — اضغط «ابدأ التسميع»")}).catch(()=>{});try{window.requestIdleCallback?requestIdleCallback(warm,{timeout:1200}):setTimeout(warm,300)}catch(e){setTimeout(warm,300)}}
+  if(tsEngine()==="tj"){const warm=()=>tjInit().then(()=>tjRefs(T.s)).then(()=>{if(!TS.on)tsStatus("✅ مدقق التجويد جاهز — اضغط «ابدأ التسميع»");tjKeepLast3()}).catch(()=>{});try{window.requestIdleCallback?requestIdleCallback(warm,{timeout:1200}):setTimeout(warm,300)}catch(e){setTimeout(warm,300)}}
   if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)Promise.all([loadQuran(),loadHafs()]).then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
 function renderGardenView(host){host.innerHTML="";let G=document.getElementById("gardenBox");
   /* built once and kept: coming back to the garden is instant and the child is where he left */
