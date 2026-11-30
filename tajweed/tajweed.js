@@ -78,8 +78,8 @@
   function unitsOf(arr, off, w) { return (arr || []).map(u => ({ s: u[0] + off, e: u[1] + off, kind: u[2], golden: u[3], allowed: u[4] ? u[4].split("").map(Number) : [], rule: u[5], char: u[6], word: w })) }
   /* W: the passage words [{A: ayah object, k: index in ayah, last: bool, first: bool, next: bool (a next ayah exists), prev: bool}]
      form of word g in a breath [a, b): start / stop / alone / in context (joined to the neighbouring ayah when needed) */
-  function wordForm(W, g, a, b) {
-    const x = W[g], A = x.A, k = x.k, n = A.b.length, isS = g === a, isE = g === b - 1;
+  function wordForm(W, g, a, b, open) {
+    const x = W[g], A = x.A, k = x.k, n = A.b.length, isS = g === a && !(open && open.s), isE = g === b - 1 && !(open && open.e);
     const ctx = () => { const lo = A.b[k], hi = k + 1 < n ? A.b[k + 1] : A.p.length; return [A.p.slice(lo, hi), A.u.filter(u => u[0] >= lo && u[0] < hi).map(u => [u[0] - lo, u[1] - lo].concat(u.slice(2)))] };
     if (isS && isE) return A.O ? A.O[k] : ctx();
     if (isS) { if (k === n - 1) return A.LS || A.O[k]; return k === 0 ? ctx() : (A.B[k] || ctx()) }   // the breath runs on
@@ -89,10 +89,10 @@
     if (k === n - 1 && A.L) return A.L;
     return ctx();
   }
-  function breath(W, a, b) {
+  function breath(W, a, b, open) {
     let ph = "", spans = [], units = [];
     for (let g = a; g < b; g++) {
-      const [s, u] = wordForm(W, g, a, b); const o = ph.length;
+      const [s, u] = wordForm(W, g, a, b, open); const o = ph.length;
       spans.push([o, o + s.length]); units = units.concat(unitsOf(u, o, g - a)); ph += s;
     }
     return { words: W.slice(a, b).map((x, i) => a + i), phonemes: ph, spans, units, ends: [b - a - 1] };
@@ -108,8 +108,9 @@
     return R;
   }
   /* imam.recited: where the reciter stopped and started again inside one recording */
-  function recited(W, a, b, heard, back = 4, margin = 3) {
-    const cache = {}; const ref = (x, y) => cache[x + ":" + y] || (cache[x + ":" + y] = breath(W, x, y));
+  /* open: {s, e} — the recording was cut where the reciter may not have stopped: that end is read joined (wasl) */
+  function recited(W, a, b, heard, open, back = 4, margin = 3) {
+    const cache = {}; const ref = (x, y) => cache[x + ":" + y] || (cache[x + ":" + y] = breath(W, x, y, open ? { s: !!open.s && x === a, e: !!open.e && y === b } : null));
     const cost = phr => dist(phr.map(([x, y]) => ref(x, y).phonemes).join(""), heard);
     let phr = [[a, b]], best = cost(phr);
     for (let it = 0; it < 6; it++) {

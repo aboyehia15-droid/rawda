@@ -1134,7 +1134,7 @@ document.documentElement.setAttribute("dir","rtl");document.documentElement.setA
 /* ================= helpers ================= */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const ar=n=>Number(n).toLocaleString("ar-SA");
+const AR_NF=(()=>{try{return new Intl.NumberFormat("ar-SA")}catch(e){return null}})(),AR_C=new Map();const ar=n=>{const v=Number(n);if(Number.isInteger(v)&&v>=0&&v<2000){let r=AR_C.get(v);if(r===undefined){r=AR_NF?AR_NF.format(v):v.toLocaleString("ar-SA");AR_C.set(v,r)}return r}return AR_NF?AR_NF.format(v):v.toLocaleString("ar-SA")};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const arr=v=>Array.isArray(v)?v:[];
@@ -1279,7 +1279,7 @@ async function composeLogos(R,L){const load=u=>new Promise(r=>{if(!u)return r(nu
 /* the two logos shared from GitHub (brand/brand.json) are used on every screen unless a screen sets its own */
 async function loadSharedBrand(){try{const r=await fetch("brand/brand.json",{cache:"no-store"});if(!r.ok)return;const d=await r.json();const B=S.brand;if(B.custom)return;
   const ch=B.logoR!==d.right||B.logoL!==d.left||(d.layout&&B.layout!==d.layout&&!B.layoutSet);B.logoR=d.right||"";B.logoL=d.left||"";if(!B.layoutSet)B.layout=d.layout||"sides";if(!B.school&&d.school)B.school=d.school;
-  if(ch||!B.logo){B.logo=await composeLogos(B.logoR,B.logoL)}save();renderBrand()}catch(e){}}
+  if(ch||!B.logo){B.logo=await composeLogos(B.logoR,B.logoL);save();renderBrand()}}catch(e){}}
 function brandBadge(){const B=S.brand;if(!B.logo&&!B.school)return "";return `<div class="badge">${B.logo?`<img src="${B.logo}" alt="">`:""}${B.school?`<span>${esc(B.school)}</span>`:""}</div>`}
 let draftLogo2=null;function showLogoPrev(){$("#sLogoPrev").innerHTML=draftLogo?`<img src="${draftLogo}" alt="الشعار">`:"لا يوجد شعار";const p2=$("#sLogoPrev2");if(p2)p2.innerHTML=draftLogo2?`<img src="${draftLogo2}" alt="الشعار">`:"لا يوجد شعار"}
 let instEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;const b=$("#instBtn");if(b)b.hidden=false;const s2=$("#stInst");if(s2)s2.hidden=false});
@@ -3675,13 +3675,21 @@ function tjFrame(f){const v=TJ.v;let s=0;for(let i=0;i<f.length;i++)s+=f[i]*f[i]
   if(!v.inSpeech){v.pre.push(f.slice());v.pen.push(rms);if(v.pre.length>15){v.pre.shift();v.pen.shift()}
     if(sp){if(++v.speech>=5){v.inSpeech=true;v.frames=v.pre;v.en=v.pen;v.pre=[];v.pen=[];v.sil=0;v.speech=0;tsStatus("🎧 يسمع القراءة…")}}else{v.speech=0;v.noise=v.noise*0.97+rms*0.03}return}
   v.frames.push(f.slice());v.en.push(rms);if(sp)v.sil=0;else v.sil++;
-  if(v.sil>=35&&v.frames.length>45){tjCut(v.frames.length-v.sil+10,true)}
-  else if(v.frames.length>=1200){let q=v.frames.length-1,m=Infinity;for(let i=v.frames.length-300;i<v.frames.length;i++){const e=(v.en[i-1]||0)+v.en[i]+(v.en[i+1]||0);if(e<m){m=e;q=i}}tjCut(q,false)}}
-function tjCut(n,end){const v=TJ.v,fr=v.frames.slice(0,n);const L=fr.reduce((a,f)=>a+f.length,0),x=new Float32Array(L);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});
-  if(end){v.inSpeech=false;v.frames=[];v.en=[]}else{v.frames=v.frames.slice(n);v.en=v.en.slice(n)}
-  tjProcess(x)}
-function tjProcess(raw){TJ.pending++;tsStatus("⏳ يحلّل القراءة…");const sr=TJ.sr;
-  TJ.queue=TJ.queue.then(async()=>{const a=await tjTo16k(raw,sr);const r=await tjHear(a);if(r.t!=="heard")throw new Error(r.msg);tjJudge(r)}).catch(e=>{console.warn("tajweed",e);flash("تعذّر تحليل هذا المقطع — أعد قراءته","err")})
+  const L=v.frames.length;
+  if(v.sil>=30&&L>40){tjCut(L-v.sil+8,true,false);return}           /* a real pause (0.6 s): a stop */
+  if(v.sil>=20&&L>=125){tjCut(L-v.sil+8,true,true);return}           /* a short pause in a long verse: stop or not, both are judged */
+  if(L>=600){let q=L-1,m=Infinity;for(let i=L-200;i<L;i++){const e=(v.en[i-1]||0)+v.en[i]+(v.en[i+1]||0);if(e<m){m=e;q=i}}tjCut(q,false,true);return}
+  /* live pointer: about every second, hear what has been read so far and move the pointer (no judgement yet) */
+  if(sp&&L-(v.peekAt||0)>=50&&!TJ.peeking&&!TJ.pending&&TJ.worker){v.peekAt=L;tjPeek(v.frames.slice(Math.max(0,L-300)))}}
+function tjCut(n,end,open){const v=TJ.v,fr=v.frames.slice(0,n);const L=fr.reduce((a,f)=>a+f.length,0),x=new Float32Array(L);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});
+  if(end){v.inSpeech=false;v.frames=[];v.en=[];v.peekAt=0}else{v.frames=v.frames.slice(n);v.en=v.en.slice(n);v.peekAt=0}
+  tjProcess(x,!!open)}
+function tjPeek(fr){const L=fr.reduce((a,f)=>a+f.length,0),x=new Float32Array(L);let o=0;fr.forEach(f=>{x.set(f,o);o+=f.length});TJ.peeking=true;const sr=TJ.sr;
+  tjTo16k(x,sr).then(a=>tjHear(a)).then(r=>{if(r.t!=="heard"||!TS.on||TJ.pending||!TS.TW||TJW.stripLen(r.heard).length<3)return;
+    const from=TS.tp!=null&&fr.length>=300?Math.max(TS.base,TS.tp-4):TS.base,loc=TJW.locate(TS.TW,from,r.heard,{back:2,fwd:14});if(!loc||loc.rate>0.55||loc.b<=TS.base)return;
+    const T={};for(let i=TS.base;i<loc.b;i++)if(!TS.W[i].st)T[i]=1;TS.tent=T;TS.tp=loc.b;tsPaint()}).catch(()=>{}).finally(()=>{TJ.peeking=false})}
+function tjProcess(raw,openEnd){TJ.pending++;tsStatus("⏳ يحلّل القراءة…");const sr=TJ.sr,openStart=!!TJ.prevOpen;TJ.prevOpen=!!openEnd;
+  TJ.queue=TJ.queue.then(async()=>{const a=await tjTo16k(raw,sr);const r=await tjHear(a);if(r.t!=="heard")throw new Error(r.msg);tjJudge(r,{s:openStart,e:!!openEnd})}).catch(e=>{console.warn("tajweed",e);flash("تعذّر تحليل هذا المقطع — أعد قراءته","err")})
     .finally(()=>{TJ.pending--;if(!TJ.pending)tsStatus(TS.on?"🎙️ يستمع… تابع القراءة":TS.done?"✅ انتهى التسميع":"⏸️ متوقف")})}
 async function tjMicStart(){const st=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
   if(!TS.on){st.getTracks().forEach(t=>t.stop());return}
@@ -3690,7 +3698,7 @@ async function tjMicStart(){const st=await navigator.mediaDevices.getUserMedia({
   TJ.v={inSpeech:false,speech:0,sil:0,noise:0.003,frames:[],en:[],pre:[],pen:[]};
   P.onaudioprocess=e=>{e.outputBuffer.getChannelData(0).fill(0);if(!TS.on||!TJ.v)return;const x=e.inputBuffer.getChannelData(0),all=new Float32Array(carry.length+x.length);all.set(carry);all.set(x,carry.length);let o=0;while(o+fl<=all.length){tjFrame(all.subarray(o,o+fl));o+=fl}carry=all.slice(o)};
   src.connect(P);P.connect(C.destination)}
-function tjMicStop(){const v=TJ.v;if(v&&v.inSpeech&&v.frames.length>30)tjCut(v.frames.length,true);TJ.v=null;
+function tjMicStop(){const v=TJ.v;if(v&&v.inSpeech&&v.frames.length>30)tjCut(v.frames.length,true,true);TJ.prevOpen=false;TJ.v=null;
   try{TJ.proc&&(TJ.proc.onaudioprocess=null,TJ.proc.disconnect())}catch(e){}try{TJ.src&&TJ.src.disconnect()}catch(e){}try{TJ.stream&&TJ.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{TJ.ctx&&TJ.ctx.close()}catch(e){}
   TJ.proc=TJ.src=TJ.stream=TJ.ctx=null;const l=document.getElementById("tsLvl");if(l)l.style.width="0"}
 async function tjStart(){if(TS.done||TS.base>=TS.W.length)tsReset(true);TS.on=true;TS.eng="tj";tsBtns();tsPaint();
@@ -3698,14 +3706,17 @@ async function tjStart(){if(TS.done||TS.base>=TS.W.length)tsReset(true);TS.on=tr
     if(!TS.on)return;await tjMicStart();if(TS.on)tsStatus("🎙️ يستمع… اقرأ الآية ثم توقف لحظة ليصحّحها")}
   catch(e){const nm=(e&&(e.name||""))+" "+(e&&e.message||e);const msg=/NotAllowed|Permission|denied/i.test(nm)?"اسمح للبرنامج باستخدام الميكروفون ثم أعد المحاولة":/NotFound|DevicesNotFound/i.test(nm)?"لم يُعثر على ميكروفون":/HTTP|fetch|Failed/i.test(nm)?"تعذّر تحميل مدقق التجويد — تأكد من الاتصال بالإنترنت أول مرة":"تعذّر تشغيل مدقق التجويد على هذا الجهاز — جرّب «⚡ سريع»";
     flash(msg,"err");tsStop(true);tsStatus("⚠️ "+msg)}}
-function tjJudge(r){const H=r.heard;if(!TS.TW||!window.TJW||TJW.stripLen(H).length<3)return;
-  const loc=TJW.locate(TS.TW,TS.base,H);if(!loc||loc.rate>0.5){tsStatus("🤔 لم أتبيّن موضع القراءة — أعد الآية بوضوح");return}
+function tjJudge(r,open){const H=r.heard;if(!TS.TW||!window.TJW||TJW.stripLen(H).length<3)return;
+  const loc=TJW.locate(TS.TW,TS.base,H);if(!loc||loc.rate>0.5){if(TJW.stripLen(H).length>=8)tsStatus("🤔 لم أتبيّن موضع القراءة — أعد الآية بوضوح");return}
   for(let g=TS.base;g<loc.a;g++){const w=TS.W[g];if(!w.st){w.st=3;w.notes=[{severity:"jali",msg:"لم تُقرأ هذه الكلمة"}]}}
-  const ref=TJW.recited(TS.TW,loc.a,loc.b,H),res=TJW.listen(ref,H,{probs:r.probs,times:r.times,tempo:TJ.tempo,minProb:0.3,minProbJali:0.7});
+  /* where the recording was cut without a clear pause, judge it both ways (stopped / joined) and keep the kinder reading */
+  const opts=[{s:false,e:false}];if(open&&open.s)opts.push({s:true,e:false});if(open&&open.e)opts.slice().forEach(o=>opts.push({s:o.s,e:true}));
+  let res=null,best=Infinity;for(const o of opts){const rr=TJW.listen(TJW.recited(TS.TW,loc.a,loc.b,H,o),H,{probs:r.probs,times:r.times,minProb:0.3,minProbJali:0.7});const c=rr.reduce((t,x)=>t+x.notes.reduce((q,n)=>q+(n.severity==="jali"?2:1),0),0);if(c<best){best=c;res=rr}}
+  {const rr=TJW.listen(TJW.recited(TS.TW,loc.a,loc.b,H,opts[0]),H,{probs:r.probs,times:r.times,tempo:TJ.tempo,minProb:0.3,minProbJali:0.7});if(opts.length===1)res=rr}
   const last={};res.forEach(x=>{last[x.g]=x});let bad=null;const skipped=[];for(let g=TS.base;g<loc.a;g++)if(TS.W[g].st===3)skipped.push(g);
   Object.values(last).forEach(x=>{const w=TS.W[x.g],prev=w.st;let st=x.missing?3:x.jali?2:x.notes.length?5:1;if(st===1&&(prev===2||prev===3||prev===5))st=4;
     w.st=st;w.notes=x.notes;w.madd=x.madd;if(st>=2&&st!==4&&(bad==null||(st===2&&TS.W[bad].st!==2)))bad=x.g});
-  TS.base=Math.max(TS.base,loc.b);tsPaint();
+  TS.base=Math.max(TS.base,loc.b);if(TS.tp!=null&&TS.tp<=TS.base){TS.tp=null;TS.tent=null}else if(TS.tent){for(const k in TS.tent)if(+k<TS.base)delete TS.tent[k]}tsPaint();
   if(bad!=null)tjAlert(bad);else if(skipped.length)tjAlert(skipped[0]);
   if(TS.base>=TS.W.length&&!TS.done){TS.done=true;setTimeout(()=>tsFinish(),1200)}}
 function tjAlert(i){const w=TS.W[i];if(!w)return;tsBeep();const c=document.getElementById("tsCard");if(!c)return;const N=(w.notes||[]).map(n=>n.msg);
@@ -3722,7 +3733,7 @@ function tsWordPop(i,el){const w=TS.W[i];let p=document.getElementById("tsPop");
 
 function tsPaint(){const box=document.getElementById("tsText");if(!box)return;const sp=box.querySelectorAll(".tw");const T=TS.tent||{};
   TS.W.forEach((w,i)=>{const e=sp[i];if(!e)return;const st=i<TS.base?w.st:(T[i]!=null?T[i]:w.st);const tent=i>=TS.base&&T[i]!=null;
-    e.className="tw"+(st?" "+TS_ST[st]:"")+(tent?" tent":"")+(i===(TS.tp!=null?TS.tp:TS.base)&&TS.on?" cur":"");e.title=(w.notes&&w.notes.length?w.notes.map(n=>n.msg).join(" • "):w.h&&st===2?"سُمع: "+w.h:"")});
+    const cn="tw"+(st?" "+TS_ST[st]:"")+(tent?" tent":"")+(i===(TS.tp!=null?TS.tp:TS.base)&&TS.on?" cur":"");if(e.__c!==cn){e.className=cn;e.__c=cn}const ti=(w.notes&&w.notes.length?w.notes.map(n=>n.msg).join(" • "):w.h&&st===2?"سُمع: "+w.h:"");if(e.__t!==ti){e.title=ti;e.__t=ti}});
   const c={1:0,2:0,3:0,4:0,5:0};TS.W.forEach((w,i)=>{const st=i<TS.base?w.st:(T[i]!=null?T[i]:w.st);if(st)c[st]++});
   const q=x=>document.getElementById(x);if(q("tsOk")){q("tsOk").textContent=ar(c[1]);q("tsBad").textContent=ar(c[2]);q("tsSkip").textContent=ar(c[3]);q("tsFix").textContent=ar(c[4]);if(q("tsTaj"))q("tsTaj").textContent=ar(c[5]);q("tsPr").style.width=Math.round(Math.min(TS.tp!=null?TS.tp:TS.base,TS.W.length)*100/Math.max(1,TS.W.length))+"%"}
   const cur=box.querySelector(".tw.cur");if(cur&&TS.on){const r=cur.getBoundingClientRect(),h=box.getBoundingClientRect();if(r.bottom>h.bottom-20||r.top<h.top)cur.scrollIntoView({block:"center",behavior:"smooth"})}}
@@ -3816,6 +3827,7 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
   q("#tsGo").onclick=()=>{if(TS.on)tsStop();else tsStart()};
   q("#tsEnd").onclick=()=>{if(!TS.W.length)return;TS.done=true;tsFinish()};
   q("#tsRst").onclick=()=>tsReset();
+  if(tsEngine()==="tj"){const warm=()=>tjInit().then(()=>tjRefs(T.s)).then(()=>{if(!TS.on)tsStatus("✅ مدقق التجويد جاهز — اضغط «ابدأ التسميع»")}).catch(()=>{});try{window.requestIdleCallback?requestIdleCallback(warm,{timeout:1200}):setTimeout(warm,300)}catch(e){setTimeout(warm,300)}}
   if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)Promise.all([loadQuran(),loadHafs()]).then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
 function renderGardenView(host){host.innerHTML="";let G=document.getElementById("gardenBox");
   /* built once and kept: coming back to the garden is instant and the child is where he left */
