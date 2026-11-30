@@ -51,6 +51,8 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** روضة الدروس: a full-screen window onto the always-updated online program. */
 public class MainActivity extends Activity {
@@ -418,7 +420,62 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* ================= مدقق التجويد على المعالج: two lanes (0 = judge a piece, 1 = follow the reader) ================= */
+    volatile TajweedEngine tj;
+    volatile boolean tjLoading = false;
+    final ExecutorService tjJudge = Executors.newSingleThreadExecutor(), tjFollow = Executors.newSingleThreadExecutor();
+    void tjEmit(String type, String payload) {
+        web.post(() -> web.evaluateJavascript("window.__rawdaTJ&&__rawdaTJ(" + JSONObject.quote(type) + "," + JSONObject.quote(payload == null ? "" : payload) + ")", null));
+    }
+    void tjStart(String ver) {
+        if (tj != null) { tjEmit("ready", ""); return; }
+        if (tjLoading) return;
+        tjLoading = true;
+        tjJudge.execute(() -> {
+            try {
+                File f = new File(getFilesDir(), "tajweed-model-" + ver.replaceAll("[^0-9A-Za-z]", "") + ".onnx");
+                if (!f.exists() || f.length() < 1000000) {
+                    File tmp = new File(getFilesDir(), "tajweed-model.part");
+                    HttpURLConnection c = (HttpURLConnection) new URL(HOME + "tajweed/model.onnx?v=" + ver).openConnection();
+                    c.setConnectTimeout(20000); c.setReadTimeout(60000);
+                    int total = c.getContentLength(), got = 0, lastPct = -1;
+                    try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(tmp)) {
+                        byte[] buf = new byte[65536]; int n;
+                        while ((n = in.read(buf)) > 0) { out.write(buf, 0, n); got += n;
+                            if (total > 0) { int pct = (int) (got * 100L / total); if (pct != lastPct && pct % 5 == 0) { lastPct = pct; tjEmit("progress", String.valueOf(pct)); } } }
+                    }
+                    File[] old = getFilesDir().listFiles((d, name) -> name.startsWith("tajweed-model-") && name.endsWith(".onnx"));
+                    if (old != null) for (File o : old) o.delete();
+                    if (!tmp.renameTo(f)) throw new Exception("rename");
+                }
+                int cores = Runtime.getRuntime().availableProcessors();
+                tj = new TajweedEngine(f.getAbsolutePath(), Math.max(1, Math.min(4, cores - 1)));
+                tjEmit("ready", String.valueOf(cores));
+            } catch (Throwable e) { tjEmit("error", String.valueOf(e)); }
+            finally { tjLoading = false; }
+        });
+    }
+
     class Bridge {
+        /** the page asks the app to run the tajweed model natively */
+        @JavascriptInterface
+        public boolean tjNative() { return true; }
+        @JavascriptInterface
+        public void tjInit(String ver) { tjStart(ver == null ? "1" : ver); }
+        /** mel: base64 of 80 × T little-endian floats */
+        @JavascriptInterface
+        public void tjRun(final int id, final String melB64, final int T, final int nSamples, final int lane) {
+            (lane == 1 ? tjFollow : tjJudge).execute(() -> {
+                try {
+                    if (tj == null) throw new Exception("not ready");
+                    byte[] b = Base64.decode(melB64, Base64.NO_WRAP);
+                    float[] mel = new float[b.length / 4];
+                    java.nio.ByteBuffer.wrap(b).order(java.nio.ByteOrder.LITTLE_ENDIAN).asFloatBuffer().get(mel);
+                    String r = tj.run(mel, T, nSamples);
+                    tjEmit("heard", id + "|" + r);
+                } catch (Throwable e) { tjEmit("fail", id + "|" + e); }
+            });
+        }
         @JavascriptInterface
         public boolean srAvailable() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
         @JavascriptInterface

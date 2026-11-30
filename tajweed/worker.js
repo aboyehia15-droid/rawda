@@ -104,5 +104,11 @@ self.onmessage = async e => {
       const t0 = Date.now(); const r = await hear(m.audio, m.riwaya);
       postMessage({ t: "heard", id: m.id, ms: Date.now() - t0, ...r });
     } else if (m.t === "mel") { const r = logMel(m.audio); postMessage({ t: "mel", id: m.id, ...r }) }
+    else if (m.t === "melx") { // the model's input exactly as hear() builds it, for the app's own engine
+      const a = new Float32Array(m.audio.length + 2 * LEAD); a.set(m.audio, LEAD);
+      const { mel, T } = logMel(a); const Tn = Math.min(3000, Math.floor(T / 2) * 2), x = new Float32Array(NMEL * Tn);
+      for (let r = 0; r < NMEL; r++) x.set(mel.subarray(r * T, r * T + Tn), r * Tn);
+      postMessage({ t: "melx", id: m.id, mel: x, Tn, n: a.length }, [x.buffer]);
+    }
   } catch (err) { postMessage({ t: "error", id: m.id, msg: String(err && err.message || err) }) }
 };
