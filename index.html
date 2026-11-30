@@ -24,6 +24,33 @@ button:active,.wwcard:active{opacity:.82}
 .byehow{font-size:1.15rem;line-height:1.9;margin:6px 0 14px}.byex{display:inline-grid;place-items:center;width:34px;height:30px;border-radius:6px;background:#C42B1C;color:#fff;font-weight:700}
 .byearrow{position:fixed;top:6px;left:58px;font-size:64px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.6);animation:byeA 1s ease-in-out infinite;z-index:2;pointer-events:none}
 @keyframes byeA{0%,100%{transform:translate(0,0)}50%{transform:translate(-10px,-8px)}}
+
+.tsm{display:flex;flex-direction:column;gap:12px}.tshead h2{font-size:1.5rem;margin:0}
+.tsbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--soft,#F6F8F4);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tsbar label{display:flex;align-items:center;gap:6px;font-weight:600}.tsbar select,.tsbar input[type=text],.tsbar input:not([type]){padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:inherit;max-width:220px}
+.tsbar .tschk{font-weight:500}
+.tsctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tsctl .big{font-size:1.15rem;padding:12px 22px}
+#tsGo.rec{background:#C62828;border-color:#C62828;color:#fff;animation:tsPulse 1.4s ease-in-out infinite}@keyframes tsPulse{50%{box-shadow:0 0 0 8px #C6282833}}
+.tsstat{font-weight:600;color:var(--muted)}
+.tscount{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tscount .c{padding:4px 12px;border-radius:20px;font-weight:600}.tscount .ok{background:#E6F6EC;color:#1B7A3E}.tscount .bad{background:#FDE8E8;color:#B3261E}.tscount .skip{background:#FFF1DC;color:#A35A00}.tscount .fix{background:#FFF8C5;color:#7A6200}
+.tsprog{flex:1;min-width:120px;height:9px;border-radius:9px;background:var(--line);overflow:hidden}.tsprog i{display:block;height:100%;width:0;background:#2E9E5B;transition:width .3s}
+.tstext{font-family:'Amiri Quran','Amiri',serif;font-size:clamp(1.6rem,3.2vw,2.6rem);line-height:2.3;text-align:justify;background:#FFFDF6;color:#222;border:2px solid #E9DFC3;border-radius:18px;padding:18px 22px;max-height:calc(100vh - 330px);min-height:180px;overflow:auto}
+.tstext .tw{border-radius:8px;padding:0 3px;cursor:pointer;transition:background .2s,color .2s}
+.tstext .tw.ok{color:#1B7A3E}.tstext .tw.ok.tent{color:#2E9E5B;opacity:.85}
+.tstext .tw.wrong{background:#FDE0DE;color:#B3261E;text-decoration:underline wavy #B3261E 1.5px;text-underline-offset:10px}
+.tstext .tw.skip{background:#FFE9C7;color:#A35A00;text-decoration:underline dashed #A35A00 1.5px;text-underline-offset:10px}
+.tstext .tw.fix{background:#FFF5B8;color:#6E5800}
+.tstext .tw.cur{box-shadow:inset 0 -4px 0 #2E9E5B}
+.tstext .tam{color:#A07A1F;font-size:.85em;margin:0 4px}
+.tstext.hide .tw:not(.ok):not(.wrong):not(.skip):not(.fix){color:transparent;background:#EEE6CF;text-shadow:none;user-select:none}
+.tstext.hide .tw.cur{background:#D9F0E1}
+.tw.shake{animation:tsShake .45s}@keyframes tsShake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.tscard{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:9000;min-width:min(92vw,360px);max-width:92vw;background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 18px;display:flex;flex-direction:column;gap:4px;text-align:center;transition:transform .25s;border-top:6px solid #B3261E;pointer-events:none}
+.tscard.show{transform:translate(-50%,0)}.tscard.skip{border-top-color:#E08A00}.tscard b{font-size:1.05rem}.tscard q{font-family:'Amiri Quran','Amiri',serif;font-size:2rem;color:#1B7A3E;quotes:"«" "»"}.tscard i{color:#B3261E;font-style:normal}.tscard em{font-style:normal;color:var(--muted,#666)}
+.tsres{border:2px solid #CDE8D6;background:#F3FBF6;border-radius:18px;padding:14px 18px;text-align:center}.tsres h3{margin:0 0 4px}.tsscore{font-size:3rem;font-weight:800;color:#1B7A3E}
+.tserrs{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tserrs li{padding:6px 12px;border-radius:12px;background:#fff;border:1px solid var(--line)}.tserrs li b{font-family:'Amiri Quran','Amiri',serif;font-size:1.3rem}.tserrs li.wrong{border-color:#E8A29C}.tserrs li.skip{border-color:#F2C27A}.tserrs li.fix{border-color:#E6D46A}.tserrs i{font-style:normal;color:var(--muted)}
+.tslog table{width:100%;border-collapse:collapse;font-size:.95rem}.tslog th,.tslog td{border-bottom:1px solid var(--line);padding:6px;text-align:right}.tslog h3{margin:6px 0}
+@media (max-width:820px){.tsbar{padding:8px}.tsbar label{font-size:.92rem}.tsbar select,.tsbar input:not([type]){max-width:150px}.tstext{padding:12px;max-height:none;line-height:2.1}.tslog table{font-size:.8rem}.tshead h2{font-size:1.2rem}}
 </style></head><body>
 <script>
 /* inside the Android app: speak Arabic with the device's own voice, since the app window has no browser voice */
@@ -2567,8 +2594,8 @@ function openReader(s,from,to){mobJump("#mushaf");Object.assign(QR,{pre:"",intro
 function qKeyA(s,a){return `a${s}:${a}`}
 function readerSrc(){const s=QR.s,L=qlib(),r=QR.rec;if(r&&bundleOf(r))return bundleOf(r).ss.includes(s)?"pack":"";if(!r||!L[r])return "";if(arr(L[r].ay&&L[r].ay[s]).length)return "ayah";if(L[r].full&&L[r].full[s])return "file";return ""}
 const tKey=()=>QR.rec+"|"+QR.s;
-function renderReader(host){const s=QR.s,sur=SURAHS[s-1];S.qTimes=S.qTimes||{};S.qAyahs=S.qAyahs||{};
-  host.innerHTML=`<div class="quran"><div class="foot"><div><h2 style="font-size:1.6rem;font-family:'Amiri Quran','Amiri',serif">سُورَةُ ${esc(sur.n)}</h2><span class="small muted">${ar(sur.a)} آية${QR.from>1||QR.to<sur.a?` · المعروض: الآيات ${ar(QR.from)}–${ar(QR.to)}`:""}</span></div>
+function renderReader(host){const s=QR.s,sur=SURAHS[s-1];setTimeout(()=>{const t=document.getElementById("qTsm");if(t)t.onclick=()=>{S.tsm=S.tsm||{};S.tsm.s=s;S.tsm.a0=QR.from||1;S.tsm.a1=QR.to||sur.a;save();try{stopQ()}catch(e){}QR.playing=false;mode="tasmee";renderNav();renderMain();window.scrollTo({top:0})}},0);S.qTimes=S.qTimes||{};S.qAyahs=S.qAyahs||{};
+  host.innerHTML=`<div class="quran"><div class="foot"><div><h2 style="font-size:1.6rem;font-family:'Amiri Quran','Amiri',serif">سُورَةُ ${esc(sur.n)}</h2><span class="small muted">${ar(sur.a)} آية${QR.from>1||QR.to<sur.a?` · المعروض: الآيات ${ar(QR.from)}–${ar(QR.to)}`:""}</span><button class="btn sm" id="qTsm" title="يقرأ الطالب من حفظه ويتابعه البرنامج" style="margin-inline-start:8px">🎙️ سمّع هذه السورة</button></div>
      <div class="row">${QR.from>1||QR.to<sur.a?`<button class="btn small ghost" id="qrAll">عرض السورة كاملة</button>`:""}<button class="btn small" id="qrBack">→ رجوع إلى السور</button></div></div>
    <div class="qrbar"><div class="modebar"><button data-qv="full" aria-pressed="${QR.view==="full"}">📜 السورة كاملة</button><button data-qv="ayah" aria-pressed="${QR.view==="ayah"}">🔢 آية آية</button></div>
      <div class="row"><button class="btn small ghost" id="qrSm" aria-label="تصغير الخط">ا−</button><button class="btn small ghost" id="qrLg" aria-label="تكبير الخط">ا+</button><button class="btn small ghost" id="qrTaf" aria-pressed="${S.qTafsir!==false}">💡 التفسير</button><button class="btn small ghost" id="qrFull">⛶ عرض للصف</button></div></div>
@@ -2826,14 +2853,14 @@ function renderVoicesView(host){const vs=arVoices();const items=packItems();cons
   $("#vcImport").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="rawda-voice-pack")throw 0;let n=0;for(const [k,v] of Object.entries(d.items||{})){const bin=Uint8Array.from(atob(v.b64),c=>c.charCodeAt(0));await VDB.set(k,new Blob([bin],{type:v.type}));recKeys.add(k);n++}flash(`استُورد ${ar(n)} مقطعًا صوتيًا`,"ok");re()}catch(err){flash("هذا الملف ليس حزمة صوتية من روضة الدروس","err")}}}
 /* ================= top navigation ================= */
 let mode="library";
-const MODES=[["library","🗂️","المكتبة"],["lesson","📚","الدروس"],["read","🔤","رحلة القراءة"],["play","🎲","ألعاب الحروف"],["wall","🧱","جدار الكلمات"],["math","🔢","ركن الأرقام والحساب"],["zad","🌙","أركان زاد الطفل"],["garden","🌳","بستان الروضة"],["fath","🎞️","النورانية الفتحية"],["board","🖍️","السبورة"],["quran","📖","المصحف"],["courses","🎓","الدورات"],["videos","🎬","الفيديوهات"],["web","🌐","الويب"],["settings","⚙️","الإعدادات"]];
+const MODES=[["library","🗂️","المكتبة"],["lesson","📚","الدروس"],["read","🔤","رحلة القراءة"],["play","🎲","ألعاب الحروف"],["wall","🧱","جدار الكلمات"],["math","🔢","ركن الأرقام والحساب"],["zad","🌙","أركان زاد الطفل"],["garden","🌳","بستان الروضة"],["fath","🎞️","النورانية الفتحية"],["board","🖍️","السبورة"],["quran","📖","المصحف"],["tasmee","🎙️","التسميع"],["courses","🎓","الدورات"],["videos","🎬","الفيديوهات"],["web","🌐","الويب"],["settings","⚙️","الإعدادات"]];
 const isPhone=()=>matchMedia("(max-width:760px)").matches;
 function mobJump(sel){if(!isPhone()&&!(!sel&&isNoorania(S.books[S.cur])))return;const go=()=>{const m=(sel&&document.querySelector(sel))||document.querySelector("#bookStage")||document.querySelector(".wrap.app main");if(m)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-4,behavior:"smooth"})};setTimeout(go,350);setTimeout(()=>{if(sel||document.querySelector("#bookStage"))go()},1100)}
 function mobListBtn(){let f=document.getElementById("mobList");if(!f){f=document.createElement("button");f.id="mobList";f.className="btn primary";f.innerHTML="📚 الدروس";f.onclick=()=>{const sd=document.getElementById("side");if(sd)window.scrollTo({top:sd.getBoundingClientRect().top+scrollY-6,behavior:"smooth"})};document.body.appendChild(f)}
   const sd=document.getElementById("side");const m=document.querySelector(".wrap.app main");const show=isPhone()&&mode==="lesson"&&sd&&m&&sd.offsetParent&&scrollY+innerHeight*.3>m.getBoundingClientRect().top+scrollY;f.hidden=!show}
 addEventListener("scroll",()=>{try{mobListBtn()}catch(e){}},{passive:true});
 function navGo(){}
-function renderNav(){if(mode!=="garden"){window.__pm=mode;const g=document.getElementById("gardenBox");if(g){try{g.querySelector("iframe").src="about:blank"}catch(e){}g.remove()}}if(mode!=="lesson")document.body.classList.remove("nrfocus");document.body.dataset.mode=mode;if(S.mode!==mode){S.mode=mode;save()}const n=$("#modeNav");if(!n)return;n.innerHTML=MODES.map(m=>`<button data-mode="${m[0]}" aria-current="${mode===m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join("");n.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(QR.playing||QR.timing){QR.timing=false;stopQ()}const nm=b.dataset.mode;n.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-current",String(x===b)));if(navGo.t)cancelAnimationFrame(navGo.t);navGo.t=requestAnimationFrame(()=>{navGo.t=0;mode=nm;try{nrStop();stopSpeak();stopVideo();stopChant();stopFath()}catch(e){}renderNav();renderMain();if(scrollY>0)window.scrollTo({top:0})})});
+function renderNav(){if(mode!=="garden"){window.__pm=mode;const g=document.getElementById("gardenBox");if(g){try{g.querySelector("iframe").src="about:blank"}catch(e){}g.remove()}}if(mode!=="lesson")document.body.classList.remove("nrfocus");document.body.dataset.mode=mode;if(S.mode!==mode){S.mode=mode;save()}const n=$("#modeNav");if(!n)return;n.innerHTML=MODES.map(m=>`<button data-mode="${m[0]}" aria-current="${mode===m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join("");n.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(QR.playing||QR.timing){QR.timing=false;stopQ()}const nm=b.dataset.mode;n.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-current",String(x===b)));if(navGo.t)cancelAnimationFrame(navGo.t);navGo.t=requestAnimationFrame(()=>{navGo.t=0;mode=nm;try{nrStop();stopSpeak();stopVideo();stopChant();stopFath();stopTsm()}catch(e){}renderNav();renderMain();if(scrollY>0)window.scrollTo({top:0})})});
   if(n.scrollWidth>n.clientWidth+4){const c=n.querySelector("[aria-current=true]");if(c){const r=c.getBoundingClientRect(),q=n.getBoundingClientRect();if(r.left<q.left||r.right>q.right)n.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}}
 
 /* ================= رحلة القراءة: ألعاب الحروف + القراءة المتدرجة ================= */
@@ -3576,6 +3603,125 @@ function renderFathView(host){S.fath=S.fath||{seen:{},pos:{},rate:1};const F=S.f
   q("#ftFs").onclick=()=>{const el=FT.yt?q("#ftW iframe"):V;const w=q("#ftW");const r=(w.requestFullscreen||w.webkitRequestFullscreen||(el&&el.webkitEnterFullscreen));try{if(r)r.call(r===(el&&el.webkitEnterFullscreen)?el:w)}catch(e){}};
   fathMarks(host);fathPlay(host,Math.min(F.last||0,FATH.length-1),false)}
 function stopFath(){const v=document.getElementById("ftV");if(v)try{v.pause()}catch(e){}const f=document.querySelector("#ftW iframe");if(f)f.src="about:blank"}
+/* ================= التسميع: الطالب يقرأ، والبرنامج يتابع كلمةً كلمة ويُظهر الأخطاء والمتروك وينبّه عليها ================= */
+const TS={on:false,eng:null,rec:null,W:[],base:0,tent:null,alerted:{},s:1,a0:1,a1:7,t0:0,done:false};
+function tsN(w,keepDagger){w=String(w||"");w=keepDagger?w.replace(/ٰ/g,""):w.replace(/ٰ/g,"ا");return w.replace(/[ً-ٟۖ-ۭـ]/g,"").replace(/[ٱأإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ء/g,"").replace(/[^ء-ي]/g,"")}
+function tsLev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=new Array(n+1),c=new Array(n+1);for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){c[0]=i;for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));[p,c]=[c,p]}return p[n]}
+function tsSim(r,w){const f=(a,b)=>{if(!a||!b)return 0;return 1-tsLev(a,b)/Math.max(a.length,b.length)};let s=Math.max(f(r,w.n),f(r,w.n2));
+  if(s<1){const r2=r.replace(/^(و|ف)/,""),w2=w.n.replace(/^(و|ف)/,"");if(r2!==r||w2!==w.n)s=Math.max(s,f(r2,w2)*.92)}return s}
+function tsTH(w){return w.n.length<=2?.99:w.n.length<=3?.66:.7}
+/* align heard words R with the expected words from TS.base; free end. Returns ops and the new pointer */
+function tsAlign(R){const W=TS.W,b=TS.base,m=R.length,L=Math.min(W.length-b,m*2+12);if(!m||L<=0)return{ops:[],p:b};
+  const INF=1e9,D=[],B=[];for(let i=0;i<=m;i++){D.push(new Float64Array(L+1).fill(INF));B.push(new Int8Array(L+1))}D[0][0]=0;
+  const S=(i,j)=>tsSim(R[i],W[b+j]);
+  for(let i=0;i<=m;i++)for(let j=0;j<=L;j++){const d=D[i][j];if(d>=INF)continue;
+    if(i<m&&j<L){const s=S(i,j),th=tsTH(W[b+j]);const c=d+(s>=th?(1-s)*.5:.6+(1-s)*.6);if(c<D[i+1][j+1]){D[i+1][j+1]=c;B[i+1][j+1]=1}}
+    if(j<L){const c=d+1;if(c<D[i][j+1]){D[i][j+1]=c;B[i][j+1]=2}}
+    if(i<m){const c=d+.8;if(c<D[i+1][j]){D[i+1][j]=c;B[i+1][j]=3}}
+    if(i+1<m&&j<L){const w=W[b+j],s=Math.max(tsSim(R[i]+R[i+1],w),0);if(s>=tsTH(w)){const c=d+(1-s)*.5+.1;if(c<D[i+2][j+1]){D[i+2][j+1]=c;B[i+2][j+1]=4}}}
+    if(i<m&&j+1<L){const w=W[b+j],w2=W[b+j+1],s=1-tsLev(R[i],w.n+w2.n)/Math.max(R[i].length,(w.n+w2.n).length);if(s>=.75){const c=d+(1-s)*.5+.1;if(c<D[i+1][j+2]){D[i+1][j+2]=c;B[i+1][j+2]=5}}}}
+  let bj=0,bc=INF;for(let j=0;j<=L;j++){const c=D[m][j]-j*.001;if(c<bc){bc=c;bj=j}}
+  const ops=[];let i=m,j=bj;while(i>0||j>0){const k=B[i][j];
+    if(k===1){const s=S(i-1,j-1);ops.push({t:s>=tsTH(W[b+j-1])?"ok":"wrong",j:b+j-1,h:R[i-1]});i--;j--}
+    else if(k===2){ops.push({t:"skip",j:b+j-1});j--}
+    else if(k===3){ops.push({t:"ins",h:R[i-1]});i--}
+    else if(k===4){ops.push({t:"ok",j:b+j-1,h:R[i-2]+" "+R[i-1]});i-=2;j--}
+    else if(k===5){ops.push({t:"ok",j:b+j-1,h:R[i-1]});ops.push({t:"ok",j:b+j-2,h:R[i-1]});i--;j-=2}
+    else break}
+  ops.reverse();let last=-1;ops.forEach(o=>{if(o.t!=="ins"&&o.t!=="skip")last=Math.max(last,o.j)});
+  /* a trailing skip (nothing heard after it yet) is not a skip */
+  return{ops:ops.filter(o=>!(o.t==="skip"&&o.j>last)),p:last>=0?last+1:b}}
+function tsWords(t){return String(t||"").split(/\s+/).map(x=>tsN(x)).filter(Boolean)}
+const TS_ST=["","ok","wrong","skip","fix"];
+function tsPaint(){const box=document.getElementById("tsText");if(!box)return;const sp=box.querySelectorAll(".tw");const T=TS.tent||{};
+  TS.W.forEach((w,i)=>{const e=sp[i];if(!e)return;const st=i<TS.base?w.st:(T[i]!=null?T[i]:w.st);const tent=i>=TS.base&&T[i]!=null;
+    e.className="tw"+(st?" "+TS_ST[st]:"")+(tent?" tent":"")+(i===(TS.tp!=null?TS.tp:TS.base)&&TS.on?" cur":"");e.title=w.h&&st===2?"سُمع: "+w.h:""});
+  const c={1:0,2:0,3:0,4:0};TS.W.forEach((w,i)=>{const st=i<TS.base?w.st:(T[i]!=null?T[i]:w.st);if(st)c[st]++});
+  const q=x=>document.getElementById(x);if(q("tsOk")){q("tsOk").textContent=ar(c[1]);q("tsBad").textContent=ar(c[2]);q("tsSkip").textContent=ar(c[3]);q("tsFix").textContent=ar(c[4]);q("tsPr").style.width=Math.round(Math.min(TS.tp!=null?TS.tp:TS.base,TS.W.length)*100/Math.max(1,TS.W.length))+"%"}
+  const cur=box.querySelector(".tw.cur");if(cur&&TS.on){const r=cur.getBoundingClientRect(),h=box.getBoundingClientRect();if(r.bottom>h.bottom-20||r.top<h.top)cur.scrollIntoView({block:"center",behavior:"smooth"})}}
+function tsBeep(){if(S.tsm&&S.tsm.snd===false)return;try{const C=tsBeep.c||(tsBeep.c=new (window.AudioContext||window.webkitAudioContext)());const t=C.currentTime;[[440,0],[330,.14]].forEach(([f,o])=>{const g=C.createGain(),os=C.createOscillator();os.type="sine";os.frequency.value=f;g.gain.setValueAtTime(.0001,t+o);g.gain.exponentialRampToValueAtTime(.25,t+o+.02);g.gain.exponentialRampToValueAtTime(.0001,t+o+.13);os.connect(g).connect(C.destination);os.start(t+o);os.stop(t+o+.14)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}}
+function tsAlert(i,kind){const w=TS.W[i];if(!w||TS.alerted[i])return;TS.alerted[i]=kind;tsBeep();const c=document.getElementById("tsCard");if(!c)return;
+  c.innerHTML=kind===2?`<b>✗ تنبيه: خطأ في الآية ${ar(w.ay)}</b><span>الصواب: <q>${esc(w.t)}</q></span>${w.h?`<i>سُمع: ${esc(w.h)}</i>`:""}<em>أعد قراءة الكلمة صحيحة</em>`:`<b>↷ تنبيه: تُركت كلمة في الآية ${ar(w.ay)}</b><span><q>${esc(w.t)}</q></span><em>ارجع واقرأها</em>`;
+  c.className="tscard show "+(kind===2?"bad":"skip");clearTimeout(tsAlert.t);tsAlert.t=setTimeout(()=>c.classList.remove("show"),6000);
+  const e=document.querySelectorAll("#tsText .tw")[i];if(e){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake")}}
+function tsApply(text,final){if(!TS.on&&!final)return;const R=tsWords(text);const {ops,p}=tsAlign(R);const T={};let aligned=0;
+  for(let k=ops.length-1;k>=0;k--){const o=ops[k];if(o.t==="ins")continue;o.after=aligned;aligned++}
+  ops.forEach(o=>{if(o.t==="ins"){/* re-reading a word just marked wrong or skipped = corrected */
+      const nh=o.h;for(let i=Math.max(0,TS.base-8);i<TS.base;i++){const w=TS.W[i];if((w.st===2||w.st===3)&&tsSim(nh,w)>=tsTH(w)){if(final){w.st=4}else T[i]=4;break}}return}
+    const st=o.t==="ok"?(TS.alerted[o.j]?4:1):o.t==="wrong"?2:3;T[o.j]=st;if(o.h)TS.W[o.j].h=o.h;
+    if((st===2||st===3)&&(final||o.after>=2))tsAlert(o.j,st)});
+  if(final){Object.keys(T).forEach(i=>{TS.W[i].st=T[i]});TS.base=p;TS.tent=null;TS.tp=null}else{TS.tent=T;TS.tp=p}
+  tsPaint();if((final?TS.base:p)>=TS.W.length&&!TS.done){TS.done=true;setTimeout(()=>tsFinish(),900)}}
+function tsSupport(){if(window.RawdaAndroid)return typeof RawdaAndroid.srStart==="function"?"android":"old-apk";return(window.SpeechRecognition||window.webkitSpeechRecognition)?"web":""}
+window.__rawdaSR=(type,txt)=>{if(!TS.on&&type!=="end")return;if(type==="partial")tsApply(txt,false);else if(type==="final"){if(txt)tsApply(txt,true)}
+  else if(type==="ready")tsStatus("🎙️ يستمع… ابدأ القراءة");else if(type==="warn")tsStatus("⚠️ الاتصال بالإنترنت ضعيف");else if(type==="error")tsErr(txt)};
+function tsStatus(t){const e=document.getElementById("tsStat");if(e)e.textContent=t}
+function tsErr(code){const msg=code==="not-allowed"||code==="service-not-allowed"?"اسمح للبرنامج باستخدام الميكروفون ثم أعد المحاولة":code==="unavailable"?"لا توجد خدمة تعرّف على الكلام في هذا الجهاز — ثبّت تطبيق Google أو «خدمات الكلام من Google» ثم أعد المحاولة":code==="network"?"التسميع يحتاج اتصالًا بالإنترنت":code==="audio-capture"?"لم يُعثر على ميكروفون":"تعذّر تشغيل التعرّف على الكلام";
+  flash(msg,"err");tsStop(true);tsStatus("⚠️ "+msg)}
+function tsStart(){const sup=tsSupport();if(!sup){flash("هذا المتصفح لا يدعم التعرّف على الكلام — استعمل Google Chrome أو Microsoft Edge أو تطبيق أندرويد","err");return}
+  if(sup==="old-apk"){flash("حدّث التطبيق من «🔄 تحديث البرنامج» لتفعيل التسميع","err");return}
+  if(TS.done||TS.base>=TS.W.length)tsReset(true);TS.on=true;TS.t0=TS.t0||Date.now();tsStatus("⏳ يجهّز الميكروفون…");tsBtns();tsPaint();
+  try{(tsBeep.c||(tsBeep.c=new (window.AudioContext||window.webkitAudioContext)())).resume()}catch(e){}
+  if(sup==="android"){TS.eng="android";RawdaAndroid.srStart("ar-SA");return}
+  TS.eng="web";const SR=window.SpeechRecognition||window.webkitSpeechRecognition;const r=new SR();TS.rec=r;r.lang="ar-SA";r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+  r.onstart=()=>tsStatus("🎙️ يستمع… ابدأ القراءة");
+  r.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)tsApply(x[0].transcript,true);else interim+=" "+x[0].transcript}if(interim.trim())tsApply(interim,false)};
+  r.onerror=e=>{if(e.error==="no-speech"||e.error==="aborted")return;if(e.error==="network"){tsStatus("⚠️ يحتاج اتصالًا بالإنترنت");return}tsErr(e.error)};
+  r.onend=()=>{if(TS.on&&TS.rec===r){try{r.start()}catch(e){setTimeout(()=>{if(TS.on&&TS.rec===r)try{r.start()}catch(x){}},300)}}};
+  try{r.start()}catch(e){tsErr("start")}}
+function tsStop(silent){const was=TS.on;TS.on=false;try{if(TS.eng==="android"&&window.RawdaAndroid&&RawdaAndroid.srStop)RawdaAndroid.srStop()}catch(e){}
+  const r=TS.rec;TS.rec=null;if(r)try{r.onend=null;r.stop()}catch(e){}if(TS.tent){TS.tent=null;TS.tp=null}tsBtns();tsPaint();if(was&&!silent)tsStatus("⏸️ متوقف — اضغط «متابعة» لإكمال التسميع")}
+function stopTsm(){if(TS.on)tsStop(true)}
+function tsBtns(){const b=document.getElementById("tsGo");if(b){b.textContent=TS.on?"⏸️ إيقاف مؤقت":(TS.base>0&&!TS.done?"🎙️ متابعة التسميع":"🎙️ ابدأ التسميع");b.classList.toggle("rec",TS.on)}}
+function tsReset(keepOn){TS.W.forEach(w=>{w.st=0;w.h=""});TS.base=0;TS.tent=null;TS.tp=null;TS.alerted={};TS.done=false;TS.t0=0;const c=document.getElementById("tsCard");if(c)c.className="tscard";const r=document.getElementById("tsRes");if(r)r.innerHTML="";if(!keepOn)tsStop(true);tsBtns();tsPaint();tsStatus("")}
+function tsFinish(){tsStop(true);const c={1:0,2:0,3:0,4:0};TS.W.forEach(w=>{if(w.st)c[w.st]++});const N=TS.W.length,score=Math.round((c[1]+c[4]*.5)*100/Math.max(1,N));
+  const sur=SURAHS[TS.s-1],name=(document.getElementById("tsName")||{}).value||"";const errs=TS.W.filter(w=>w.st===2||w.st===3||w.st===4).map(w=>[w.t,w.st,w.h||"",w.ay]);
+  S.tsmLog=S.tsmLog||[];S.tsmLog.unshift({d:Date.now(),name:name.trim(),s:TS.s,a0:TS.a0,a1:TS.a1,ok:c[1],bad:c[2],skip:c[3],fix:c[4],N,score,errs:errs.slice(0,60)});S.tsmLog=S.tsmLog.slice(0,300);save();
+  const stars=score>=95?"⭐⭐⭐":score>=80?"⭐⭐":score>=60?"⭐":"";const r=document.getElementById("tsRes");
+  if(r)r.innerHTML=`<div class="tsres"><h3>${score>=95?"ما شاء الله! أحسنت":score>=80?"أحسنت، قراءة جيدة":"بارك الله فيك، راجع المواضع المعلَّمة"} ${stars}</h3>
+    <div class="tsscore">${ar(score)}٪</div><p>سورة ${esc(sur.n)} · الآيات ${ar(TS.a0)}–${ar(TS.a1)}${name.trim()?" · "+esc(name.trim()):""}</p>
+    <p>✓ صحيحة ${ar(c[1])} · ✗ أخطاء ${ar(c[2])} · ↷ متروكة ${ar(c[3])} · ✎ صُحّحت ${ar(c[4])}</p>
+    ${errs.length?`<ul class="tserrs">${errs.map(([t,st,h,ay])=>`<li class="${TS_ST[st]}"><b>${esc(t)}</b> <span>الآية ${ar(ay)}</span> ${st===2?`<i>سُمع: ${esc(h)}</i>`:st===3?"<i>تُركت</i>":"<i>أخطأ ثم صحّح</i>"}</li>`).join("")}</ul>`:""}</div>`;
+  tsStatus("✅ انتهى التسميع");tsBtns();if(score>=80&&typeof praise==="function")try{praise()}catch(e){}renderTsLog()}
+function renderTsLog(){const L=document.getElementById("tsLog");if(!L)return;const A=(S.tsmLog||[]).slice(0,12);
+  L.innerHTML=A.length?`<h3>📋 آخر التسميعات</h3><table><tr><th>التاريخ</th><th>الطالب</th><th>السورة</th><th>الآيات</th><th>الدرجة</th><th>أخطاء</th><th>متروكة</th></tr>${A.map(x=>`<tr><td>${new Date(x.d).toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"short"})}</td><td>${esc(x.name||"—")}</td><td>${esc(SURAHS[x.s-1].n)}</td><td>${ar(x.a0)}–${ar(x.a1)}</td><td><b>${ar(x.score)}٪</b></td><td>${ar(x.bad)}</td><td>${ar(x.skip)}</td></tr>`).join("")}</table><button class="btn sm" id="tsClr">🗑️ مسح السجل</button>`:"";
+  const c=document.getElementById("tsClr");if(c)c.onclick=()=>{if(!confirm("مسح سجل التسميع كله؟"))return;S.tsmLog=[];save();renderTsLog()}}
+function tsBuild(){const Q=QTEXT[TS.s-1];TS.W=[];for(let a=TS.a0;a<=TS.a1;a++){let t=Q[a-1]||"";let tk=t.split(/\s+/).filter(x=>tsN(x));if(TS.s!==1&&a===1&&tk.slice(0,4).map(x=>tsN(x)).join(" ")==="بسم الله الرحمان الرحيم")tk=tk.slice(4);
+    tk.forEach(x=>TS.W.push({t:x,n:tsN(x),n2:tsN(x,true),ay:a,st:0,h:""}))}
+  const box=document.getElementById("tsText");if(!box)return;let html="",ay=0;TS.W.forEach((w,i)=>{if(w.ay!==ay&&ay)html+=`<span class="tam">﴿${ar(ay)}﴾</span>`;ay=w.ay;html+=`<span class="tw" data-i="${i}">${esc(w.t)}</span> `});html+=`<span class="tam">﴿${ar(ay)}﴾</span>`;
+  box.innerHTML=html;box.classList.toggle("hide",!!(S.tsm&&S.tsm.hide));
+  box.querySelectorAll(".tw").forEach(e=>e.onclick=()=>{const i=+e.dataset.i,w=TS.W[i];
+    if(i>=TS.base){/* the teacher moves the starting point here */TS.W.forEach((x,k)=>{if(k>=TS.base&&k<i&&!x.st)x.st=0});TS.base=i;TS.tent=null;TS.tp=null;flash("يتابع التسميع من هذه الكلمة","ok")}
+    else{w.st=w.st===1?2:w.st===2?3:w.st===3?4:1;flash(["","✓ صحيحة","✗ خطأ","↷ متروكة","✎ صُحّحت"][w.st],"ok")}tsPaint()});
+  tsPaint()}
+function renderTasmeeView(host){S.tsm=S.tsm||{s:1,a0:1,a1:7,hide:false,snd:true};const T=S.tsm;const sup=tsSupport();
+  host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيتابعه البرنامج كلمةً كلمة: الصحيح بالأخضر، والخطأ بالأحمر مع تنبيه وتصحيح، والمتروك بالبرتقالي</span></div></div>
+   <div class="tsbar"><label>السورة <select id="tsS">${SURAHS.map(x=>`<option value="${x.i}" ${x.i===T.s?"selected":""}>${ar(x.i)}. ${esc(x.n)}</option>`).join("")}</select></label>
+     <label>من آية <select id="tsA0"></select></label><label>إلى <select id="tsA1"></select></label>
+     <label>الطالب <input id="tsName" list="tsNames" placeholder="اسم الطالب (اختياري)" value="${esc(T.name||"")}"><datalist id="tsNames">${arr(S.names).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
+     <label class="tschk"><input type="checkbox" id="tsHide" ${T.hide?"checked":""}> إخفاء الآيات (اختبار الحفظ)</label>
+     <label class="tschk"><input type="checkbox" id="tsSnd" ${T.snd!==false?"checked":""}> نغمة التنبيه</label></div>
+   <div class="tsctl"><button class="btn primary big" id="tsGo">🎙️ ابدأ التسميع</button><button class="btn" id="tsEnd">✅ إنهاء وعرض النتيجة</button><button class="btn" id="tsRst">⟲ من جديد</button><span class="tsstat" id="tsStat">${sup?"":"⚠️ هذا المتصفح لا يدعم التعرّف على الكلام — استعمل Chrome أو Edge أو تطبيق أندرويد"}</span></div>
+   <div class="tscount"><span class="c ok">✓ <b id="tsOk">٠</b> صحيحة</span><span class="c bad">✗ <b id="tsBad">٠</b> أخطاء</span><span class="c skip">↷ <b id="tsSkip">٠</b> متروكة</span><span class="c fix">✎ <b id="tsFix">٠</b> صُحّحت</span><span class="tsprog"><i id="tsPr"></i></span></div>
+   <div class="tstext" id="tsText"><span class="muted">… يُحمَّل نص المصحف</span></div>
+   <div class="tscard" id="tsCard" role="alert"></div>
+   <div id="tsRes"></div><div class="tslog" id="tsLog"></div>
+   <p class="small muted tsnote">💡 المس كلمة لم يصلها الطالب لتبدأ المتابعة منها، والمس كلمة مقروءة لتغيير حكمها (صحيحة ← خطأ ← متروكة ← صُحّحت) إذا أخطأ البرنامج في السماع. التعرّف على الكلام يحتاج اتصالًا بالإنترنت.</p></section>`;
+  const q=x=>host.querySelector(x);
+  const fill=()=>{const n=SURAHS[T.s-1].a;if(T.a0>n)T.a0=1;if(T.a1>n||T.a1<T.a0)T.a1=Math.min(n,T.a0+(n>20?9:n));q("#tsA0").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}" ${i+1===T.a0?"selected":""}>${ar(i+1)}</option>`).join("");q("#tsA1").innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}" ${i+1===T.a1?"selected":""}>${ar(i+1)}</option>`).join("")};
+  const rebuild=()=>{tsStop(true);TS.s=T.s;TS.a0=T.a0;TS.a1=T.a1;save();loadQuran().then(()=>{tsReset();tsBuild()}).catch(()=>{const b=q("#tsText");if(b)b.innerHTML='<span class="muted">تعذّر تحميل نص المصحف — تأكد من الاتصال ثم أعد فتح القسم</span>'})};
+  fill();
+  q("#tsS").onchange=e=>{T.s=+e.target.value;T.a0=1;T.a1=0;fill();rebuild()};
+  q("#tsA0").onchange=e=>{T.a0=+e.target.value;if(T.a1<T.a0)T.a1=T.a0;fill();rebuild()};
+  q("#tsA1").onchange=e=>{T.a1=+e.target.value;if(T.a1<T.a0)T.a0=T.a1;fill();rebuild()};
+  q("#tsName").onchange=e=>{T.name=e.target.value.trim();save()};
+  q("#tsHide").onchange=e=>{T.hide=e.target.checked;save();const b=q("#tsText");if(b)b.classList.toggle("hide",T.hide)};
+  q("#tsSnd").onchange=e=>{T.snd=e.target.checked;save()};
+  q("#tsGo").onclick=()=>{if(TS.on)tsStop();else tsStart()};
+  q("#tsEnd").onclick=()=>{if(!TS.W.length)return;TS.done=true;tsFinish()};
+  q("#tsRst").onclick=()=>tsReset();
+  if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)loadQuran().then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
 function renderGardenView(host){host.innerHTML="";let G=document.getElementById("gardenBox");
   /* built once and kept: coming back to the garden is instant and the child is where he left */
   if(!G){G=document.createElement("section");G.id="gardenBox";G.className="garden";
@@ -3584,7 +3730,7 @@ function renderGardenView(host){host.innerHTML="";let G=document.getElementById(
     G.querySelector("#gdBack").onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}mode=window.__pm&&window.__pm!=="garden"?window.__pm:"library";renderNav();renderMain();window.scrollTo({top:0})};
     G.querySelector("#gdFull2").onclick=()=>{const el=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}}
   window.scrollTo({top:0})}
-function renderMode(){const h=$("#modeView");setTimeout(gbSync,0);if(mode==="voices"){mode="settings";renderNav()}({settings:renderSettingsView,play:renderPlayView,wall:renderWordWallView,math:renderMathView,zad:renderZadView,garden:renderGardenView,fath:renderFathView,read:renderReadView,library:renderLibraryView,board:renderBoardView,quran:renderQuranView,courses:renderCoursesView,videos:renderVideosView,voices:renderVoicesView,web:renderWebView})[mode](h)}
+function renderMode(){const h=$("#modeView");setTimeout(gbSync,0);if(mode==="voices"){mode="settings";renderNav()}({settings:renderSettingsView,play:renderPlayView,wall:renderWordWallView,math:renderMathView,zad:renderZadView,garden:renderGardenView,fath:renderFathView,read:renderReadView,library:renderLibraryView,board:renderBoardView,quran:renderQuranView,tasmee:renderTasmeeView,courses:renderCoursesView,videos:renderVideosView,voices:renderVoicesView,web:renderWebView})[mode](h)}
 /* ================= المكتبة: all books on shelves, easy upload, open directly ================= */
 const SHELVES=[["all","📚","الكل"],["ar","🔤","لغتي"],["math","🔢","رياضيات"],["sci","🔬","علوم"],["islam","🕌","قرآن وتربية إسلامية"],["en","🔠","English"],["story","📖","قصص"],["other","🗂️","أخرى"]];
 let libShelf="all",libQ="",libRen=null;

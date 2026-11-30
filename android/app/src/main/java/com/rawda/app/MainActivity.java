@@ -17,6 +17,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.speech.tts.Voice;
@@ -52,7 +55,10 @@ import java.util.Locale;
 /** روضة الدروس: a full-screen window onto the always-updated online program. */
 public class MainActivity extends Activity {
     static final String HOME = "https://aboyehia15-droid.github.io/rawda/";
-    static final int REQ_FILE = 1, REQ_MIC = 2;
+    static final int REQ_FILE = 1, REQ_MIC = 2, REQ_SR = 3;
+    SpeechRecognizer sr;
+    boolean srWant = false;
+    String srLang = "ar-SA";
 
     WebView web;
     FrameLayout root;
@@ -231,6 +237,11 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        if (req == REQ_SR) {
+            if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) { if (srWant) srBegin(); }
+            else { srWant = false; srEmit("error", "not-allowed"); }
+            return;
+        }
         if (req == REQ_MIC && pendingPerm != null) {
             if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) pendingPerm.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
             else pendingPerm.deny();
@@ -355,10 +366,69 @@ public class MainActivity extends Activity {
     protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
 
     @Override
-    protected void onDestroy() { if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }
+    protected void onDestroy() { srWant = false; if (sr != null) try { sr.destroy(); } catch (Exception ignored) { } if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }
 
     /** Functions the program page can call: Arabic speech through Android's own voice, and saving files. */
+    /* ================= التسميع: Android's own speech recognizer, kept listening while the student recites ================= */
+    void srEmit(String type, String payload) {
+        web.post(() -> web.evaluateJavascript("window.__rawdaSR&&__rawdaSR(" + JSONObject.quote(type) + "," + JSONObject.quote(payload == null ? "" : payload) + ")", null));
+    }
+    static String srFirst(Bundle b) {
+        if (b == null) return "";
+        ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return (r == null || r.isEmpty()) ? "" : r.get(0);
+    }
+    void srBegin() {
+        runOnUiThread(() -> {
+            if (!srWant) return;
+            if (!SpeechRecognizer.isRecognitionAvailable(this)) { srWant = false; srEmit("error", "unavailable"); return; }
+            if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_SR); return;
+            }
+            if (sr == null) {
+                sr = SpeechRecognizer.createSpeechRecognizer(this);
+                sr.setRecognitionListener(new RecognitionListener() {
+                    public void onReadyForSpeech(Bundle p) { srEmit("ready", ""); }
+                    public void onBeginningOfSpeech() { }
+                    public void onRmsChanged(float v) { }
+                    public void onBufferReceived(byte[] b) { }
+                    public void onEndOfSpeech() { }
+                    public void onEvent(int t, Bundle p) { }
+                    public void onPartialResults(Bundle b) { String t = srFirst(b); if (!t.isEmpty()) srEmit("partial", t); }
+                    public void onResults(Bundle b) { srEmit("final", srFirst(b)); if (srWant) web.postDelayed(MainActivity.this::srBegin, 120); }
+                    public void onError(int code) {
+                        if (code == SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { srWant = false; srEmit("error", "not-allowed"); return; }
+                        if (!srWant) { srEmit("end", ""); return; }
+                        if (code == SpeechRecognizer.ERROR_NETWORK || code == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || code == SpeechRecognizer.ERROR_SERVER) srEmit("warn", "network");
+                        if (code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY) { try { sr.cancel(); } catch (Exception ignored) { } }
+                        web.postDelayed(MainActivity.this::srBegin, code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 600 : 250);
+                    }
+                });
+            }
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, srLang);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
+            i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+            i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+            i.putExtra("android.speech.extra.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 2500L);
+            i.putExtra("android.speech.extra.SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS", 2500L);
+            try { sr.startListening(i); } catch (Exception e) { srEmit("error", "start"); }
+        });
+    }
+
     class Bridge {
+        @JavascriptInterface
+        public boolean srAvailable() { return SpeechRecognizer.isRecognitionAvailable(MainActivity.this); }
+        @JavascriptInterface
+        public void srStart(String lang) { srLang = (lang == null || lang.isEmpty()) ? "ar-SA" : lang; srWant = true; srBegin(); }
+        @JavascriptInterface
+        public void srStop() {
+            srWant = false;
+            runOnUiThread(() -> { if (sr != null) try { sr.stopListening(); } catch (Exception ignored) { } });
+        }
+
         @JavascriptInterface
         public void speak(String text, String lang, String rate, String pitch, String voice, String id) {
             String[] q = {text, lang, rate, pitch, voice, id};
