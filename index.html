@@ -61,6 +61,7 @@ button:active,.wwcard:active{opacity:.82}
 .tspb{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}
 .tserrs li.taj{border-color:#C8A8EE}
 .tsdiag{flex-basis:100%;font-size:.85rem;color:var(--muted)}.tsdiag.warn{color:#A35A00;font-weight:600}
+.tshead{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.tshead .btn.tsmisbar{background:#0B6E4F!important;color:#fff!important;border-color:#0B6E4F!important;font-weight:700;font-size:1.05rem;padding:10px 18px}
 </style></head><body>
 <script>
 /* inside the Android app: speak Arabic with the device's own voice, since the app window has no browser voice */
@@ -3846,7 +3847,7 @@ function tsBuild(){const Q=QTEXT[TS.s-1];const HF=(QHAFS||[])[TS.s-1]||[];const 
   tsPaint()}
 function tsJuzOf(s,a){if(s===1)return 0;let j=1;JUZ_START.forEach(([s0,a0],k)=>{if(s>s0||(s===s0&&a>=a0))j=k+1});return j}
 function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:true};const T=S.tsm;if(T.j==null||T.j==="")T.j=tsJuzOf(T.s||114,T.a0||1);const sup=tsSupport();
-  host.innerHTML=`<section class="tsm"><div class="tshead"><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيحكم البرنامج على كل كلمة على رواية حفص عن عاصم: الصحيح بالأخضر، والخطأ الجلي (حرف أو حركة) بالأحمر، وملاحظة التجويد (مد، غنة، إخفاء، إدغام، قلقلة) بالبنفسجي، والمتروك بالبرتقالي</span></div></div>
+  host.innerHTML=`<section class="tsm"><div class="tshead"><button class="btn tsmisbar" id="tsMisbar" title="يفتح تطبيق مسبار القرآن للتسميع، أو صفحته في المتجر لتثبيته">📱 فتح تطبيق مسبار القرآن</button><div><h2>🎙️ التسميع</h2><span class="small muted">يقرأ الطالب من حفظه، فيحكم البرنامج على كل كلمة على رواية حفص عن عاصم: الصحيح بالأخضر، والخطأ الجلي (حرف أو حركة) بالأحمر، وملاحظة التجويد (مد، غنة، إخفاء، إدغام، قلقلة) بالبنفسجي، والمتروك بالبرتقالي</span></div></div>
    <div class="tsbar"><label>الجزء <select id="tsJ">${(()=>{const o=j=>`<option value="${j}" ${j===T.j?"selected":""}>الجزء ${ar(j)}${JUZ_NAMES[j-1]?" ("+JUZ_NAMES[j-1]+")":j===28?" (قد سمع)":""}</option>`;return `<optgroup label="الفاتحة وعمّ وتبارك وقد سمع"><option value="0" ${T.j===0?"selected":""}>سورة الفاتحة</option>${[30,29,28].map(o).join("")}</optgroup><optgroup label="بقية الأجزاء">${Array.from({length:27},(_,k)=>27-k).map(o).join("")}</optgroup>`})()}</select></label><label>السورة <select id="tsS"></select></label>
      <label>من آية <select id="tsA0"></select></label><label>إلى <select id="tsA1"></select></label>
      <label>الطالب <input id="tsName" list="tsNames" placeholder="اسم الطالب (اختياري)" value="${esc(T.name||"")}"><datalist id="tsNames">${arr(S.names).map(n=>`<option value="${esc(n)}">`).join("")}</datalist></label>
@@ -3875,6 +3876,9 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
   q("#tsSnd").onchange=e=>{T.snd=e.target.checked;save()};
   q("#tsEng").onchange=e=>{tsStop(true);T.eng=e.target.value;save();tsStatus(T.eng==="tj"?"🎓 دقيق: اقرأ آية ثم توقف لحظة":"⚡ سريع: متابعة الكلمات أثناء القراءة")};
   q("#tsGo").onclick=()=>{if(TS.on)tsStop();else tsStart()};
+  q("#tsMisbar").onclick=()=>{tsStop(true);const pkg="com.intelget.hifz",url="https://play.google.com/store/apps/details?id="+pkg;
+    if(window.RawdaAndroid&&typeof RawdaAndroid.openApp==="function"){const r=RawdaAndroid.openApp(pkg);if(r==="store")flash("التطبيق غير مثبت — ثبّته من المتجر ثم اضغط الزر مرة أخرى","ok");else if(r==="none")flash("لا يوجد متجر على هذا الجهاز لتثبيت التطبيق","err");return}
+    const l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";document.body.appendChild(l);l.click();l.remove()};
   q("#tsEnd").onclick=()=>{if(!TS.W.length)return;TS.done=true;tsFinish()};
   q("#tsRst").onclick=()=>tsReset();
   setTimeout(tjDiag,0);if(tsEngine()==="tj"){const warm=()=>tjInit().then(()=>tjRefs(T.s)).then(()=>{tjDiag();if(!TS.on)tsStatus("✅ مدقق التجويد جاهز — اضغط «ابدأ التسميع»");tjKeepLast3()}).catch(()=>{});try{window.requestIdleCallback?requestIdleCallback(warm,{timeout:1200}):setTimeout(warm,300)}catch(e){setTimeout(warm,300)}}

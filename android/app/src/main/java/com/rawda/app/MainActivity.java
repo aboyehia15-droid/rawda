@@ -463,6 +463,17 @@ public class MainActivity extends Activity {
         /** the page asks the app to run the tajweed model natively */
         @JavascriptInterface
         public boolean tjNative() { return true; }
+        /** opens another app (e.g. مسبار القرآن) if installed, otherwise its store page; returns "app", "store" or "none" */
+        @JavascriptInterface
+        public String openApp(String pkg) {
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); return "app"; }
+            } catch (Exception ignored) { }
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return "store"; } catch (Exception ignored) { }
+            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return "store"; } catch (Exception ignored) { }
+            return "none";
+        }
         @JavascriptInterface
         public void tjInit(String ver) { tjStart(ver == null ? "1" : ver); }
         /** mel: base64 of 80 × T little-endian floats */
