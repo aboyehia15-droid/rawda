@@ -81,6 +81,10 @@ button:active,.wwcard:active{opacity:.82}
 .tfwarn{background:#FFF3D6;border:1px solid #F0C36A;border-radius:12px;padding:8px 12px;margin:0}
 .tfsetup{border:2px dashed #F0C36A;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}.tfsetup p{margin:0}.tfsetctl{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:820px){.tfgrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}.tfic{width:56px;height:56px;font-size:2rem}.tfcard b{font-size:1.25rem}.tfhead h2{font-size:1.25rem}.tfw{width:100%;border-radius:8px}}
+.tfw video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.tfimg{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.2);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}.tfimg img{width:100%;height:100%;object-fit:cover;display:block;background:#fff}
+.tfbadge{position:absolute;bottom:6px;inset-inline-start:6px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.3rem;background:var(--c);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.tfauto{text-align:center}
 </style></head><body>
 <script>
 /* inside the Android app: speak Arabic with the device's own voice, since the app window has no browser voice */
@@ -3907,6 +3911,8 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
   if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)Promise.all([loadQuran(),loadHafs()]).then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
 /* ================= تفسير جزء عمّ: كل سورة بتلاوتها وتفسيرها من الفيديو، بأيقونة، وتُفتح بالضغط أو بالصوت ================= */
 const TF_VID="Y3OLMG2Sq7U";
+/* مقاطع السور مقطوعة من الفيديو ومحفوظة في إصدار tafsir-amma: بلا يوتيوب ولا إعلانات */
+const TF_LOCAL=true,TF_CLIP=s=>`https://github.com/aboyehia15-droid/rawda/releases/download/tafsir-amma/tafsir-${s}.mp4`,TF_THUMB=s=>`tafsir/thumbs/${s}.jpg`;
 /* بداية كل سورة في الفيديو بالثواني ({114:[بداية,نهاية]}) — تُضبط مرة بأداة «ضبط التوقيت» ثم تُثبَّت هنا لكل الشاشات */
 const TF_T={"78":[0,892],"79":[892,1806],"80":[1806,2596],"81":[2596,2911],"82":[2911,3326],"83":[3348,4500],"84":[4500,5039],"85":[5040,6047],"86":[6048,6588],"87":[6588,7241],"88":[7246,7870],"89":[7870,8781],"90":[8782,9388],"91":[9389,9751],"92":[9752,10251],"93":[10251,10628],"94":[10628,10846],"95":[10846,11042],"96":[11042,11645],"97":[11645,11835],"98":[11835,12439],"99":[12443,12700],"100":[12700,12980],"101":[12980,13220],"102":[13220,13427],"103":[13427,13561],"104":[13561,13723],"105":[13723,13920],"106":[13920,14065],"107":[14066,14260],"108":[14260,14400],"109":[14400,14531],"110":[14532,14664],"111":[14664,14814],"112":[14815,14900],"113":[14900,15050],"114":[15050,15218]};
 const TF_S=[[78,"📢","#5B6CC4"],[79,"🌌","#3F4C8C"],[80,"👨‍🦯","#7A6A55"],[81,"☀️","#E0892B"],[82,"🌠","#4C5FA8"],[83,"⚖️","#7C5A2E"],[84,"🌙","#2F4F7A"],[85,"✨","#6A4CA8"],[86,"🌟","#283B66"],[87,"🌱","#3E8E4F"],[88,"🐪","#B07A3A"],[89,"🌅","#E07A4F"],[90,"🏙️","#5A7D9A"],[91,"🌞","#F0A020"],[92,"🌃","#2B2F55"],[93,"🌤️","#3E9BD6"],[94,"💚","#2E9E6B"],[95,"🫒","#6B8E23"],[96,"📖","#1F7A8C"],[97,"🌟","#3A2F7A"],[98,"📜","#8C6A3E"],[99,"🌋","#B84A2E"],[100,"🐎","#8A5A3B"],[101,"🔔","#A0412D"],[102,"💰","#B8902E"],[103,"⏳","#C08A3E"],[104,"🗣️","#9A4A6A"],[105,"🐘","#6E7F8C"],[106,"🐫","#C7963E"],[107,"🤲","#4E8A7A"],[108,"💧","#2E86C1"],[109,"☝️","#4A5A6A"],[110,"🕌","#2E8B57"],[111,"🪢","#8B5A2B"],[112,"🤍","#3D7EA6"],[113,"🛡️","#4A6FA5"],[114,"👨‍👩‍👧","#2F8F83"]];
@@ -3920,24 +3926,27 @@ const TF={cur:null,setup:false,yt:null};
 function tfTimes(){return Object.assign({},TF_T,(S.tafsirT)||{})}
 function tfRange(s){const T=tfTimes();const st=T[s]&&T[s][0];if(st==null)return null;let en=T[s][1];if(en==null){const nx=Object.values(T).map(v=>v[0]).filter(v=>v>st).sort((a,b)=>a-b)[0];en=nx!=null?nx:null}return[st,en]}
 function tfEmbed(s){const r=tfRange(s);const p=new URLSearchParams({rel:"0",modestbranding:"1",playsinline:"1",autoplay:"1"});if(r){p.set("start",String(Math.floor(r[0])));if(r[1])p.set("end",String(Math.ceil(r[1])))}return`https://www.youtube-nocookie.com/embed/${TF_VID}?${p}`}
-function stopTafsir(){if(mode!=="tafsir"){TF.cur=null;TF.setup=false}const f=document.querySelector("#tfW iframe");if(f)f.src="about:blank";try{if(TF.yt&&TF.yt.stopVideo)TF.yt.stopVideo()}catch(e){}}
-function tfOpen(s){TF.cur=s;TF.setup=false;if(mode!=="tafsir"){mode="tafsir";renderNav();renderMain()}else renderTafsirView($("#modeView"))}
+function stopTafsir(){if(mode!=="tafsir"){TF.cur=null;TF.setup=false}const v=document.getElementById("tfV");if(v)try{v.pause();v.removeAttribute("src");v.load()}catch(e){}const f=document.querySelector("#tfW iframe");if(f)f.src="about:blank";try{if(TF.yt&&TF.yt.stopVideo)TF.yt.stopVideo()}catch(e){}}
+function tfOpen(s){TF.cur=s;TF.setup=false;TF.ytOnly=false;if(mode!=="tafsir"){mode="tafsir";renderNav();renderMain()}else renderTafsirView($("#modeView"))}
 function renderTafsirView(host){const order=S.tafsirOrder==="mushaf"?TF_S.slice():TF_S.slice().reverse();const T=tfTimes(),setN=Object.keys(T).length;
   if(TF.cur&&!TF.setup){const s=TF.cur,sur=SURAHS[s-1],ic=TF_S.find(x=>x[0]===s),i=order.findIndex(x=>x[0]===s),r=tfRange(s);
     host.innerHTML=`<section class="tafs"><div class="tfbar"><button class="btn" id="tfBack">↩ كل السور</button><h2><span class="tfic sm" style="--c:${ic[2]}">${ic[1]}</span> سورة ${esc(sur.n)} <small>التلاوة والتفسير</small></h2>
       <div class="tfnav"><button class="btn" id="tfPrev" ${i<=0?"disabled":""}>▶ السابقة</button><button class="btn" id="tfNext" ${i>=order.length-1?"disabled":""}>التالية ◀</button><button class="btn" id="tfFs">⛶ ملء الشاشة</button></div></div>
       ${r?"":`<p class="tfwarn">⏱️ لم يُضبط بعدُ موضع هذه السورة في الفيديو، فيبدأ من أوله. اضبطه مرة واحدة من «🛠️ ضبط التوقيت».</p>`}
-      <div class="tfw" id="tfW"><iframe src="${tfEmbed(s)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>`;
+      <div class="tfw" id="tfW">${TF_LOCAL&&!TF.ytOnly?`<video id="tfV" src="${TF_CLIP(s)}" poster="${TF_THUMB(s)}" controls autoplay playsinline preload="auto"></video>`:`<iframe src="${tfEmbed(s)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}</div>
+      ${TF_LOCAL&&!TF.ytOnly?`<div class="tfauto"><label><input type="checkbox" id="tfAuto" ${S.tafsirAuto?"checked":""}> شغّل السورة التالية تلقائيًا</label></div>`:""}</section>`;
     const q=x=>host.querySelector(x);q("#tfBack").onclick=()=>{TF.cur=null;stopTafsir();renderTafsirView(host)};
     q("#tfPrev").onclick=()=>{if(i>0)tfOpen(order[i-1][0])};q("#tfNext").onclick=()=>{if(i<order.length-1)tfOpen(order[i+1][0])};
-    q("#tfFs").onclick=()=>{const w=q("#tfW");try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w)}catch(e){}};window.scrollTo({top:0});return}
+    q("#tfFs").onclick=()=>{const w=q("#tfW");try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w)}catch(e){}};
+    const V=q("#tfV");if(V){V.onerror=()=>{TF.ytOnly=true;renderTafsirView(host)};V.onended=()=>{if(S.tafsirAuto&&i<order.length-1)tfOpen(order[i+1][0])};const a=q("#tfAuto");if(a)a.onchange=e=>{S.tafsirAuto=e.target.checked;save()};V.play().catch(()=>{})}
+    window.scrollTo({top:0});return}
   host.innerHTML=`<section class="tafs"><div class="tfhead"><div><h2>📜 تفسير جزء عمّ</h2><span class="small muted">اضغط السورة أو قل اسمها: تُعرض تلاوتها ثم تفسيرها</span></div>
       <div class="tfctl"><button class="btn primary big" id="tfMic">🎤 قل اسم السورة</button><select id="tfOrd"><option value="end" ${S.tafsirOrder!=="mushaf"?"selected":""}>من الناس إلى النبأ</option><option value="mushaf" ${S.tafsirOrder==="mushaf"?"selected":""}>من النبأ إلى الناس</option></select><button class="btn" id="tfSet">🛠️ ضبط التوقيت</button></div></div>
     <p class="tfheard" id="tfHeard"></p>
     ${TF.setup?`<div class="tfsetup"><p>شغّل الفيديو، ولحظةَ بدء تلاوة كل سورة اضغط بطاقتها، فيُحفظ موضعها. السورة التي تليها في الفيديو تُنهيها تلقائيًا. (ضُبط ${ar(setN)} من ${ar(TF_S.length)})</p>
       <div class="tfw" id="tfW"><div id="tfYT"></div></div>
       <div class="tfsetctl"><button class="btn" id="tfBack10">⏪ ١٠ ث</button><button class="btn" id="tfFwd10">١٠ ث ⏩</button><button class="btn" id="tfExport">📋 نسخ التوقيتات لإرسالها</button><button class="btn" id="tfImport">📥 لصق توقيتات</button><button class="btn" id="tfClear">🗑️ مسح توقيتاتي</button><button class="btn primary" id="tfDone">✓ انتهيت</button></div></div>`:""}
-    <div class="tfgrid">${order.map(([s,e,c])=>{const sur=SURAHS[s-1],has=!!T[s];return`<button class="tfcard ${TF.setup&&has?"set":""}" data-tf="${s}" style="--c:${c}"><span class="tfic">${e}</span><b>${esc(sur.n)}</b><i>${ar(sur.a)} آية${TF.setup?(has?` · ⏱️ ${tfClock(T[s][0])}`:" · لم تُضبط"):""}</i></button>`}).join("")}</div></section>`;
+    <div class="tfgrid">${order.map(([s,e,c])=>{const sur=SURAHS[s-1],has=!!T[s];return`<button class="tfcard ${TF.setup&&has?"set":""}" data-tf="${s}" style="--c:${c}">${TF_LOCAL?`<span class="tfimg"><img src="${TF_THUMB(s)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><span class="tfbadge">${e}</span></span>`:`<span class="tfic">${e}</span>`}<b>${esc(sur.n)}</b><i>${ar(sur.a)} آية${TF.setup?(has?` · ⏱️ ${tfClock(T[s][0])}`:" · لم تُضبط"):""}</i></button>`}).join("")}</div></section>`;
   const q=x=>host.querySelector(x);
   host.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{const s=+b.dataset.tf;if(TF.setup){const t=TF.yt&&TF.yt.getCurrentTime?TF.yt.getCurrentTime():null;if(t==null){flash("شغّل الفيديو أولًا","err");return}S.tafsirT=S.tafsirT||{};S.tafsirT[s]=[Math.max(0,Math.round(t*10)/10)];save();flash(`✓ سورة ${SURAHS[s-1].n} تبدأ عند ${tfClock(t)}`,"ok");b.classList.add("set");b.querySelector("i").textContent=`${ar(SURAHS[s-1].a)} آية · ⏱️ ${tfClock(t)}`;return}tfOpen(s)});
   q("#tfOrd").onchange=e=>{S.tafsirOrder=e.target.value;save();renderTafsirView(host)};
