@@ -1,0 +1,20 @@
+name: vinfo
+on: workflow_dispatch
+permissions: {contents: write}
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q -U yt-dlp
+      - run: |
+          mkdir -p tmpv
+          yt-dlp --skip-download -J "https://www.youtube.com/watch?v=Y3OLMG2Sq7U" > tmpv/info.json 2> tmpv/err.txt || true
+          yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs "ar.*,ar" --sub-format vtt -o "tmpv/sub" "https://www.youtube.com/watch?v=Y3OLMG2Sq7U" 2>> tmpv/err.txt || true
+          python3 -c "
+          import json
+          try:
+            d=json.load(open('tmpv/info.json'));print(d.get('title'),d.get('duration'),d.get('channel'),d.get('license'));json.dump({k:d.get(k) for k in ['title','duration','channel','uploader','description','chapters','license','thumbnails']},open('tmpv/meta.json','w'),ensure_ascii=False,indent=1)
+          except Exception as e: print('noinfo',e)"
+          rm -f tmpv/info.json; ls -la tmpv
+          git config user.name bot; git config user.email bot@x; git add tmpv; git commit -qm "video info"; git push
