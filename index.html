@@ -62,6 +62,25 @@ button:active,.wwcard:active{opacity:.82}
 .tserrs li.taj{border-color:#C8A8EE}
 .tsdiag{flex-basis:100%;font-size:.85rem;color:var(--muted)}.tsdiag.warn{color:#A35A00;font-weight:600}
 .tshead{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}.tshead .btn.tsmisbar{background:#0B6E4F!important;color:#fff!important;border-color:#0B6E4F!important;font-weight:700;font-size:1.05rem;padding:10px 18px}
+
+.tafs{display:flex;flex-direction:column;gap:12px}
+.tfhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tfhead h2{margin:0;font-size:1.6rem}
+.tfctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.tfctl select{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:inherit;font:inherit}
+#tfMic.rec,#hdrMic.rec{background:#C62828!important;color:#fff!important;animation:tsPulse 1.4s ease-in-out infinite}
+.tfheard{min-height:1.4em;margin:0;font-weight:600;color:#1B7A3E}.tfheard.err{color:#B3261E}
+.tfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.tfcard{--c:#2E8B57;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 12px;border-radius:22px;border:0;cursor:pointer;color:#fff;font:inherit;
+  background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.28),transparent 55%),linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 8px 18px color-mix(in srgb,var(--c) 35%,transparent);transition:transform .12s}
+.tfcard:hover{transform:translateY(-3px)}.tfcard b{font-family:'Amiri','Amiri Quran',serif;font-size:1.55rem;line-height:1.2}.tfcard i{font-style:normal;font-size:.85rem;opacity:.9}
+.tfcard.set{outline:4px solid #FFD54A}
+.tfic{display:grid;place-items:center;width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.22);font-size:2.6rem;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.tfic.sm{--c:#2E8B57;width:44px;height:44px;font-size:1.5rem;background:var(--c);vertical-align:middle;display:inline-grid}
+.tfbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.tfbar h2{margin:0;flex:1;font-size:1.5rem}.tfbar h2 small{font-size:.9rem;color:var(--muted);font-weight:500}.tfnav{display:flex;gap:6px;flex-wrap:wrap}
+.tfw{position:relative;aspect-ratio:16/9;width:min(100%,calc((100vh - 230px)*16/9));margin-inline:auto;background:#000;border-radius:16px;overflow:hidden}.tfw iframe,.tfw>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tfw:fullscreen{border-radius:0;width:100%}
+.tfwarn{background:#FFF3D6;border:1px solid #F0C36A;border-radius:12px;padding:8px 12px;margin:0}
+.tfsetup{border:2px dashed #F0C36A;border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px}.tfsetup p{margin:0}.tfsetctl{display:flex;flex-wrap:wrap;gap:6px}
+@media (max-width:820px){.tfgrid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}.tfic{width:56px;height:56px;font-size:2rem}.tfcard b{font-size:1.25rem}.tfhead h2{font-size:1.25rem}.tfw{width:100%;border-radius:8px}}
 </style></head><body>
 <script>
 /* inside the Android app: speak Arabic with the device's own voice, since the app window has no browser voice */
@@ -1040,6 +1059,7 @@ body[data-mode="wall"] header.top,body[data-mode="math"] header.top,body[data-mo
   <label class="btn primary" for="file" title="رفع كتب">📚 <span class="bl">رفع كتب</span></label>
   <button class="btn primary" id="instBtn" hidden title="تثبيت روضة الدروس على هذا الجهاز">📥 تثبيت البرنامج</button>
   <button class="btn green" id="updBtn" title="تحديث البرنامج والكتب والأصوات والتطبيق">🔄 <span class="bl">تحديث البرنامج</span></button>
+  <button class="btn hdrmic" id="hdrMic" title="قل اسم السورة لتفتح تفسيرها" onclick="tfListen()">🎤 <span class="bl">قل اسم السورة</span></button>
   <button class="btn exitbtn" id="exitBtn" title="الخروج من البرنامج">🚪 <span class="bl">خروج</span></button>
   <button class="btn ghost" id="setBtn" hidden>⚙️ المدرسة والشعار</button>
   <span class="brandleft" id="brandLeft" hidden></span>
@@ -2864,14 +2884,14 @@ function renderVoicesView(host){const vs=arVoices();const items=packItems();cons
   $("#vcImport").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=="rawda-voice-pack")throw 0;let n=0;for(const [k,v] of Object.entries(d.items||{})){const bin=Uint8Array.from(atob(v.b64),c=>c.charCodeAt(0));await VDB.set(k,new Blob([bin],{type:v.type}));recKeys.add(k);n++}flash(`استُورد ${ar(n)} مقطعًا صوتيًا`,"ok");re()}catch(err){flash("هذا الملف ليس حزمة صوتية من روضة الدروس","err")}}}
 /* ================= top navigation ================= */
 let mode="library";
-const MODES=[["library","🗂️","المكتبة"],["lesson","📚","الدروس"],["read","🔤","رحلة القراءة"],["play","🎲","ألعاب الحروف"],["wall","🧱","جدار الكلمات"],["math","🔢","ركن الأرقام والحساب"],["zad","🌙","أركان زاد الطفل"],["garden","🌳","بستان الروضة"],["rihla","🕌","رحلتي مع القرآن"],["fath","🎞️","النورانية الفتحية"],["board","🖍️","السبورة"],["quran","📖","المصحف"],["tasmee","🎙️","التسميع"],["courses","🎓","الدورات"],["videos","🎬","الفيديوهات"],["web","🌐","الويب"],["settings","⚙️","الإعدادات"]];
+const MODES=[["library","🗂️","المكتبة"],["lesson","📚","الدروس"],["read","🔤","رحلة القراءة"],["play","🎲","ألعاب الحروف"],["wall","🧱","جدار الكلمات"],["math","🔢","ركن الأرقام والحساب"],["zad","🌙","أركان زاد الطفل"],["garden","🌳","بستان الروضة"],["rihla","🕌","رحلتي مع القرآن"],["tafsir","📜","تفسير جزء عمّ"],["fath","🎞️","النورانية الفتحية"],["board","🖍️","السبورة"],["quran","📖","المصحف"],["tasmee","🎙️","التسميع"],["courses","🎓","الدورات"],["videos","🎬","الفيديوهات"],["web","🌐","الويب"],["settings","⚙️","الإعدادات"]];
 const isPhone=()=>matchMedia("(max-width:760px)").matches;
 function mobJump(sel){if(!isPhone()&&!(!sel&&isNoorania(S.books[S.cur])))return;const go=()=>{const m=(sel&&document.querySelector(sel))||document.querySelector("#bookStage")||document.querySelector(".wrap.app main");if(m)window.scrollTo({top:m.getBoundingClientRect().top+scrollY-4,behavior:"smooth"})};setTimeout(go,350);setTimeout(()=>{if(sel||document.querySelector("#bookStage"))go()},1100)}
 function mobListBtn(){let f=document.getElementById("mobList");if(!f){f=document.createElement("button");f.id="mobList";f.className="btn primary";f.innerHTML="📚 الدروس";f.onclick=()=>{const sd=document.getElementById("side");if(sd)window.scrollTo({top:sd.getBoundingClientRect().top+scrollY-6,behavior:"smooth"})};document.body.appendChild(f)}
   const sd=document.getElementById("side");const m=document.querySelector(".wrap.app main");const show=isPhone()&&mode==="lesson"&&sd&&m&&sd.offsetParent&&scrollY+innerHeight*.3>m.getBoundingClientRect().top+scrollY;f.hidden=!show}
 addEventListener("scroll",()=>{try{mobListBtn()}catch(e){}},{passive:true});
 function navGo(){}
-function renderNav(){if(mode!=="garden"&&mode!=="rihla"){window.__pm=mode;const g=document.getElementById("gardenBox");if(g){try{g.querySelector("iframe").src="about:blank"}catch(e){}g.remove()}}if(mode!=="lesson")document.body.classList.remove("nrfocus");document.body.dataset.mode=mode;if(S.mode!==mode){S.mode=mode;save()}const n=$("#modeNav");if(!n)return;n.innerHTML=MODES.map(m=>`<button data-mode="${m[0]}" aria-current="${mode===m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join("");n.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(QR.playing||QR.timing){QR.timing=false;stopQ()}const nm=b.dataset.mode;n.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-current",String(x===b)));if(navGo.t)cancelAnimationFrame(navGo.t);navGo.t=requestAnimationFrame(()=>{navGo.t=0;mode=nm;try{nrStop();stopSpeak();stopVideo();stopChant();stopFath();stopTsm()}catch(e){}renderNav();renderMain();if(scrollY>0)window.scrollTo({top:0})})});
+function renderNav(){if(mode!=="garden"&&mode!=="rihla"){window.__pm=mode;const g=document.getElementById("gardenBox");if(g){try{g.querySelector("iframe").src="about:blank"}catch(e){}g.remove()}}if(mode!=="lesson")document.body.classList.remove("nrfocus");document.body.dataset.mode=mode;if(S.mode!==mode){S.mode=mode;save()}const n=$("#modeNav");if(!n)return;n.innerHTML=MODES.map(m=>`<button data-mode="${m[0]}" aria-current="${mode===m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join("");n.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(QR.playing||QR.timing){QR.timing=false;stopQ()}const nm=b.dataset.mode;n.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-current",String(x===b)));if(navGo.t)cancelAnimationFrame(navGo.t);navGo.t=requestAnimationFrame(()=>{navGo.t=0;mode=nm;try{nrStop();stopSpeak();stopVideo();stopChant();stopFath();stopTsm();stopTafsir()}catch(e){}renderNav();renderMain();if(scrollY>0)window.scrollTo({top:0})})});
   if(n.scrollWidth>n.clientWidth+4){const c=n.querySelector("[aria-current=true]");if(c){const r=c.getBoundingClientRect(),q=n.getBoundingClientRect();if(r.left<q.left||r.right>q.right)n.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}}
 
 /* ================= رحلة القراءة: ألعاب الحروف + القراءة المتدرجة ================= */
@@ -3805,7 +3825,7 @@ function tsApply(text,final){if(!TS.on&&!final)return;const R=tsWords(text);cons
   if(final){Object.keys(T).forEach(i=>{TS.W[i].st=T[i]});TS.base=p;TS.tent=null;TS.tp=null}else{TS.tent=T;TS.tp=p}
   tsPaint();if((final?TS.base:p)>=TS.W.length&&!TS.done){TS.done=true;setTimeout(()=>tsFinish(),900)}}
 function tsSupport(){if(window.RawdaAndroid)return typeof RawdaAndroid.srStart==="function"?"android":"old-apk";return(window.SpeechRecognition||window.webkitSpeechRecognition)?"web":""}
-window.__rawdaSR=(type,txt)=>{if(!TS.on&&type!=="end")return;if(type==="partial")tsApply(txt,false);else if(type==="final"){if(txt)tsApply(txt,true)}
+window.__rawdaSR=(type,txt)=>{if(TFV.on){clearTimeout(TFV.t);if(type==="partial")tfGot(txt,false);else if(type==="final")tfGot(txt,true);else if(type==="error"){tfStopListen();tfHeard("تعذّر الإدخال الصوتي — أعد المحاولة","err")}return}if(!TS.on&&type!=="end")return;if(type==="partial")tsApply(txt,false);else if(type==="final"){if(txt)tsApply(txt,true)}
   else if(type==="ready")tsStatus("🎙️ يستمع… ابدأ القراءة");else if(type==="warn")tsStatus("⚠️ الاتصال بالإنترنت ضعيف");else if(type==="error")tsErr(txt)};
 function tsStatus(t){const e=document.getElementById("tsStat");if(e)e.textContent=t}
 function tsErr(code){const msg=code==="not-allowed"||code==="service-not-allowed"?"اسمح للبرنامج باستخدام الميكروفون ثم أعد المحاولة":code==="unavailable"?"لا توجد خدمة تعرّف على الكلام في هذا الجهاز — ثبّت تطبيق Google أو «خدمات الكلام من Google» ثم أعد المحاولة":code==="network"?"التسميع يحتاج اتصالًا بالإنترنت":code==="audio-capture"?"لم يُعثر على ميكروفون":"تعذّر تشغيل التعرّف على الكلام";
@@ -3885,6 +3905,66 @@ function renderTasmeeView(host){S.tsm=S.tsm||{s:114,a0:1,a1:6,hide:false,snd:tru
   q("#tsRst").onclick=()=>tsReset();
   setTimeout(tjDiag,0);if(tsEngine()==="tj"){const warm=()=>tjInit().then(()=>tjRefs(T.s)).then(()=>{tjDiag();if(!TS.on)tsStatus("✅ مدقق التجويد جاهز — اضغط «ابدأ التسميع»");tjKeepLast3()}).catch(()=>{});try{window.requestIdleCallback?requestIdleCallback(warm,{timeout:1200}):setTimeout(warm,300)}catch(e){setTimeout(warm,300)}}
   if(TS.W.length&&TS.s===T.s&&TS.a0===T.a0&&TS.a1===T.a1)Promise.all([loadQuran(),loadHafs()]).then(()=>{tsBuild();tsBtns()});else rebuild();renderTsLog()}
+/* ================= تفسير جزء عمّ: كل سورة بتلاوتها وتفسيرها من الفيديو، بأيقونة، وتُفتح بالضغط أو بالصوت ================= */
+const TF_VID="Y3OLMG2Sq7U";
+/* بداية كل سورة في الفيديو بالثواني ({114:[بداية,نهاية]}) — تُضبط مرة بأداة «ضبط التوقيت» ثم تُثبَّت هنا لكل الشاشات */
+const TF_T={};
+const TF_S=[[78,"📢","#5B6CC4"],[79,"🌌","#3F4C8C"],[80,"👨‍🦯","#7A6A55"],[81,"☀️","#E0892B"],[82,"🌠","#4C5FA8"],[83,"⚖️","#7C5A2E"],[84,"🌙","#2F4F7A"],[85,"✨","#6A4CA8"],[86,"🌟","#283B66"],[87,"🌱","#3E8E4F"],[88,"🐪","#B07A3A"],[89,"🌅","#E07A4F"],[90,"🏙️","#5A7D9A"],[91,"🌞","#F0A020"],[92,"🌃","#2B2F55"],[93,"🌤️","#3E9BD6"],[94,"💚","#2E9E6B"],[95,"🫒","#6B8E23"],[96,"📖","#1F7A8C"],[97,"🌟","#3A2F7A"],[98,"📜","#8C6A3E"],[99,"🌋","#B84A2E"],[100,"🐎","#8A5A3B"],[101,"🔔","#A0412D"],[102,"💰","#B8902E"],[103,"⏳","#C08A3E"],[104,"🗣️","#9A4A6A"],[105,"🐘","#6E7F8C"],[106,"🐫","#C7963E"],[107,"🤲","#4E8A7A"],[108,"💧","#2E86C1"],[109,"☝️","#4A5A6A"],[110,"🕌","#2E8B57"],[111,"🪢","#8B5A2B"],[112,"🤍","#3D7EA6"],[113,"🛡️","#4A6FA5"],[114,"👨‍👩‍👧","#2F8F83"]];
+const TF_ALIAS={78:["النبا","عم يتساءلون","عم"],80:["عبس"],81:["التكوير","كورت"],82:["الانفطار","انفطرت"],83:["المطففين","المطففون","ويل للمطففين"],84:["الانشقاق","انشقت"],85:["البروج"],86:["الطارق"],87:["الاعلى","سبح"],88:["الغاشيه"],89:["الفجر"],90:["البلد"],91:["الشمس"],92:["الليل"],93:["الضحى","الضحي"],94:["الشرح","الانشراح","الم نشرح"],95:["التين"],96:["العلق","اقرا"],97:["القدر"],98:["البينه","لم يكن"],99:["الزلزله","زلزلت","الزلزال"],100:["العاديات"],101:["القارعه"],102:["التكاثر","الهاكم"],103:["العصر"],104:["الهمزه","ويل لكل همزه"],105:["الفيل"],106:["قريش","لايلاف"],107:["الماعون","ارايت"],108:["الكوثر"],109:["الكافرون","الكافرين"],110:["النصر"],111:["المسد","تبت","ابي لهب","اللهب"],112:["الاخلاص","قل هو الله احد","الصمد"],113:["الفلق"],114:["الناس"],79:["النازعات"]};
+function tfN(t){return String(t||"").replace(/[ً-ٰٟۖ-ۭـ]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/[^ء-ي ]/g," ").replace(/\s+/g," ").trim()}
+/* أي سورة نطقها الطالب أو المعلم: «الفيل»، «سورة الفيل»، «تفسير سورة الفيل»… */
+function tfMatch(text){const t=" "+tfN(text)+" ",t2=" "+tfN(text).replace(/(^| )ال/g,"$1")+" ";let best=null,bl=0;
+  for(const s in TF_ALIAS)for(const a of TF_ALIAS[s]){const n=tfN(a),n2=n.replace(/(^| )ال/g,"$1");for(const [hay,nd] of [[t,n],[t2,n2]]){if(nd.length>=2&&hay.includes(" "+nd+" ")&&nd.length>bl){best=+s;bl=nd.length}}}
+  return best}
+const TF={cur:null,setup:false,yt:null};
+function tfTimes(){return Object.assign({},TF_T,(S.tafsirT)||{})}
+function tfRange(s){const T=tfTimes();const st=T[s]&&T[s][0];if(st==null)return null;let en=T[s][1];if(en==null){const nx=Object.values(T).map(v=>v[0]).filter(v=>v>st).sort((a,b)=>a-b)[0];en=nx!=null?nx:null}return[st,en]}
+function tfEmbed(s){const r=tfRange(s);const p=new URLSearchParams({rel:"0",modestbranding:"1",playsinline:"1",autoplay:"1"});if(r){p.set("start",String(Math.floor(r[0])));if(r[1])p.set("end",String(Math.ceil(r[1])))}return`https://www.youtube-nocookie.com/embed/${TF_VID}?${p}`}
+function stopTafsir(){if(mode!=="tafsir"){TF.cur=null;TF.setup=false}const f=document.querySelector("#tfW iframe");if(f)f.src="about:blank";try{if(TF.yt&&TF.yt.stopVideo)TF.yt.stopVideo()}catch(e){}}
+function tfOpen(s){TF.cur=s;TF.setup=false;if(mode!=="tafsir"){mode="tafsir";renderNav();renderMain()}else renderTafsirView($("#modeView"))}
+function renderTafsirView(host){const order=S.tafsirOrder==="mushaf"?TF_S.slice():TF_S.slice().reverse();const T=tfTimes(),setN=Object.keys(T).length;
+  if(TF.cur&&!TF.setup){const s=TF.cur,sur=SURAHS[s-1],ic=TF_S.find(x=>x[0]===s),i=order.findIndex(x=>x[0]===s),r=tfRange(s);
+    host.innerHTML=`<section class="tafs"><div class="tfbar"><button class="btn" id="tfBack">↩ كل السور</button><h2><span class="tfic sm" style="--c:${ic[2]}">${ic[1]}</span> سورة ${esc(sur.n)} <small>التلاوة والتفسير</small></h2>
+      <div class="tfnav"><button class="btn" id="tfPrev" ${i<=0?"disabled":""}>▶ السابقة</button><button class="btn" id="tfNext" ${i>=order.length-1?"disabled":""}>التالية ◀</button><button class="btn" id="tfFs">⛶ ملء الشاشة</button></div></div>
+      ${r?"":`<p class="tfwarn">⏱️ لم يُضبط بعدُ موضع هذه السورة في الفيديو، فيبدأ من أوله. اضبطه مرة واحدة من «🛠️ ضبط التوقيت».</p>`}
+      <div class="tfw" id="tfW"><iframe src="${tfEmbed(s)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div></section>`;
+    const q=x=>host.querySelector(x);q("#tfBack").onclick=()=>{TF.cur=null;stopTafsir();renderTafsirView(host)};
+    q("#tfPrev").onclick=()=>{if(i>0)tfOpen(order[i-1][0])};q("#tfNext").onclick=()=>{if(i<order.length-1)tfOpen(order[i+1][0])};
+    q("#tfFs").onclick=()=>{const w=q("#tfW");try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w)}catch(e){}};window.scrollTo({top:0});return}
+  host.innerHTML=`<section class="tafs"><div class="tfhead"><div><h2>📜 تفسير جزء عمّ</h2><span class="small muted">اضغط السورة أو قل اسمها: تُعرض تلاوتها ثم تفسيرها</span></div>
+      <div class="tfctl"><button class="btn primary big" id="tfMic">🎤 قل اسم السورة</button><select id="tfOrd"><option value="end" ${S.tafsirOrder!=="mushaf"?"selected":""}>من الناس إلى النبأ</option><option value="mushaf" ${S.tafsirOrder==="mushaf"?"selected":""}>من النبأ إلى الناس</option></select><button class="btn" id="tfSet">🛠️ ضبط التوقيت</button></div></div>
+    <p class="tfheard" id="tfHeard"></p>
+    ${TF.setup?`<div class="tfsetup"><p>شغّل الفيديو، ولحظةَ بدء تلاوة كل سورة اضغط بطاقتها، فيُحفظ موضعها. السورة التي تليها في الفيديو تُنهيها تلقائيًا. (ضُبط ${ar(setN)} من ${ar(TF_S.length)})</p>
+      <div class="tfw" id="tfW"><div id="tfYT"></div></div>
+      <div class="tfsetctl"><button class="btn" id="tfBack10">⏪ ١٠ ث</button><button class="btn" id="tfFwd10">١٠ ث ⏩</button><button class="btn" id="tfExport">📋 نسخ التوقيتات لإرسالها</button><button class="btn" id="tfImport">📥 لصق توقيتات</button><button class="btn" id="tfClear">🗑️ مسح توقيتاتي</button><button class="btn primary" id="tfDone">✓ انتهيت</button></div></div>`:""}
+    <div class="tfgrid">${order.map(([s,e,c])=>{const sur=SURAHS[s-1],has=!!T[s];return`<button class="tfcard ${TF.setup&&has?"set":""}" data-tf="${s}" style="--c:${c}"><span class="tfic">${e}</span><b>${esc(sur.n)}</b><i>${ar(sur.a)} آية${TF.setup?(has?` · ⏱️ ${tfClock(T[s][0])}`:" · لم تُضبط"):""}</i></button>`}).join("")}</div></section>`;
+  const q=x=>host.querySelector(x);
+  host.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{const s=+b.dataset.tf;if(TF.setup){const t=TF.yt&&TF.yt.getCurrentTime?TF.yt.getCurrentTime():null;if(t==null){flash("شغّل الفيديو أولًا","err");return}S.tafsirT=S.tafsirT||{};S.tafsirT[s]=[Math.max(0,Math.round(t*10)/10)];save();flash(`✓ سورة ${SURAHS[s-1].n} تبدأ عند ${tfClock(t)}`,"ok");b.classList.add("set");b.querySelector("i").textContent=`${ar(SURAHS[s-1].a)} آية · ⏱️ ${tfClock(t)}`;return}tfOpen(s)});
+  q("#tfOrd").onchange=e=>{S.tafsirOrder=e.target.value;save();renderTafsirView(host)};
+  q("#tfMic").onclick=()=>tfListen();
+  q("#tfSet").onclick=()=>{TF.setup=!TF.setup;renderTafsirView(host)};
+  if(TF.setup){tfYT(q("#tfYT"));
+    q("#tfBack10").onclick=()=>{try{TF.yt.seekTo(Math.max(0,TF.yt.getCurrentTime()-10),true)}catch(e){}};q("#tfFwd10").onclick=()=>{try{TF.yt.seekTo(TF.yt.getCurrentTime()+10,true)}catch(e){}};
+    q("#tfExport").onclick=()=>{const txt=JSON.stringify(tfTimes());try{navigator.clipboard.writeText(txt);flash("✓ نُسخت التوقيتات — أرسلها لتُثبَّت في البرنامج لكل الشاشات","ok")}catch(e){prompt("انسخ التوقيتات:",txt)}};
+    q("#tfImport").onclick=()=>{const t=prompt("الصق التوقيتات:");if(!t)return;try{const o=JSON.parse(t);S.tafsirT=Object.assign(S.tafsirT||{},o);save();renderTafsirView(host);flash("✓ أُضيفت التوقيتات","ok")}catch(e){flash("نص غير صحيح","err")}};
+    q("#tfClear").onclick=()=>{if(!confirm("مسح التوقيتات التي ضبطتها على هذا الجهاز؟"))return;S.tafsirT={};save();renderTafsirView(host)};
+    q("#tfDone").onclick=()=>{TF.setup=false;stopTafsir();renderTafsirView(host)}}}
+function tfClock(t){t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?ar(h)+":":"")+(h&&m<10?"٠":"")+ar(m)+":"+(s<10?"٠":"")+ar(s)}
+function tfYT(el){const mk=()=>{TF.yt=new YT.Player(el,{host:"https://www.youtube-nocookie.com",videoId:TF_VID,playerVars:{rel:0,modestbranding:1,playsinline:1}})};
+  if(window.YT&&YT.Player){mk();return}window.onYouTubeIframeAPIReady=mk;if(!document.getElementById("ytapi")){const s=document.createElement("script");s.id="ytapi";s.src="https://www.youtube.com/iframe_api";document.head.appendChild(s)}}
+/* الإدخال الصوتي: «الفيل» أو «سورة الفيل» أو «تفسير سورة الفيل» → تُفتح مباشرة، من أي قسم */
+const TFV={on:false,rec:null};
+function tfHeard(t,cls){const e=document.getElementById("tfHeard");if(e){e.textContent=t;e.className="tfheard "+(cls||"")}else if(t)flash(t,cls==="err"?"err":"ok")}
+function tfGot(text,final){tfHeard("🎤 "+text);const s=tfMatch(text);if(s){tfStopListen();tfHeard("");flash("📜 تفسير سورة "+SURAHS[s-1].n,"ok");tfOpen(s);return true}if(final){tfStopListen();tfHeard(`لم أتعرف على اسم سورة في «${text}» — أعد بوضوح، مثل: «سورة الفيل»`,"err")}return false}
+function tfStopListen(){TFV.on=false;try{if(window.RawdaAndroid&&RawdaAndroid.srStop)RawdaAndroid.srStop()}catch(e){}try{TFV.rec&&TFV.rec.stop()}catch(e){}TFV.rec=null;document.querySelectorAll("#tfMic,#hdrMic").forEach(b=>b.classList.remove("rec"))}
+function tfListen(){if(TFV.on){tfStopListen();return}try{stopTsm()}catch(e){}
+  const SRc=window.SpeechRecognition||window.webkitSpeechRecognition,and=window.RawdaAndroid&&typeof RawdaAndroid.srStart==="function";
+  if(!and&&!SRc){flash("الإدخال الصوتي غير متاح هنا — استعمل Chrome أو Edge أو تطبيق أندرويد","err");return}
+  TFV.on=true;document.querySelectorAll("#tfMic,#hdrMic").forEach(b=>b.classList.add("rec"));tfHeard("🎤 قل: «سورة الفيل» أو «تفسير سورة الناس»…");
+  if(and){TFV.t=setTimeout(()=>{if(TFV.on){tfStopListen();tfHeard("")}},12000);RawdaAndroid.srStart("ar-SA");return}
+  const r=new SRc();TFV.rec=r;r.lang="ar-SA";r.interimResults=true;r.continuous=false;r.maxAlternatives=3;
+  r.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];for(let k=0;k<x.length;k++){if(tfMatch(x[k].transcript)){tfGot(x[k].transcript,true);return}}tfGot(x[0].transcript,x.isFinal)}};
+  r.onerror=e=>{tfStopListen();tfHeard(e.error==="not-allowed"?"اسمح للبرنامج باستخدام الميكروفون":"تعذّر الإدخال الصوتي — أعد المحاولة","err")};r.onend=()=>{if(TFV.on)tfStopListen()};try{r.start()}catch(e){tfStopListen()}}
 function renderGardenView(host,url,title){url=url||GARDEN_URL;title=title||"بستان الروضة";host.innerHTML="";let G=document.getElementById("gardenBox");
   if(G&&G.dataset.src!==url){try{G.querySelector("iframe").src="about:blank"}catch(e){}G.remove();G=null}
   /* built once and kept: coming back to the garden is instant and the child is where he left */
@@ -3894,7 +3974,7 @@ function renderGardenView(host,url,title){url=url||GARDEN_URL;title=title||"بس
     G.querySelector("#gdBack").onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}mode=window.__pm&&window.__pm!=="garden"&&window.__pm!=="rihla"?window.__pm:"library";renderNav();renderMain();window.scrollTo({top:0})};
     G.querySelector("#gdFull2").onclick=()=>{const el=document.documentElement;try{document.fullscreenElement?document.exitFullscreen():(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch(e){}}}
   window.scrollTo({top:0})}
-function renderMode(){const h=$("#modeView");setTimeout(gbSync,0);if(mode==="voices"){mode="settings";renderNav()}({settings:renderSettingsView,play:renderPlayView,wall:renderWordWallView,math:renderMathView,zad:renderZadView,garden:renderGardenView,rihla:h=>renderGardenView(h,RIHLA_URL,"رحلتي مع القرآن"),fath:renderFathView,read:renderReadView,library:renderLibraryView,board:renderBoardView,quran:renderQuranView,tasmee:renderTasmeeView,courses:renderCoursesView,videos:renderVideosView,voices:renderVoicesView,web:renderWebView})[mode](h)}
+function renderMode(){const h=$("#modeView");setTimeout(gbSync,0);if(mode==="voices"){mode="settings";renderNav()}({settings:renderSettingsView,play:renderPlayView,wall:renderWordWallView,math:renderMathView,zad:renderZadView,garden:renderGardenView,rihla:h=>renderGardenView(h,RIHLA_URL,"رحلتي مع القرآن"),fath:renderFathView,tafsir:renderTafsirView,read:renderReadView,library:renderLibraryView,board:renderBoardView,quran:renderQuranView,tasmee:renderTasmeeView,courses:renderCoursesView,videos:renderVideosView,voices:renderVoicesView,web:renderWebView})[mode](h)}
 /* ================= المكتبة: all books on shelves, easy upload, open directly ================= */
 const SHELVES=[["all","📚","الكل"],["ar","🔤","لغتي"],["math","🔢","رياضيات"],["sci","🔬","علوم"],["islam","🕌","قرآن وتربية إسلامية"],["en","🔠","English"],["story","📖","قصص"],["other","🗂️","أخرى"]];
 let libShelf="all",libQ="",libRen=null;
