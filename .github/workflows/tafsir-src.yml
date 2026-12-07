@@ -1,0 +1,9 @@
+name: tafsir-src
+on: workflow_dispatch
+permissions: {contents: write}
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release view tafsir-src -R ${{ github.repository }} >/dev/null 2>&1 || gh release create tafsir-src -R ${{ github.repository }} --prerelease --latest=false -t "رفع فيديو تفسير جزء عم" -n "اسحب ملف الفيديو إلى هذه الصفحة ثم اضغط Update release"
