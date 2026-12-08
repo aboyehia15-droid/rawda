@@ -3035,13 +3035,13 @@ function renderSettingsView(h){const B=S.brand||{};
     <div class="setc"><h3>🏫 المدرسة والشعارات</h3><p class="small muted">${esc(B.school||"")}${B.teacher?" · "+esc(B.teacher):""}</p><button class="btn" id="stBrand">تعديل اسم المدرسة والمعلم والشعارات</button></div>
     <div class="setc"><h3>🔄 التحديث والتثبيت</h3><p class="small muted">يحدّث البرنامج والكتب والأصوات والتطبيق في خطوة واحدة.</p><div class="row"><button class="btn green" id="stUpd">🔄 تحديث البرنامج</button><button class="btn primary" id="stInst" ${typeof instEvt!=="undefined"&&instEvt?"":"hidden"}>📥 تثبيت البرنامج على هذا الجهاز</button></div></div>
     <div class="setc"><h3>📖 القاعدة النورانية</h3><label class="check"><input type="checkbox" id="stNrPtr" ${S.nrPtrOff?"":"checked"}> إظهار المؤشر مع صوت الشيخ</label><label class="check"><input type="checkbox" id="stNrTap" ${(S.nrTap||"one")==="one"?"checked":""}> لمس المربع يقرأه وحده (بدون إكمال)</label></div>
-    <div class="setc"><h3>📚 المكتبة</h3><p class="small muted">الكتب المشتركة تنزل وحدها من GitHub إلى كل الشاشات.</p><div class="row"><button class="btn" id="stLib">فتح المكتبة</button><button class="btn ghost" id="stBackup">💾 حفظ نسخة احتياطية</button></div></div>
+    <div class="setc"><h3>📚 المكتبة</h3><p class="small muted">الكتب المشتركة تنزل وحدها من GitHub إلى كل الشاشات.</p><div class="row"><button class="btn" id="stLib">فتح المكتبة</button><button class="btn ghost" id="stBackup">💾 حفظ نسخة احتياطية</button><label class="btn ghost" style="cursor:pointer">📥 استرجاع نسخة احتياطية<input type="file" id="stRestore" accept=".json,application/json" hidden></label></div><p class="small muted" style="margin:8px 0 4px">☁️ لتظهر دروسك المجهّزة على كل الشاشات والأجهزة: احفظ ملف الدروس ثم ارفعه إلى مجلد <b dir="ltr">lessons</b> في مستودع البرنامج، فينزل وحده مع المزامنة.</p><div class="row"><button class="btn" id="stShareLes">☁️ مشاركة دروسي مع كل الشاشات</button></div></div>
     <div class="setc"><h3>🖥️ العرض</h3><label class="check"><input type="checkbox" id="stSplash" ${S.noSplash?"":"checked"}> شاشة الترحيب بالشعار عند الفتح</label></div>
    </div>
    <div class="setc wide"><h3>🔊 الصوت</h3><p class="small">${Object.values(S.voicePacks||{}).map(P=>`${esc(P.name)}: ${ar(P.n||0)} مقطعًا على هذه الشاشة`).join(" · ")||"لم تنزل الأصوات المشتركة على هذه الشاشة بعد."}</p><div class="row"><button class="btn green" id="stVoiceNow">⬇️ تنزيل صوت حامد الآن</button><button class="btn ghost" id="stTry">▶ تجربة صوت حامد</button></div><details class="vadv"><summary class="small">خيارات متقدمة (تسجيل صوتك بنفسك)</summary><div id="stVoices"></div></details></div></section>`;
   const g=x=>h.querySelector(x);g("#stBrand").onclick=()=>$("#setBtn").click();g("#stUpd").onclick=()=>$("#updBtn").click();const si=g("#stInst");if(si)si.onclick=()=>$("#instBtn").click();
   g("#stNrPtr").onchange=e=>{S.nrPtrOff=!e.target.checked;save()};g("#stNrTap").onchange=e=>{S.nrTap=e.target.checked?"one":"cont";save()};
-  g("#stLib").onclick=()=>{mode="library";renderNav();renderMain()};g("#stBackup").onclick=()=>$("#backupBtn").click();g("#stSplash").onchange=e=>{S.noSplash=!e.target.checked;save()};
+  g("#stLib").onclick=()=>{mode="library";renderNav();renderMain()};g("#stBackup").onclick=()=>$("#backupBtn").click();g("#stRestore").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());const r=applyBackup(d,"full");flash(`✓ استُرجع ${ar(r.added)} درس${r.pending?` · ${ar(r.pending)} تنتظر تنزيل كتبها من المكتبة المشتركة`:""}`,"ok");if(r.pending&&S.autoSync!==false)syncShared(false)}catch(x){flash("الملف ليس نسخة احتياطية صالحة لروضة الدروس","err")}};g("#stShareLes").onclick=async()=>{const d=buildBackup("lessons");if(!d.lessons.length){flash("لا توجد دروس مجهّزة للمشاركة","err");return}await saveFile("دروس-الروضة.json",JSON.stringify(d));flash(`✓ حُفظ ملف ${ar(d.lessons.length)} درس${d.orphans?` — تنبيه: ${ar(d.orphans)} منها من كتب غير مرفوعة للمكتبة المشتركة، ارفع كتبها أولًا`:""}. الآن ارفع الملف في الصفحة التي ستفتح.`,"ok");setTimeout(()=>{try{window.open(`https://github.com/${GH.owner}/${GH.repo}/upload/main/lessons`,"_blank")}catch(x){}},900)};g("#stSplash").onchange=e=>{S.noSplash=!e.target.checked;save()};
   g("#stVoiceNow").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="⏳ جارٍ التنزيل… لا تغلق البرنامج";S.sharedVoices={};try{await syncVoices()}catch(x){}if(S.voicePacks&&S.voicePacks["edge-hamed"])S.voiceMode="edge-hamed";save();renderSettingsView(h);flash("✓ صوت حامد جاهز على هذه الشاشة","ok")};
   g("#stTry").onclick=()=>speak("أَحْسَنْتَ يَا بَطَل");
   renderVoicesView(g("#stVoices"));const vp=h.querySelector(".vpick");if(vp)vp.remove()}
@@ -4064,10 +4064,37 @@ async function syncShared(manual){if(syncing)return syncing;syncing=(async()=>{w
       if(id){S.books[id].gh=j.key;if(!S.books[id].shelfManual)S.books[id].shelf=guessShelf(j.name);S.shared[j.key]={sha:j.sha,id};rec?updated++:added++;renderSide()}}catch(e){failed++}}
     if(failed&&!added&&!updated)throw new Error("dl");
 
+    try{await syncSharedLessons()}catch(e){}remapLessons();
     S.lastSync=Date.now();save();syncMsg=added||updated?`✓ أُضيف ${ar(added)} كتاب${updated?` وحُدِّث ${ar(updated)}`:""} من المكتبة المشتركة`:`✓ المكتبة محدَّثة (${ar(total)} كتاب مشترك)`;
     if(added||updated||manual)flash(syncMsg,"ok")}
   catch(e){syncMsg=navigator.onLine===false?"لا يوجد اتصال بالإنترنت؛ تعمل الكتب المحفوظة على هذه الشاشة.":"تعذّرت المزامنة الآن. حاول لاحقًا.";if(manual)flash(syncMsg,"err")}
   finally{syncing=null;window.__bgLoad=false;syncBar("");if(mode==="library")renderMain()}})();return syncing}
+/* ===== النسخ الاحتياطي والاسترجاع ومشاركة الدروس بين الأجهزة ===== */
+const BK_SKIP=["books","shared","voicePacks","sharedVoices","sharedVoiceKeys","lastSync","cur","nextNum","qlib","qlibMigrated","qlibOpen","recits","sharedLes","mode","tsmLog"];
+function lesBookKey(l){const B=S.books[l.bookId];return B?{bookGh:B.gh||"",bookName:B.name||l.book||""}:{bookGh:l.bookGh||"",bookName:l.book||""}}
+function buildBackup(scope){const les=S.lessons.filter(l=>l.bookId!==DEMO).map(l=>Object.assign({},l,lesBookKey(l)));
+  const ids=new Set(les.map(l=>l.id));const packs={};Object.entries(S.packs||{}).forEach(([k,P])=>{if(P&&arr(P.ids).some(x=>ids.has(x)))packs[k]=P});
+  const orphans=les.filter(l=>!l.bookGh).length;
+  const d={format:"rawda-backup",v:1,scope,at:new Date().toISOString(),lessons:les,packs,orphans,videos:arr(S.videos).filter(v=>v.kind==="link")};
+  if(scope==="full"){Object.keys(S).forEach(k=>{if(!BK_SKIP.includes(k)&&!(k in d)&&k!=="lessons"&&k!=="packs"&&k!=="videos")d[k]=S[k]})}
+  return d}
+function bookIdFor(gh,name){const ids=Object.keys(S.books);return (gh&&ids.find(i=>S.books[i].gh===gh))||(name&&ids.find(i=>S.books[i].name===name))||null}
+function remapLessons(){let n=0;S.lessons.forEach(l=>{if(l.bookId!==DEMO&&!S.books[l.bookId]&&(l.bookGh||l.book)){const id=bookIdFor(l.bookGh,l.book);if(id){l.bookId=id;l.book=S.books[id].name;n++}}});if(n){save();try{renderSide()}catch(e){}}return n}
+function applyBackup(d,scope){if(!d||!Array.isArray(d.lessons))throw new Error("bad");
+  let src=d.lessons;if(d.format!=="rawda-backup"&&d.books){src=src.map(l=>{const B=d.books[l.bookId]||{};return Object.assign({},l,{bookGh:B.gh||"",bookName:B.name||l.book||""})})}
+  const have=new Set(S.lessons.map(l=>l.id));let added=0,pending=0;
+  src.forEach(l0=>{if(!l0||!l0.id||have.has(l0.id)||l0.bookId===DEMO)return;const l=Object.assign({},l0);const id=bookIdFor(l.bookGh,l.bookName||l.book);
+    if(id){l.bookId=id;l.book=S.books[id].name}else{l.bookId="gh:"+(l.bookGh||l.bookName||l.book||"");pending++}
+    l.book=l.book||l.bookName||"";delete l.bookName;S.lessons.push(l);have.add(l.id);added++});
+  S.packs=S.packs||{};Object.entries(d.packs||{}).forEach(([k,P])=>{if(!S.packs[k])S.packs[k]=P});
+  const vids=arr(S.videos),vh=new Set(vids.map(v=>v.id));arr(d.videos).forEach(v=>{if(v&&v.kind==="link"&&!vh.has(v.id))vids.push(v)});S.videos=vids;
+  if(scope==="full"){S.done=Object.assign({},d.done||{},S.done||{});if((d.stars||0)>(S.stars||0))S.stars=d.stars;
+    if(d.brand){S.brand=S.brand||{};Object.keys(d.brand).forEach(k=>{if(!S.brand[k])S.brand[k]=d.brand[k]})}
+    Object.keys(d).forEach(k=>{if(["format","v","scope","at","lessons","packs","orphans","videos","done","stars","brand","books"].includes(k)||BK_SKIP.includes(k))return;const cur=S[k];const empty=cur==null||(Array.isArray(cur)&&!cur.length)||(typeof cur==="object"&&!Array.isArray(cur)&&!Object.keys(cur).length);if(empty)S[k]=d[k]})}
+  save();try{renderSide();renderStars()}catch(e){}return {added,pending}}
+async function syncSharedLessons(){let L;try{L=(await ghList("lessons")).filter(x=>x.type==="file"&&/\.json$/i.test(x.name))}catch(e){return 0}
+  S.sharedLes=S.sharedLes||{};let n=0;for(const f of L){if(S.sharedLes[f.path]===f.sha)continue;try{const d=await (await fetch(f.download_url,{cache:"no-store"})).json();n+=applyBackup(d,"lessons").added;S.sharedLes[f.path]=f.sha;save()}catch(e){}}
+  if(n)flash(`✓ نزل ${ar(n)} درس مشترك من المكتبة`,"ok");return n}
 function syncBar(t){let b=document.getElementById("syncBar");if(!t){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="syncBar";document.body.appendChild(b)}b.textContent=t}
 function sharedPanelHTML(){const n=Object.keys(S.shared||{}).filter(k=>S.shared[k]&&S.books[S.shared[k].id]).length;
   return `<div class="lshare"><div style="display:grid;gap:4px"><b>☁️ المكتبة المشتركة لكل الشاشات</b><span class="small muted">ارفع الكتاب مرة واحدة إلى مجلد <b dir="ltr">books</b> في مستودعك على GitHub، فينزل وحده على كل شاشة فيها البرنامج عند فتحه.${n?` · ${ar(n)} كتاب مشترك على هذه الشاشة`:""}</span>
@@ -4176,7 +4203,7 @@ function routeFiles(files,re){const books=[],vids=[],imgs=[];let aud=0;
     if(vids.length)flash(`أُضيف ${ar(vids.length)} ملف إلى مكتبة الفيديو${aud?" (منها ملفات صوت)":""}`,"ok")})()}
 
 $("#freeTest").onclick=()=>{freeMode=true;selected.clear();curTool="test";renderSide();renderMain();window.scrollTo({top:0,behavior:"smooth"})};
-$("#backupBtn").onclick=()=>saveFile("روضة-الدروس-نسخة.json",JSON.stringify(S));
+$("#backupBtn").onclick=async()=>{const d=buildBackup("full");const ok=await saveFile("روضة-الدروس-نسخة-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify(d));if(ok!==false)flash(`✓ حُفظت النسخة: ${ar(d.lessons.length)} درس${d.orphans?` (منها ${ar(d.orphans)} من كتب غير مشتركة)`:""}`,"ok")};
 
 /* ================= main area ================= */
 const keyOf=()=>freeMode?"free":[...selected].sort().join("+");
@@ -4821,7 +4848,7 @@ load();S.voiceMode="edge-hamed";if(!S.vHamed){S.vHamed=1;save()}if(S.mode&&MODES
 aiInit.then(()=>{renderSide()});
 loadSharedBrand();
 try{Object.assign(ePg,S.ePg||{})}catch(e){}
-restoreBooks().catch(()=>{}).then(()=>{if(S.autoSync!==false&&!(window.claude&&window.claude.use))syncShared(false)});
+restoreBooks().catch(()=>{}).then(()=>{try{remapLessons()}catch(e){}if(S.autoSync!==false&&!(window.claude&&window.claude.use))syncShared(false)});
 </script>
 
 </body></html>
