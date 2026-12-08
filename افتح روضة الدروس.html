@@ -27,14 +27,14 @@ a.btn.alt{background:transparent;color:var(--acc);border:2px solid var(--acc)}
   <p id="msg">جارٍ فتح أحدث نسخة من البرنامج…</p>
   <div class="spin" id="spin"></div>
   <div id="btns" hidden>
-    <a class="btn" href="https://aboyehia15-droid.github.io/rawda/">النسخة المحدَّثة (إنترنت)</a>
+    <a class="btn" href="https://rawda-alduroos.pages.dev/">النسخة المحدَّثة (إنترنت)</a>
     <a class="btn alt" href="index.html">النسخة المحفوظة على الفلاشة</a>
   </div>
 </div>
 <script>
 /* With internet: open the always-updated online version. Without internet: open the copy saved next to this file. */
 (function(){
-  var ONLINE="https://aboyehia15-droid.github.io/rawda/";
+  var ONLINE="https://rawda-alduroos.pages.dev/";
   var done=false;
   function go(url,text){if(done)return;done=true;document.getElementById("msg").textContent=text;location.replace(url)}
   function local(){go("index.html","لا يوجد اتصال بالإنترنت، يُفتح البرنامج من الفلاشة…")}
