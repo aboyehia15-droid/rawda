@@ -1384,7 +1384,7 @@ async function sniffFile(f){if(f.type==="application/pdf"||/^image\//.test(f.typ
   const is=(...b)=>b.every((v,i)=>h[i]===v);let type="",ext="";
   if(is(0x25,0x50,0x44,0x46)){type="application/pdf";ext="pdf"}else if(is(0xFF,0xD8,0xFF)){type="image/jpeg";ext="jpg"}else if(is(0x89,0x50,0x4E,0x47)){type="image/png";ext="png"}else if(is(0x47,0x49,0x46)){type="image/gif";ext="gif"}else if(is(0x52,0x49,0x46,0x46)&&h[8]===0x57&&h[9]===0x45){type="image/webp";ext="webp"}
   if(!type)return f;let name=f.name||"كتاب";if(!/\.[a-z0-9]{2,4}$/i.test(name))name+="."+ext;try{const g=new File([f],name,{type,lastModified:f.lastModified||Date.now()});try{Object.defineProperty(g,"webkitRelativePath",{value:f.webkitRelativePath||""})}catch(e){}return g}catch(e){return f}}
-async function loadFiles(files,opts){files=await Promise.all([...files].map(sniffFile));const before=new Set(books.map(b=>b.id));await loadFiles0(files,opts);for(const b of books){if(!before.has(b.id)||!S.books[b.id]||!S.books[b.id].stored)await persistBook(b.id)}if(mode==="library")renderMain()}
+async function loadFiles(files,opts){if(!(opts&&opts.sys)&&!await needAdm("إضافة كتب"))return;files=await Promise.all([...files].map(sniffFile));const before=new Set(books.map(b=>b.id));await loadFiles0(files,opts);for(const b of books){if(!before.has(b.id)||!S.books[b.id]||!S.books[b.id].stored)await persistBook(b.id)}if(mode==="library")renderMain()}
 function bookFor(name){let id=Object.keys(S.books).find(k=>S.books[k].name===name);
   if(!id){id="B"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.books[id]={num:S.nextNum++,name,meta:{},st:{state:""}}}
   books=books.filter(b=>b.id!==id);const b={id,pages:[]};books.push(b);return b}
@@ -2609,7 +2609,7 @@ function wireLibPanel(rerender){const g=id=>document.getElementById(id);if(!g("q
       const res=await importRecitations(items,id,label,(i,n)=>{prog.textContent=`تجهيز ${ar(i)} / ${ar(n)}… (${Math.round(i/n*100)}٪)`},flt);S.qLastRec=id;prog.textContent="";flash(`✓ أُضيف ${ar(res.ok)} ملف تلاوة لـ ${label}${res.skip?`، وتُرك ${ar(res.skip)} ملفًا غير مطابق`:""}`,res.ok?"ok":"err");S.qlibOpen=true;rerender()}
     catch(e){prog.textContent="";flash("تعذّر قراءة الملف. تأكد أنه ZIP سليم أو ملفات صوت.","err")}};
   g("qlZip").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)run(f)};g("qlDir").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)run(f)};g("qlFiles").onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length)run(f)};
-  $$("[data-qldel]").forEach(b=>{let arm=false;b.onclick=async()=>{if(!arm){arm=true;b.textContent="اضغط مرة أخرى للحذف";setTimeout(()=>{arm=false;b.textContent="حذف"},3000);return}const r=b.dataset.qldel,L=qlib();for(const s of Object.keys(L[r].full||{}))await MDB.del(kFull(r,s)).catch(()=>{});for(const [s,l] of Object.entries(L[r].ay||{}))for(const a of arr(l))await MDB.del(kAy(r,s,a)).catch(()=>{});for(const w of ["basm","ist"])await MDB.del(kSp(r,w)).catch(()=>{});delete L[r];save();rerender()}});
+  $$("[data-qldel]").forEach(b=>{let arm=false;b.onclick=async()=>{if(!await needAdm("الحذف"))return;if(!arm){arm=true;b.textContent="اضغط مرة أخرى للحذف";setTimeout(()=>{arm=false;b.textContent="حذف"},3000);return}const r=b.dataset.qldel,L=qlib();for(const s of Object.keys(L[r].full||{}))await MDB.del(kFull(r,s)).catch(()=>{});for(const [s,l] of Object.entries(L[r].ay||{}))for(const a of arr(l))await MDB.del(kAy(r,s,a)).catch(()=>{});for(const w of ["basm","ist"])await MDB.del(kSp(r,w)).catch(()=>{});delete L[r];save();rerender()}});
   $$("[data-qlexp]").forEach(b=>b.onclick=async()=>{const r=b.dataset.qlexp,L=qlib();b.disabled=true;b.textContent="تجهيز…";const files=[{name:"rawda-recitation.json",data:JSON.stringify({reciter:L[r].n,id:r})}];for(const [w,fn] of [["basm","basmala.mp3"],["ist","istiadha.mp3"]]){if(L[r][w]){const x=await MDB.get(kSp(r,w));if(x)files.push({name:fn,data:new Uint8Array(await x.arrayBuffer())})}}
     for(const s of Object.keys(L[r].full||{})){const x=await MDB.get(kFull(r,s));if(x)files.push({name:`${String(s).padStart(3,"0")}.mp3`,data:new Uint8Array(await x.arrayBuffer())})}
     for(const [s,l] of Object.entries(L[r].ay||{}))for(const a of arr(l)){const x=await MDB.get(kAy(r,s,a));if(x)files.push({name:`${String(s).padStart(3,"0")}${String(a).padStart(3,"0")}.mp3`,data:new Uint8Array(await x.arrayBuffer())})}
@@ -2756,7 +2756,7 @@ function vidCard(v){return `<div class="vcard" data-vid="${v.id}"><div class="vt
   <div class="row">${v.kind==="link"?`<a class="btn small green" href="${esc(v.url)}" target="_blank" rel="noopener">▶ فتح</a>`:`<button class="btn small green" data-vplay="${v.id}">▶ تشغيل</button>`}<button class="btn ghost small" data-vedit="${v.id}">✏️</button><button class="link" data-vdel="${v.id}" style="color:var(--coral)">حذف</button></div></div>`}
 function wireVids(scope,rerender){scope.querySelectorAll("[data-vplay]").forEach(b=>b.onclick=()=>playVid(b.dataset.vplay));
   scope.querySelectorAll("[data-vedit]").forEach(b=>b.onclick=()=>{const v=S.videos.find(x=>x.id===b.dataset.vedit);openEditor("تعديل الفيديو",{title:v.title,...(v.kind==="link"?{url:v.url}:{})},d=>{v.title=d.title||v.title;if(d.url)v.url=d.url;save();rerender()})});
-  let arm=null;scope.querySelectorAll("[data-vdel]").forEach(b=>b.onclick=async()=>{const id=b.dataset.vdel;if(arm!==id){arm=id;flash("اضغط «حذف» مرة أخرى للتأكيد");setTimeout(()=>arm=null,3000);return}S.videos=S.videos.filter(x=>x.id!==id);await MDB.del("v"+id).catch(()=>{});save();rerender()})}
+  let arm=null;scope.querySelectorAll("[data-vdel]").forEach(b=>b.onclick=async()=>{if(!await needAdm("حذف الفيديو"))return;const id=b.dataset.vdel;if(arm!==id){arm=id;flash("اضغط «حذف» مرة أخرى للتأكيد");setTimeout(()=>arm=null,3000);return}S.videos=S.videos.filter(x=>x.id!==id);await MDB.del("v"+id).catch(()=>{});save();rerender()})}
 async function playVid(id){const v=S.videos.find(x=>x.id===id);if(!v)return;const u=await vidURL(v);if(!u){flash("لم يُعثر على ملف الفيديو في هذا الجهاز. ارفعه مرة أخرى.","err");return}stopSpeak();
   let m=$("#vplayer");if(!m){m=document.createElement("div");m.id="vplayer";m.className="modal";document.body.append(m)}
   m.innerHTML=`<div class="vpbox"><div class="foot"><h3>${esc(v.title)}</h3><button class="btn ghost small" id="vpClose">إغلاق ✕</button></div><video id="vpV" controls playsinline src="${u}"></video></div>`;m.hidden=false;const V=$("#vpV");V.play().catch(()=>{});
@@ -3033,8 +3033,8 @@ function rpStage(body,host){const st=RP_STAGES[RV.stage];const items=RV.items||(
   const hear=()=>speak(it.say||it.w,.75);$("#rpHear").onclick=hear;if(!Q.asked){Q.asked=1;hear()}
   box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(opts[+b.dataset.k]===it){b.classList.add("ok");if(!Q.miss)Q.ok++;Q.miss=false;Q.asked=0;setTimeout(()=>{Q.i++;rpStage(body,host)},800)}else{Q.miss=true;b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),500);speak("حَاوِلْ مَرَّةً أُخْرَى")}})}
 
-function renderSettingsView(h){const B=S.brand||{};
-  h.innerHTML=`<section class="setv"><h2>⚙️ الإعدادات</h2><p class="muted small">كل ما يخص البرنامج في مكان واحد.</p>
+function renderSettingsView(h){if(!admOK()){h.innerHTML=`<section class="setv"><h2>⚙️ الإعدادات</h2><div style="background:#fff;border:2px solid #D8E2E8;border-radius:18px;padding:22px;text-align:center;max-width:520px;margin:14px auto"><div style="font-size:3rem">🔒</div><h3>الإعدادات للإدارة فقط</h3><p class="muted">ادخل بحساب مدير أو مشرف في «متابعة الحلقات» لفتح الإعدادات وحذف الكتب والدروس وإضافتها.</p><button class="btn primary" id="admGo">🔐 دخول الإدارة</button></div></section>`;h.querySelector("#admGo").onclick=async()=>{if(await needAdm("فتح الإعدادات"))renderSettingsView(h)};return}const B=S.brand||{};
+  h.innerHTML=`<section class="setv"><h2>⚙️ الإعدادات</h2><p class="small" style="background:#e8f6ee;border-radius:10px;padding:6px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">🔓 صلاحيات الإدارة مفتوحة: <b>${esc((admGet()||{}).name||"")}</b><button class="btn small ghost" id="admOut">🔒 قفل</button></p><p class="muted small">كل ما يخص البرنامج في مكان واحد.</p>
    <div class="setgrid">
     <div class="setc"><h3>🏫 المدرسة والشعارات</h3><p class="small muted">${esc(B.school||"")}${B.teacher?" · "+esc(B.teacher):""}</p><button class="btn" id="stBrand">تعديل اسم المدرسة والمعلم والشعارات</button></div>
     <div class="setc"><h3>🔄 التحديث والتثبيت</h3><p class="small muted">يحدّث البرنامج والكتب والأصوات والتطبيق في خطوة واحدة.</p><div class="row"><button class="btn green" id="stUpd">🔄 تحديث البرنامج</button><button class="btn primary" id="stInst" ${typeof instEvt!=="undefined"&&instEvt?"":"hidden"}>📥 تثبيت البرنامج على هذا الجهاز</button></div></div>
@@ -3045,7 +3045,7 @@ function renderSettingsView(h){const B=S.brand||{};
    <div class="setc wide"><h3>🔊 الصوت</h3><p class="small">${Object.values(S.voicePacks||{}).map(P=>`${esc(P.name)}: ${ar(P.n||0)} مقطعًا على هذه الشاشة`).join(" · ")||"لم تنزل الأصوات المشتركة على هذه الشاشة بعد."}</p><div class="row"><button class="btn green" id="stVoiceNow">⬇️ تنزيل صوت حامد الآن</button><button class="btn ghost" id="stTry">▶ تجربة صوت حامد</button></div><details class="vadv"><summary class="small">خيارات متقدمة (تسجيل صوتك بنفسك)</summary><div id="stVoices"></div></details></div></section>`;
   const g=x=>h.querySelector(x);g("#stBrand").onclick=()=>$("#setBtn").click();g("#stUpd").onclick=()=>$("#updBtn").click();const si=g("#stInst");if(si)si.onclick=()=>$("#instBtn").click();
   g("#stNrPtr").onchange=e=>{S.nrPtrOff=!e.target.checked;save()};g("#stNrTap").onchange=e=>{S.nrTap=e.target.checked?"one":"cont";save()};
-  g("#stLib").onclick=()=>{mode="library";renderNav();renderMain()};g("#stBackup").onclick=()=>$("#backupBtn").click();g("#stRestore").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());const r=applyBackup(d,"full");flash(`✓ استُرجع ${ar(r.added)} درس${r.pending?` · ${ar(r.pending)} تنتظر تنزيل كتبها من المكتبة المشتركة`:""}`,"ok");if(r.pending&&S.autoSync!==false)syncShared(false)}catch(x){flash("الملف ليس نسخة احتياطية صالحة لروضة الدروس","err")}};g("#stShareLes").onclick=async()=>{const d=buildBackup("lessons");if(!d.lessons.length){flash("لا توجد دروس مجهّزة للمشاركة","err");return}await saveFile("دروس-الروضة.json",JSON.stringify(d));flash(`✓ حُفظ ملف ${ar(d.lessons.length)} درس${d.orphans?` — تنبيه: ${ar(d.orphans)} منها من كتب غير مرفوعة للمكتبة المشتركة، ارفع كتبها أولًا`:""}. الآن ارفع الملف في الصفحة التي ستفتح.`,"ok");setTimeout(()=>{try{window.open(`https://github.com/${GH.owner}/${GH.repo}/upload/main/lessons`,"_blank")}catch(x){}},900)};g("#stSplash").onchange=e=>{S.noSplash=!e.target.checked;save()};
+  g("#stLib").onclick=()=>{mode="library";renderNav();renderMain()};g("#stBackup").onclick=()=>$("#backupBtn").click();g("#admOut").onclick=()=>{admOut();renderSettingsView(h)};g("#stRestore").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const d=JSON.parse(await f.text());const r=applyBackup(d,"full");flash(`✓ استُرجع ${ar(r.added)} درس${r.pending?` · ${ar(r.pending)} تنتظر تنزيل كتبها من المكتبة المشتركة`:""}`,"ok");if(r.pending&&S.autoSync!==false)syncShared(false)}catch(x){flash("الملف ليس نسخة احتياطية صالحة لروضة الدروس","err")}};g("#stShareLes").onclick=async()=>{const d=buildBackup("lessons");if(!d.lessons.length){flash("لا توجد دروس مجهّزة للمشاركة","err");return}await saveFile("دروس-الروضة.json",JSON.stringify(d));flash(`✓ حُفظ ملف ${ar(d.lessons.length)} درس${d.orphans?` — تنبيه: ${ar(d.orphans)} منها من كتب غير مرفوعة للمكتبة المشتركة، ارفع كتبها أولًا`:""}. الآن ارفع الملف في الصفحة التي ستفتح.`,"ok");setTimeout(()=>{try{window.open(`https://github.com/${GH.owner}/${GH.repo}/upload/main/lessons`,"_blank")}catch(x){}},900)};g("#stSplash").onchange=e=>{S.noSplash=!e.target.checked;save()};
   g("#stVoiceNow").onclick=async e=>{const b=e.target;b.disabled=true;b.textContent="⏳ جارٍ التنزيل… لا تغلق البرنامج";S.sharedVoices={};try{await syncVoices()}catch(x){}if(S.voicePacks&&S.voicePacks["edge-hamed"])S.voiceMode="edge-hamed";save();renderSettingsView(h);flash("✓ صوت حامد جاهز على هذه الشاشة","ok")};
   g("#stTry").onclick=()=>speak("أَحْسَنْتَ يَا بَطَل");
   renderVoicesView(g("#stVoices"));const vp=h.querySelector(".vpick");if(vp)vp.remove()}
@@ -3261,7 +3261,7 @@ function renderWordWallView(host){WW.host=host;WW.tok=null;setTimeout(gbSync,0);
     ra("[data-ww]").forEach(b=>b.onclick=()=>{WW.act=wwAll().find(a=>a.id===b.dataset.ww);renderWordWallView(host)});
     ra("[data-wwe]").forEach(b=>b.onclick=()=>wwEdit(host,mine.find(a=>a.id===b.dataset.wwe)));
     ra("[data-wwc]").forEach(b=>b.onclick=()=>{const a=R.find(x=>x.id===b.dataset.wwc);wwEdit(host,{id:null,title:a.title+" (نسختي)",tpl:a.tpl,items:a.items.map(p=>p.slice())})});
-    ra("[data-wwd]").forEach(b=>b.onclick=()=>{if(!confirm("حذف هذا النشاط؟"))return;S.ww=mine.filter(a=>a.id!==b.dataset.wwd);save();renderWordWallView(host)})};
+    ra("[data-wwd]").forEach(b=>b.onclick=async()=>{if(!await needAdm("حذف النشاط"))return;if(!confirm("حذف هذا النشاط؟"))return;S.ww=mine.filter(a=>a.id!==b.dataset.wwd);save();renderWordWallView(host)})};
   qa("details.wwgrp").forEach(d=>d.ontoggle=()=>{WW.open[d.dataset.g]=d.open;const g=d.querySelector(".wwgrid");if(d.open&&g&&!g.firstElementChild&&GB[d.dataset.g]){g.innerHTML=GB[d.dataset.g]();wire(g)}});
   q("#wwNew").onclick=()=>wwEdit(host,null,"wheel");wire(host);
   q("#wwEmbAdd").onclick=()=>{const v=q("#wwEmb").value.trim();const m=v.match(/src=["']([^"']+)["']/);const u=(m?m[1]:v).trim();if(!/^https:\/\/([a-z]+\.)?wordwall\.net\//i.test(u)){flash("الصق كود التضمين أو رابطًا من wordwall.net","err");return}
@@ -3490,7 +3490,7 @@ function renderMathActs(host){const mine=(S.ww||[]).filter(a=>a.math);const R=mt
   qa("[data-ma]").forEach(b=>b.onclick=()=>{WW.act=mine.concat(R).find(a=>a.id===b.dataset.ma);wwPlay(host,WW.act);gbSync()});
   qa("[data-me]").forEach(b=>b.onclick=()=>wwEdit(host,mine.find(a=>a.id===b.dataset.me)));
   qa("[data-mc]").forEach(b=>b.onclick=()=>{const a=R.find(x=>x.id===b.dataset.mc);wwEdit(host,{id:null,title:a.title+" (نسختي)",tpl:a.tpl,items:a.items.map(p=>p.slice())})});
-  qa("[data-md]").forEach(b=>b.onclick=()=>{if(!confirm("حذف هذا النشاط؟"))return;S.ww=(S.ww||[]).filter(a=>a.id!==b.dataset.md);save();renderMathActs(host)})}
+  qa("[data-md]").forEach(b=>b.onclick=async()=>{if(!await needAdm("حذف النشاط"))return;if(!confirm("حذف هذا النشاط؟"))return;S.ww=(S.ww||[]).filter(a=>a.id!==b.dataset.md);save();renderMathActs(host)})}
 
 /* ================= أركان زاد الطفل المسلم: a corner for each part of the book, with games from its own content ================= */
 const ZD_ADHKAR=[
@@ -3601,7 +3601,7 @@ function zdCorner(host){const k=ZDS.c,C=ZD[k];if(!C.cache)C.cache=C.acts().map(a
   qa("[data-zn]").forEach(b=>b.onclick=()=>wwEdit(host,null,b.dataset.zn));
   qa("[data-ze]").forEach(b=>b.onclick=()=>wwEdit(host,mine.find(a=>a.id===b.dataset.ze)));
   qa("[data-zcp]").forEach(b=>b.onclick=()=>{const a=R.find(x=>x.id===b.dataset.zcp);wwEdit(host,{id:null,title:a.title+" (نسختي)",tpl:a.tpl,items:a.items.map(p=>p.slice())})});
-  qa("[data-zd]").forEach(b=>b.onclick=()=>{if(!confirm("حذف هذه اللعبة؟"))return;S.ww=(S.ww||[]).filter(a=>a.id!==b.dataset.zd);save();zdCorner(host)})}
+  qa("[data-zd]").forEach(b=>b.onclick=async()=>{if(!await needAdm("حذف النشاط"))return;if(!confirm("حذف هذه اللعبة؟"))return;S.ww=(S.ww||[]).filter(a=>a.id!==b.dataset.zd);save();zdCorner(host)})}
 
 /* بستان الروضة: «بستان الصغار» (a gift to the program from its author), kept inside the program */
 const GARDEN_URL="bustan/index.html";
@@ -3870,7 +3870,7 @@ function tsFinish(){tsStop(true);if(TJ.pending&&!tsFinish.w){tsFinish.w=1;tsStat
   tsStatus("✅ انتهى التسميع");tsBtns();if(score>=80&&typeof praise==="function")try{praise()}catch(e){}renderTsLog()}
 function renderTsLog(){const L=document.getElementById("tsLog");if(!L)return;const A=(S.tsmLog||[]).slice(0,12);
   L.innerHTML=A.length?`<h3>📋 آخر التسميعات</h3><table><tr><th>التاريخ</th><th>الطالب</th><th>السورة</th><th>الآيات</th><th>الدرجة</th><th>أخطاء</th><th>تجويد</th><th>متروكة</th></tr>${A.map(x=>`<tr><td>${new Date(x.d).toLocaleDateString("ar-SA-u-ca-islamic-umalqura-nu-arab",{day:"numeric",month:"short"})}</td><td>${esc(x.name||"—")}</td><td>${esc(SURAHS[x.s-1].n)}</td><td>${ar(x.a0)}–${ar(x.a1)}</td><td><b>${ar(x.score)}٪</b></td><td>${ar(x.bad)}</td><td>${x.taj!=null?ar(x.taj):"—"}</td><td>${ar(x.skip)}</td></tr>`).join("")}</table><button class="btn sm" id="tsClr">🗑️ مسح السجل</button>`:"";
-  const c=document.getElementById("tsClr");if(c)c.onclick=()=>{if(!confirm("مسح سجل التسميع كله؟"))return;S.tsmLog=[];save();renderTsLog()}}
+  const c=document.getElementById("tsClr");if(c)c.onclick=async()=>{if(!await needAdm("مسح السجل"))return;if(!confirm("مسح سجل التسميع كله؟"))return;S.tsmLog=[];save();renderTsLog()}}
 function tsBuild(){const Q=QTEXT[TS.s-1];const HF=(QHAFS||[])[TS.s-1]||[];const key=TS.s+":"+TS.a0+":"+TS.a1+":"+(QHAFS?1:0);if(!(TS.W.length&&TS.key===key)){TS.key=key;TS.W=[];for(let a=TS.a0;a<=TS.a1;a++){let t=Q[a-1]||"";let tk=t.split(/\s+/).filter(x=>tsN(x)),hk=HF[a-1]&&HF[a-1].length===tk.length?HF[a-1].slice():null;if(TS.s!==1&&a===1&&tk.slice(0,4).map(x=>tsN(x)).join(" ")==="بسم الله الرحمان الرحيم"){tk=tk.slice(4);if(hk)hk=hk.slice(4)}
     /* compare with the Hafs text in standard spelling (what the recognizer writes); the Uthmani word is what is shown */
     tk.forEach((x,k)=>{const h=hk?hk[k]:"";TS.W.push({t:x,hs:h,n:h?tsN(h.replace(/\s+/g,"")):tsN(x),ay:a,k,st:0,h:""})})}}
@@ -3965,7 +3965,7 @@ function renderTafsirView(host){const order=S.tafsirOrder==="mushaf"?TF_S.slice(
     q("#tfBack10").onclick=()=>{try{TF.yt.seekTo(Math.max(0,TF.yt.getCurrentTime()-10),true)}catch(e){}};q("#tfFwd10").onclick=()=>{try{TF.yt.seekTo(TF.yt.getCurrentTime()+10,true)}catch(e){}};
     q("#tfExport").onclick=()=>{const txt=JSON.stringify(tfTimes());try{navigator.clipboard.writeText(txt);flash("✓ نُسخت التوقيتات — أرسلها لتُثبَّت في البرنامج لكل الشاشات","ok")}catch(e){prompt("انسخ التوقيتات:",txt)}};
     q("#tfImport").onclick=()=>{const t=prompt("الصق التوقيتات:");if(!t)return;try{const o=JSON.parse(t);S.tafsirT=Object.assign(S.tafsirT||{},o);save();renderTafsirView(host);flash("✓ أُضيفت التوقيتات","ok")}catch(e){flash("نص غير صحيح","err")}};
-    q("#tfClear").onclick=()=>{if(!confirm("مسح التوقيتات التي ضبطتها على هذا الجهاز؟"))return;S.tafsirT={};save();renderTafsirView(host)};
+    q("#tfClear").onclick=async()=>{if(!await needAdm("مسح التوقيتات"))return;if(!confirm("مسح التوقيتات التي ضبطتها على هذا الجهاز؟"))return;S.tafsirT={};save();renderTafsirView(host)};
     q("#tfDone").onclick=()=>{TF.setup=false;stopTafsir();renderTafsirView(host)}}}
 function tfClock(t){t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?ar(h)+":":"")+(h&&m<10?"٠":"")+ar(m)+":"+(s<10?"٠":"")+ar(s)}
 function tfYT(el){const mk=()=>{TF.yt=new YT.Player(el,{host:"https://www.youtube-nocookie.com",videoId:TF_VID,playerVars:{rel:0,modestbranding:1,playsinline:1}})};
@@ -4063,7 +4063,7 @@ async function syncShared(manual){if(syncing)return syncing;syncing=(async()=>{w
       syncMsg=`تنزيل «${j.name}» (${ar(k)} من ${ar(total)})…`;syncBar(`⏳ تنزيل كتب المكتبة: «${j.name}» (${ar(k)} من ${ar(total)})`);if(mode==="library")renderMain();
       try{const fs=[];for(const f of j.files){const r=await fetch(f.download_url,{cache:"no-store"});if(!r.ok)throw new Error("dl");const b=await r.blob();fs.push(new File([b],j.folder?f.name:(j.name+f.name.slice(f.name.lastIndexOf("."))),{type:b.type||""}))}
       const beforeIds=new Set(Object.keys(S.books));const isPdf=!j.folder&&/\.pdf$/i.test(j.files[0].name);
-      const keepCur=S.cur,keepOpen=openBook;await loadFiles(fs,j.parts?{name:j.name,merge:true}:isPdf?undefined:{name:j.name});S.cur=keepCur;openBook=keepOpen;save();renderSide();
+      const keepCur=S.cur,keepOpen=openBook;await loadFiles(fs,Object.assign({sys:true},j.parts?{name:j.name,merge:true}:isPdf?undefined:{name:j.name}));S.cur=keepCur;openBook=keepOpen;save();renderSide();
       const id=Object.keys(S.books).find(x=>S.books[x].name===j.name)||Object.keys(S.books).find(x=>!beforeIds.has(x));
       if(id){S.books[id].gh=j.key;if(!S.books[id].shelfManual)S.books[id].shelf=guessShelf(j.name);S.shared[j.key]={sha:j.sha,id};rec?updated++:added++;renderSide()}}catch(e){failed++}}
     if(failed&&!added&&!updated)throw new Error("dl");
@@ -4099,6 +4099,26 @@ function applyBackup(d,scope){if(!d||!Array.isArray(d.lessons))throw new Error("
 async function syncSharedLessons(){let L;try{L=(await ghList("lessons")).filter(x=>x.type==="file"&&/\.json$/i.test(x.name))}catch(e){return 0}
   S.sharedLes=S.sharedLes||{};let n=0;for(const f of L){if(S.sharedLes[f.path]===f.sha)continue;try{const d=await (await fetch(f.download_url,{cache:"no-store"})).json();n+=applyBackup(d,"lessons").added;S.sharedLes[f.path]=f.sha;save()}catch(e){}}
   if(n)flash(`✓ نزل ${ar(n)} درس مشترك من المكتبة`,"ok");return n}
+/* ===== صلاحيات الإدارة: الحذف والإضافة والإعدادات بحساب مدير/مشرف من «متابعة الحلقات» ===== */
+const ADM_SERVER="https://script.google.com/macros/s/AKfycby9ujTIa9kMjLLriNtv336TgpKCy1QCDpqsH1-YN9anMq2rZdQFLrgHSKABIv8Ltxv1Ug/exec",ADM_ROLES=["admin","supervisor"],ADM_KEY="rawda_adm",ADM_HOURS=8;
+function admGet(){try{const a=JSON.parse(localStorage.getItem(ADM_KEY)||"null");if(a&&a.exp>Date.now())return a}catch(e){}return null}
+function admOK(){return !!admGet()}
+function admOut(){try{localStorage.removeItem(ADM_KEY)}catch(e){}flash("🔒 قُفلت صلاحيات الإدارة على هذا الجهاز","ok")}
+let admBusy=null;
+function admLogin(why){if(admBusy)return admBusy;admBusy=new Promise(res=>{const o=document.createElement("div");o.className="admov";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(10,20,30,.55);display:grid;place-items:center;padding:16px";
+  o.innerHTML=`<div style="background:#fff;color:#0F1A22;border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);direction:rtl"><div style="font-size:2.2rem;text-align:center">🔐</div><h3 style="text-align:center;margin:4px 0 6px">صلاحية الإدارة مطلوبة</h3><p class="small muted" style="text-align:center;margin:0 0 12px">${esc(why||"هذا الإجراء")} متاح للمدير والمشرف فقط. ادخل بحسابك في «متابعة الحلقات».</p>
+  <label class="small" for="admU" style="display:block;font-weight:700">اسم المستخدم أو رقم الجوال</label><input id="admU" autocomplete="username" dir="auto" style="width:100%;padding:11px;border:1.5px solid #cfdcd8;border-radius:10px;margin:4px 0 10px;font:inherit">
+  <label class="small" for="admP" style="display:block;font-weight:700">كلمة المرور</label><input id="admP" type="password" autocomplete="current-password" style="width:100%;padding:11px;border:1.5px solid #cfdcd8;border-radius:10px;margin:4px 0 6px;font:inherit">
+  <div id="admE" class="small" style="color:#b3261e;min-height:1.4em"></div><div class="row" style="gap:8px;justify-content:center"><button class="btn primary" id="admOk">دخول</button><button class="btn ghost" id="admNo">إلغاء</button></div></div>`;
+  document.body.appendChild(o);const q=x=>o.querySelector(x),done=v=>{o.remove();admBusy=null;res(v)};
+  const go=async()=>{const u=q("#admU").value.trim(),pw=q("#admP").value,b=q("#admOk");if(!u||!pw){q("#admE").textContent="اكتب اسم المستخدم وكلمة المرور";return}b.disabled=true;b.textContent="⏳";q("#admE").textContent="";
+    try{const r=await (await fetch(ADM_SERVER,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"login",username:u,password:pw}),redirect:"follow"})).json();
+      if(!r.ok)throw new Error(r.error||"تعذّر الدخول");if(!ADM_ROLES.includes(r.user&&r.user.role))throw new Error("حسابك لا يملك صلاحية الإدارة (للمدير والمشرف فقط)");
+      try{localStorage.setItem(ADM_KEY,JSON.stringify({name:r.user.name,role:r.user.role,exp:Date.now()+ADM_HOURS*3600e3}))}catch(e){}
+      flash(`🔓 مرحبًا ${r.user.name} — صلاحيات الإدارة مفتوحة ${ar(ADM_HOURS)} ساعات على هذا الجهاز`,"ok");done(true)}
+    catch(e){q("#admE").textContent="⚠️ "+(e instanceof TypeError?"تعذّر الاتصال — تحقق من الإنترنت":e.message);b.disabled=false;b.textContent="دخول"}};
+  q("#admOk").onclick=go;q("#admP").onkeydown=e=>{if(e.key==="Enter")go()};q("#admNo").onclick=()=>done(false);o.onclick=e=>{if(e.target===o)done(false)};setTimeout(()=>q("#admU").focus(),50)});return admBusy}
+async function needAdm(why){if(admOK())return true;return admLogin(why)}
 function syncBar(t){let b=document.getElementById("syncBar");if(!t){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="syncBar";document.body.appendChild(b)}b.textContent=t}
 function sharedPanelHTML(){const n=Object.keys(S.shared||{}).filter(k=>S.shared[k]&&S.books[S.shared[k].id]).length;
   return `<div class="lshare"><div style="display:grid;gap:4px"><b>☁️ المكتبة المشتركة لكل الشاشات</b><span class="small muted">ارفع الكتاب مرة واحدة إلى مجلد <b dir="ltr">books</b> في مستودعك على GitHub، فينزل وحده على كل شاشة فيها البرنامج عند فتحه.${n?` · ${ar(n)} كتاب مشترك على هذه الشاشة`:""}</span>
@@ -4136,11 +4156,11 @@ function renderLibraryView(h){const ids=Object.keys(S.books).sort((a,b)=>S.books
   $$("[data-lopen]").forEach(b=>b.onclick=()=>openBookNow(b.dataset.lopen));
   $$("[data-lshelf]").forEach(sl=>sl.onchange=()=>{const B=S.books[sl.dataset.lshelf];B.shelf=sl.value;B.shelfManual=true;save();renderLibraryView(h)});
   $$("[data-lread]").forEach(b=>b.onclick=()=>{const id=b.dataset.lread;S.books[id].ocrWanted=true;save();enqueueRead(id);flash("بدأت قراءة نص الكتاب في الخلفية","ok");renderLibraryView(h)});
-  $$("[data-lren]").forEach(b=>b.onclick=()=>{libRen=b.dataset.lren;renderLibraryView(h);const i=$("#lren");i.focus();i.select()});
+  $$("[data-lren]").forEach(b=>b.onclick=async()=>{if(!await needAdm("تعديل اسم الكتاب"))return;libRen=b.dataset.lren;renderLibraryView(h);const i=$("#lren");i.focus();i.select()});
   $$("[data-lrencancel]").forEach(b=>b.onclick=()=>{libRen=null;renderLibraryView(h)});
   $$("[data-lrensave]").forEach(b=>b.onclick=()=>{const id=b.dataset.lrensave,v=$("#lren").value.trim();if(v){S.books[id].name=v;S.lessons.forEach(l=>{if(l.bookId===id)l.book=v})}libRen=null;save();renderSide();renderLibraryView(h)});
   const ri=$("#lren");if(ri)ri.onkeydown=e=>{if(e.key==="Enter")$("[data-lrensave]").click();if(e.key==="Escape")$("[data-lrencancel]").click()};
-  $$("[data-ldel]").forEach(b=>b.onclick=()=>{const id=b.dataset.ldel;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="تأكيد الحذف؟";setTimeout(()=>{if(b.isConnected){b.dataset.arm="";b.textContent="🗑"}},3500);return}delArm=id;delBook(id);mode="library";renderNav();renderMain()})}
+  $$("[data-ldel]").forEach(b=>b.onclick=async()=>{if(!await needAdm("حذف الكتاب"))return;const id=b.dataset.ldel;if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="تأكيد الحذف؟";setTimeout(()=>{if(b.isConnected){b.dataset.arm="";b.textContent="🗑"}},3500);return}delArm=id;delBook(id);mode="library";renderNav();renderMain()})}
 function libHead(id,L,i){if(id!==LIB)return "";const k=lkind(L[i]);if(i>0&&lkind(L[i-1])===k)return "";return `<div class="lgh">${{letter:"🔤 الحروف",number:"🔢 الأعداد",shape:"🔺 الأشكال"}[k]||""}</div>`}
 
 /* ================= web: search in new tabs, then bring results into the program ================= */
@@ -4190,7 +4210,7 @@ function renderWebView(host){const qs=lessonQueries();const L=allLessons();
   if(g("wiBook"))g("wiBook").onclick=()=>{const fs=pick().map((w,i)=>new File([w.blob],`صور من الويب ${String(i+1).padStart(2,"0")}.png`,{type:w.blob.type||"image/png"}));webSel.clear();mode="lesson";renderNav();loadFiles(fs);flash("يُجهَّز كتاب من الصور المختارة…","ok")};
   if(g("wiBoard"))g("wiBoard").onclick=async()=>{const list=pick();webSel.clear();mode="board";renderNav();renderMain();for(const w of list)await boardInsertBlob(w.blob);flash("أُرسلت الصور إلى السبورة","ok")};
   if(g("wiSave"))g("wiSave").onclick=async()=>{for(const [i,w] of pick().entries())await saveFile(`صورة-من-الويب-${i+1}.png`,w.blob)};
-  if(g("wiDel"))g("wiDel").onclick=()=>{webImgs=webImgs.filter((_,i)=>!webSel.has(i));webSel.clear();re()}}
+  if(g("wiDel"))g("wiDel").onclick=async()=>{if(!await needAdm("الحذف"))return;webImgs=webImgs.filter((_,i)=>!webSel.has(i));webSel.clear();re()}}
 async function handleIncoming(dt,re){if(!dt)return;const files=[...(dt.files||[])];
   if(files.length){routeFiles(files,re);return}
   const items=[...(dt.items||[])];for(const it of items){if(it.kind==="file"){const f=it.getAsFile();if(f)files.push(f)}}if(files.length){routeFiles(files,re);return}
@@ -4293,8 +4313,8 @@ $("#goWork").onclick=()=>{$("#work").scrollIntoView({behavior:"smooth",block:"st
 new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)$("#goWork").hidden=true;else updGo()})},{threshold:.15}).observe($("#work"));
 let delLArm=false;
 $("#doneLesson").onclick=()=>{const l=selLessons()[0];if(!l)return;S.done=S.done||{};if(S.done[l.id])delete S.done[l.id];else{S.done[l.id]=true;praise();burst($("#work"),$("#work").clientWidth/2,60)}save();renderSide();renderMain()};
-$("#editLesson").onclick=()=>{const l=selLessons()[0];if(l&&l.id!==DEMO_LESSON.id)editLesson(l)};
-$("#delLesson").onclick=()=>{const ls=selLessons();if(ls.length!==1||!ls[0].manual)return;if(!delLArm){delLArm=true;flash("اضغط «حذف هذا الدرس» مرة أخرى للتأكيد");setTimeout(()=>delLArm=false,4000);return}
+$("#editLesson").onclick=async()=>{if(!await needAdm("تعديل الدرس"))return;const l=selLessons()[0];if(l&&l.id!==DEMO_LESSON.id)editLesson(l)};
+$("#delLesson").onclick=async()=>{if(!await needAdm("حذف الدرس"))return;const ls=selLessons();if(ls.length!==1||!ls[0].manual)return;if(!delLArm){delLArm=true;flash("اضغط «حذف هذا الدرس» مرة أخرى للتأكيد");setTimeout(()=>delLArm=false,4000);return}
   delLArm=false;S.lessons=S.lessons.filter(l=>l.id!==ls[0].id);selected.clear();save();renderSide();renderMain();flash("حُذف الدرس")};
 function renderPart(part,body,clicked){
   const k=keyOf();const P=pack();
@@ -4809,7 +4829,7 @@ function renderVideo(body,V){
 /* ================= book pages tool ================= */
 let vN=1;
 let delArm=null;
-function delBook(id){if(delArm!==id){delArm=id;flash("اضغط «حذف» مرة أخرى للتأكيد");setTimeout(()=>{if(delArm===id)delArm=null},4000);return}
+async function delBook(id){if(!await needAdm("حذف الكتاب"))return;if(delArm!==id){delArm=id;flash("اضغط «حذف» مرة أخرى للتأكيد");setTimeout(()=>{if(delArm===id)delArm=null},4000);return}
   delArm=null;stopRead(id);S.lessons.filter(l=>l.bookId===id).forEach(l=>selected.delete(l.id));S.lessons=S.lessons.filter(l=>l.bookId!==id);delete S.books[id];books=books.filter(b=>b.id!==id);MDB.del(bkKey(id)).catch(()=>{});S.cur=Object.keys(S.books)[0]||DEMO;save();renderSide();renderMain();flash("حُذف الكتاب")}
 function openViewer(n){vN=n;$("#viewer").hidden=false;$("#vZoom").value=100;$("#vImg").style.width="";showViewerImg();showViewerText()}
 async function showViewerImg(){const bk=memBook(S.cur);const p=bk&&bk.pages.find(x=>x.n===vN);if(!p)return;$("#vTitle").textContent=`صفحة ${ar(vN)}`;
