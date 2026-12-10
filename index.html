@@ -4368,10 +4368,11 @@ $("#delLesson").onclick=async()=>{if(!await needAdm("حذف الدرس"))return;
   delLArm=false;S.lessons=S.lessons.filter(l=>l.id!==ls[0].id);selected.clear();save();renderSide();renderMain();flash("حُذف الدرس")};
 let ZPK=null,ZPKP=null;function zpkLoad(){if(ZPK)return Promise.resolve(ZPK);if(ZPKP)return ZPKP;ZPKP=fetch("zad/packs.json",{cache:"no-cache"}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{ZPK=d||{};return ZPK});return ZPKP}
 /* محتوى جاهز مدمج لدروس كتب المكتبة (شرح، عرض، ألعاب، فيديو، اختبار) — يعمل على كل جهاز بلا اتصال بالمساعد */
-function bpFor(){if(freeMode||selected.size!==1)return null;const l=selLessons()[0];if(!l||!l.mapk)return null;const m=String(l.id).match(/^mp(\d+)-/);if(!m)return null;if(!ZPK){zpkLoad().then(()=>{try{renderMain()}catch(e){}});return null}return (ZPK[l.mapk]||{})[m[1]]||null}
+function bpFor(){if(freeMode||selected.size!==1)return null;const l=selLessons()[0];if(!l||!l.mapk)return null;const m=String(l.id).match(/^mp(\d+)-/);if(!m)return null;if(!ZPK){zpkLoad().then(()=>{try{renderMain()}catch(e){}});return "loading"}return (ZPK[l.mapk]||{})[m[1]]||null}
+setTimeout(()=>zpkLoad(),1500);
 function renderPart(part,body,clicked){
   const k=keyOf();const P=pack();
-  {const bp=bpFor();if(!P[part]&&bp&&bp[part]){({explain:renderExplain,slides:renderSlides,games:renderGames,video:renderVideo})[part](body,bp[part]);if(part==="video")attachLessonVids(body);return}}
+  {const bp=bpFor();if(bp==="loading"&&!P[part]){body.innerHTML=`<div class="gen"><div class="spin"></div><h3>جارٍ فتح الدرس…</h3></div>`;return}if(!P[part]&&bp&&bp[part]){({explain:renderExplain,slides:renderSlides,games:renderGames,video:renderVideo})[part](body,bp[part]);if(part==="video")attachLessonVids(body);return}}
   if(!P[part]&&isLocalSel()){P[part]=localPack(selLessons())[part];save()}
   if(P[part]){({explain:renderExplain,slides:renderSlides,games:renderGames,video:renderVideo})[part](body,P[part]);if(part==="video")attachLessonVids(body);return}
   body.innerHTML=genStateHTML(part);if(part==="video")attachLessonVids(body);
@@ -4379,13 +4380,13 @@ function renderPart(part,body,clicked){
   const gg=$("#genGo");if(gg)gg.onclick=()=>{delete P[part+"Err"];generate(k,part,true)};
   if(running[k+"|"+part]||P[part+"Err"])return;
   aiInit.then(()=>{if(!sample){body.innerHTML=`<div class="gen"><span class="em">🔌</span><p style="margin:0">${esc(aiErr({code:"noai"}))}</p><span class="small muted">الدرس المثال «حرف الباء» يعمل بكل أجزائه الآن.</span></div>`;return}
-    if(sample.remote&&!aiTokGet()){const nm={explain:"شرح الدرس",slides:"العرض",games:"ألعاب الدرس",video:"فيديو الدرس"}[part]||"المحتوى";body.innerHTML=`<div class="gen"><span class="em">✨</span><p style="margin:0">يُنشئ المساعد الذكي «${nm}» من صفحات الكتاب، حتى لو كانت صورًا.</p><button class="btn primary" id="genGo2">✨ أنشئ ${nm}</button><span class="small muted">أول مرة فقط: ادخل بحسابك في بوابة المجمع.</span></div>`;$("#genGo2").onclick=()=>{delete P[part+"Err"];generate(k,part,true)};return}
+    if(sample.remote){const nm={explain:"شرح الدرس",slides:"العرض",games:"ألعاب الدرس",video:"فيديو الدرس"}[part]||"المحتوى";body.innerHTML=`<div class="gen"><span class="em">✨</span><p style="margin:0">يُنشئ المساعد الذكي «${nm}» من صفحات الكتاب، حتى لو كانت صورًا.</p><button class="btn primary" id="genGo2">✨ أنشئ ${nm}</button><span class="small muted">هذا الدرس ليس له محتوى جاهز بعد. الإنشاء للإدارة فقط.</span></div>`;$("#genGo2").onclick=()=>{delete P[part+"Err"];generate(k,part,true)};return}
     clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(keyOf()===k&&curTool===part&&!P[part])generate(k,part)},clicked?0:1200)});
 }
 function dlBar(part){return `<div class="dl">${part!=="video"?`<button class="btn small" data-dl="${part}" data-fmt="docx">⬇ Word</button><button class="btn small" data-dl="${part}" data-fmt="pdf">⬇ PDF</button>`:""}<button class="btn ghost small" data-edit="${part}">✏️ تعديل</button><button class="btn ghost small" data-regen="${part}">نسخة جديدة</button></div>`}
 function wireBar(){
   $$("[data-regen]").forEach(b=>b.onclick=()=>{const k=keyOf();if(isLocalSel()&&(!sample||b.dataset.local)){S.packs[k][b.dataset.regen]=localPack(selLessons())[b.dataset.regen];delete S.packs[k][b.dataset.regen+"Edited"];save();renderMain();flash("نسخة جديدة","ok");return}if(!sample){flash(aiErr({code:"noai"}),"err");return}const P=S.packs[k];delete P[b.dataset.regen];renderMain();generate(k,b.dataset.regen,true)});
-  const ensureBP=part=>{const P=pack(),bp=bpFor();if(P&&!P[part]&&bp&&bp[part]){P[part]=JSON.parse(JSON.stringify(bp[part]));save()}};
+  const ensureBP=part=>{const P=pack(),bp=bpFor();if(P&&!P[part]&&bp&&bp!=="loading"&&bp[part]){P[part]=JSON.parse(JSON.stringify(bp[part]));save()}};
   $$("[data-dl]").forEach(b=>b.onclick=()=>{ensureBP(b.dataset.dl);exportPart(b.dataset.dl,b.dataset.fmt,b)});
   $$("[data-edit]").forEach(b=>b.onclick=()=>{ensureBP(b.dataset.edit);editPart(b.dataset.edit)});
 }
@@ -4510,7 +4511,7 @@ function prepTest(T){T.questions=arr(T.questions).filter(validQ).map(q=>{
 let tMode="screen",tShowCfg=false;
 function renderTest(body){
   const P=pack();if(!P){body.innerHTML="";return}
-  const k=keyOf();{const bp=bpFor();if(!P.test&&bp&&bp.test){P.test=prepTest(JSON.parse(JSON.stringify(bp.test)));P.testCfg=P.testCfg||Object.assign(defaultCfg(),bp.testCfg||{});save()}}P.testCfg=P.testCfg||defaultCfg();const C=P.testCfg;
+  const k=keyOf();{const bp=bpFor();if(bp==="loading"&&!P.test){body.innerHTML=`<div class="gen"><div class="spin"></div><h3>جارٍ فتح الدرس…</h3></div>`;return}if(!P.test&&bp&&bp.test){P.test=prepTest(JSON.parse(JSON.stringify(bp.test)));P.testCfg=P.testCfg||Object.assign(defaultCfg(),bp.testCfg||{});save()}}P.testCfg=P.testCfg||defaultCfg();const C=P.testCfg;
   if(running[k+"|test"]){body.innerHTML=`<div class="gen"><div class="spin"></div><h3>جارٍ إعداد الاختبار…</h3><button class="btn ghost small" id="genStop">إيقاف</button></div>`;$("#genStop").onclick=()=>running[k+"|test"].ctl.abort();return}
   if(!P.test||tShowCfg){
     body.innerHTML=`<div class="form">
