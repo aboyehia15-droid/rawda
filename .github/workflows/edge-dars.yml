@@ -1,0 +1,28 @@
+name: صوت حامد لمحتوى الدروس الجاهزة
+on:
+  push:
+    branches: [main]
+    paths: ['tools/make_edge_dars.py', 'tools/voice-items-dars.json', '.github/workflows/edge-dars.yml']
+  workflow_dispatch:
+concurrency: {group: edge-dars, cancel-in-progress: true}
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q edge-tts
+      - run: python tools/make_edge_dars.py
+      - name: Commit the pack
+        run: |
+          git config user.name "aboyehia15-droid"
+          git config user.email "aboyehia15-droid@users.noreply.github.com"
+          python3 tools/make_index.py
+          git add voices/*.json books/index.json 2>/dev/null || git add voices/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "صوت حامد لمحتوى الدروس الجاهزة (يُستورد تلقائيًا على كل الشاشات)"
+          git pull --rebase -q origin main
+          git push
