@@ -1235,7 +1235,7 @@ const DEMO_PACK={
 /* ================= AI availability ================= */
 let aiWhy="loading",imgBytes=0;
 const aiInit=(async()=>{
-  if(!window.claude||!window.claude.use){aiWhy="outside";return}
+  if(!window.claude||!window.claude.use){sample=remoteSample();imgMax=4;imgBytes=3.5e6;aiWhy="ok";return}
   try{sample=await claude.use("sample")}catch(e){sample=null}
   try{downloads=await claude.use("downloads")}catch(e){downloads=null}
   if(!sample){aiWhy="null";return}
@@ -1255,6 +1255,9 @@ function aiErr(e){const c=e&&e.code;
   if(c==="prompt_too_large")return "المحتوى كبير جدًا؛ اختر دروسًا أقل.";
   if(c==="empty")return "لم يُعثر على محتوى مقروء كافٍ.";
   if(c==="noai")return aiReason()||"القراءة الذكية غير متاحة في هذا العرض.";
+  if(c==="nokey")return "لم يُضف مفتاح Claude في خادم المجمع بعد (متابعة الحلقات ← الإعدادات ← الاختبارات).";
+  if(c==="network")return "تعذّر الاتصال بخادم المجمع — تحقق من الإنترنت.";
+  if(c==="server")return "خادم المجمع: "+String(e.msg||"خطأ").slice(0,160);
   return "حدث خطأ في الاتصال. أعد المحاولة.";}
 
 /* ================= speech (voice only, no music) ================= */
@@ -1514,7 +1517,7 @@ function bookText(id){const m=(S.books[id]&&S.books[id].meta)||{};return Object.
 function autoShelf(id){const B=S.books[id];if(!B||B.shelfManual)return;const g=guessShelf(B.name,bookText(id));if(g)B.shelf=g}
 async function readBook(id,sig){
   await aiInit;const bk=memBook(id),B=S.books[id];if(!bk||!B)return;
-  if(!sample){if(S.books[id]&&(S.books[id].gh||(typeof syncing!=="undefined"&&syncing))&&!S.books[id].ocrWanted){setSt(id,{state:"",msg:""});return}return ocrRead(id,sig)}
+  if(!sample||(sample.remote&&!(S.books[id]&&S.books[id].aiWanted))){if(S.books[id]&&(S.books[id].gh||(typeof syncing!=="undefined"&&syncing))&&!S.books[id].ocrWanted){setSt(id,{state:"",msg:""});return}return ocrRead(id,sig)}
   if(!imgMax&&!bk.pages.some(p=>p.pdfText)){setSt(id,{state:"noai"});return}
   const meta=B.meta,name=B.name,per=imgMax?1:3;
   const todo=bk.pages.filter(p=>!(meta[p.n]&&meta[p.n].read));const batches=[];for(let i=0;i<todo.length;i+=per)batches.push(todo.slice(i,i+per));
@@ -4081,11 +4084,13 @@ function lesBookKey(l){const B=S.books[l.bookId];return B?{bookGh:B.gh||"",bookN
 function buildBackup(scope){const les=S.lessons.filter(l=>l.bookId!==DEMO).map(l=>Object.assign({},l,lesBookKey(l)));
   const ids=new Set(les.map(l=>l.id));const packs={};Object.entries(S.packs||{}).forEach(([k,P])=>{if(P&&arr(P.ids).some(x=>ids.has(x)))packs[k]=P});
   const orphans=les.filter(l=>!l.bookGh).length;
-  const d={format:"rawda-backup",v:1,scope,at:new Date().toISOString(),lessons:les,packs,orphans,videos:arr(S.videos).filter(v=>v.kind==="link")};
+  const reads={};S.lessons.forEach(l=>{const B=S.books[l.bookId];if(!B||!B.gh)return;arr(l.pages).forEach(n=>{const m=(B.meta||{})[n];if(m&&m.read){(reads[B.gh]=reads[B.gh]||{})[n]=m.read}})});
+  const d={format:"rawda-backup",v:1,scope,at:new Date().toISOString(),lessons:les,packs,orphans,reads,videos:arr(S.videos).filter(v=>v.kind==="link")};
   if(scope==="full"){Object.keys(S).forEach(k=>{if(!BK_SKIP.includes(k)&&!(k in d)&&k!=="lessons"&&k!=="packs"&&k!=="videos")d[k]=S[k]})}
   return d}
 function bookIdFor(gh,name){const ids=Object.keys(S.books);return (gh&&ids.find(i=>S.books[i].gh===gh))||(name&&ids.find(i=>S.books[i].name===name))||null}
-function remapLessons(){let n=0;S.lessons.forEach(l=>{if(l.bookId!==DEMO&&!S.books[l.bookId]&&(l.bookGh||l.book)){const id=bookIdFor(l.bookGh,l.book);if(id){l.bookId=id;l.book=S.books[id].name;n++}}});if(n){save();try{renderSide()}catch(e){}}return n}
+function applyReads(){const P=S.pendingReads||{};let left=0;Object.keys(P).forEach(gh=>{const id=bookIdFor(gh,"");if(!id){left++;return}const meta=S.books[id].meta=S.books[id].meta||{};Object.entries(P[gh]).forEach(([n,r])=>{meta[n]=meta[n]||{text:"",read:null};if(!meta[n].read)meta[n].read=r});delete P[gh]});S.pendingReads=P;return left}
+function remapLessons(){try{applyReads()}catch(e){}let n=0;S.lessons.forEach(l=>{if(l.bookId!==DEMO&&!S.books[l.bookId]&&(l.bookGh||l.book)){const id=bookIdFor(l.bookGh,l.book);if(id){l.bookId=id;l.book=S.books[id].name;n++}}});if(n){save();try{renderSide()}catch(e){}}return n}
 function applyBackup(d,scope){if(!d||!Array.isArray(d.lessons))throw new Error("bad");
   let src=d.lessons;if(d.format!=="rawda-backup"&&d.books){src=src.map(l=>{const B=d.books[l.bookId]||{};return Object.assign({},l,{bookGh:B.gh||"",bookName:B.name||l.book||""})})}
   const have=new Set(S.lessons.map(l=>l.id));let added=0,pending=0;
@@ -4093,10 +4098,11 @@ function applyBackup(d,scope){if(!d||!Array.isArray(d.lessons))throw new Error("
     if(id){l.bookId=id;l.book=S.books[id].name}else{l.bookId="gh:"+(l.bookGh||l.bookName||l.book||"");pending++}
     l.book=l.book||l.bookName||"";delete l.bookName;S.lessons.push(l);have.add(l.id);added++});
   S.packs=S.packs||{};Object.entries(d.packs||{}).forEach(([k,P])=>{if(!S.packs[k])S.packs[k]=P});
+  if(d.reads&&typeof d.reads==="object"){S.pendingReads=S.pendingReads||{};Object.entries(d.reads).forEach(([gh,m])=>{S.pendingReads[gh]=Object.assign({},m,S.pendingReads[gh]||{})});try{applyReads()}catch(e){}}
   const vids=arr(S.videos),vh=new Set(vids.map(v=>v.id));arr(d.videos).forEach(v=>{if(v&&v.kind==="link"&&!vh.has(v.id))vids.push(v)});S.videos=vids;
   if(scope==="full"){S.done=Object.assign({},d.done||{},S.done||{});if((d.stars||0)>(S.stars||0))S.stars=d.stars;
     if(d.brand){S.brand=S.brand||{};Object.keys(d.brand).forEach(k=>{if(!S.brand[k])S.brand[k]=d.brand[k]})}
-    Object.keys(d).forEach(k=>{if(["format","v","scope","at","lessons","packs","orphans","videos","done","stars","brand","books"].includes(k)||BK_SKIP.includes(k))return;const cur=S[k];const empty=cur==null||(Array.isArray(cur)&&!cur.length)||(typeof cur==="object"&&!Array.isArray(cur)&&!Object.keys(cur).length);if(empty)S[k]=d[k]})}
+    Object.keys(d).forEach(k=>{if(["format","v","scope","at","lessons","packs","orphans","reads","videos","done","stars","brand","books","pendingReads"].includes(k)||BK_SKIP.includes(k))return;const cur=S[k];const empty=cur==null||(Array.isArray(cur)&&!cur.length)||(typeof cur==="object"&&!Array.isArray(cur)&&!Object.keys(cur).length);if(empty)S[k]=d[k]})}
   save();try{renderSide();renderStars()}catch(e){}return {added,pending}}
 async function syncSharedLessons(){let L;try{L=(await ghList("lessons")).filter(x=>x.type==="file"&&/\.json$/i.test(x.name))}catch(e){return 0}
   S.sharedLes=S.sharedLes||{};let n=0;for(const f of L){if(S.sharedLes[f.path]===f.sha)continue;try{const d=await (await fetch(f.download_url,{cache:"no-store"})).json();n+=applyBackup(d,"lessons").added;S.sharedLes[f.path]=f.sha;save()}catch(e){}}
@@ -4107,20 +4113,38 @@ function admGet(){try{const a=JSON.parse(localStorage.getItem(ADM_KEY)||"null");
 function admOK(){return !!admGet()}
 function admOut(){try{localStorage.removeItem(ADM_KEY)}catch(e){}flash("🔒 قُفلت صلاحيات الإدارة على هذا الجهاز","ok")}
 let admBusy=null;
-function admLogin(why){if(admBusy)return admBusy;admBusy=new Promise(res=>{const o=document.createElement("div");o.className="admov";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(10,20,30,.55);display:grid;place-items:center;padding:16px";
-  o.innerHTML=`<div style="background:#fff;color:#0F1A22;border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);direction:rtl"><div style="font-size:2.2rem;text-align:center">🔐</div><h3 style="text-align:center;margin:4px 0 6px">صلاحية الإدارة مطلوبة</h3><p class="small muted" style="text-align:center;margin:0 0 12px">${esc(why||"هذا الإجراء")} يحتاج صلاحية «الحذف والتعديل» التي يمنحها المدير من إعدادات بوابة المجمع. ادخل بحسابك في البوابة.</p>
+function admLogin(why,need){need=need||"manage";if(admBusy)return admBusy;admBusy=new Promise(res=>{const o=document.createElement("div");o.className="admov";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(10,20,30,.55);display:grid;place-items:center;padding:16px";
+  o.innerHTML=`<div style="background:#fff;color:#0F1A22;border-radius:18px;padding:22px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);direction:rtl"><div style="font-size:2.2rem;text-align:center">${need==="ai"?"🤖":"🔐"}</div><h3 style="text-align:center;margin:4px 0 6px">${need==="ai"?"تشغيل المساعد الذكي":"صلاحية الإدارة مطلوبة"}</h3><p class="small muted" style="text-align:center;margin:0 0 12px">${need==="ai"?`${esc(why||"القراءة والإنشاء الذكي")} يعمل بحسابك في بوابة المجمع. ادخل مرة واحدة ويبقى مفعّلًا ٣٠ يومًا على هذا الجهاز.`:`${esc(why||"هذا الإجراء")} يحتاج صلاحية «الحذف والتعديل» التي يمنحها المدير من إعدادات بوابة المجمع. ادخل بحسابك في البوابة.`}</p>
   <label class="small" for="admU" style="display:block;font-weight:700">اسم المستخدم أو رقم الجوال</label><input id="admU" autocomplete="username" dir="auto" style="width:100%;padding:11px;border:1.5px solid #cfdcd8;border-radius:10px;margin:4px 0 10px;font:inherit">
   <label class="small" for="admP" style="display:block;font-weight:700">كلمة المرور</label><input id="admP" type="password" autocomplete="current-password" style="width:100%;padding:11px;border:1.5px solid #cfdcd8;border-radius:10px;margin:4px 0 6px;font:inherit">
   <div id="admE" class="small" style="color:#b3261e;min-height:1.4em"></div><div class="row" style="gap:8px;justify-content:center"><button class="btn primary" id="admOk">دخول</button><button class="btn ghost" id="admNo">إلغاء</button></div></div>`;
   document.body.appendChild(o);const q=x=>o.querySelector(x),done=v=>{o.remove();admBusy=null;res(v)};
   const go=async()=>{const u=q("#admU").value.trim(),pw=q("#admP").value,b=q("#admOk");if(!u||!pw){q("#admE").textContent="اكتب اسم المستخدم وكلمة المرور";return}b.disabled=true;b.textContent="⏳";q("#admE").textContent="";
     try{const r=await (await fetch(ADM_SERVER,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"login",username:u,password:pw}),redirect:"follow"})).json();
-      if(!r.ok)throw new Error(r.error||"تعذّر الدخول");const c=await (await fetch(ADM_SERVER,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"portalCan",token:r.token,app:"rawda"}),redirect:"follow"})).json();if(!c.ok||!c.can)throw new Error("حسابك لا يملك صلاحية الحذف والتعديل في روضة الدروس. يمنحها المدير من إعدادات بوابة المجمع.");
+      if(!r.ok)throw new Error(r.error||"تعذّر الدخول");aiTokSet(r.token,r.user.name);if(need==="ai"){flash(`🤖 مرحبًا ${r.user.name} — المساعد الذكي يعمل على هذا الجهاز`,"ok");done(true);return}const c=await (await fetch(ADM_SERVER,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"portalCan",token:r.token,app:"rawda"}),redirect:"follow"})).json();if(!c.ok||!c.can)throw new Error("حسابك لا يملك صلاحية الحذف والتعديل في روضة الدروس. يمنحها المدير من إعدادات بوابة المجمع.");
       try{localStorage.setItem(ADM_KEY,JSON.stringify({name:r.user.name,role:r.user.role,exp:Date.now()+ADM_HOURS*3600e3}))}catch(e){}
       flash(`🔓 مرحبًا ${r.user.name} — صلاحيات الإدارة مفتوحة ${ar(ADM_HOURS)} ساعات على هذا الجهاز`,"ok");done(true)}
     catch(e){q("#admE").textContent="⚠️ "+(e instanceof TypeError?"تعذّر الاتصال — تحقق من الإنترنت":e.message);b.disabled=false;b.textContent="دخول"}};
   q("#admOk").onclick=go;q("#admP").onkeydown=e=>{if(e.key==="Enter")go()};q("#admNo").onclick=()=>done(false);o.onclick=e=>{if(e.target===o)done(false)};setTimeout(()=>q("#admU").focus(),50)});return admBusy}
 async function needAdm(why){if(admOK())return true;return admLogin(why)}
+/* ===== المساعد الذكي خارج Claude: عبر خادم المجمع (مفتاح Claude محفوظ في الخادم فقط) ===== */
+const AI_KEY="rawda_ai";
+function aiTokGet(){try{const a=JSON.parse(localStorage.getItem(AI_KEY)||"null");if(a&&a.exp>Date.now())return a}catch(e){}return null}
+function aiTokSet(t,n){try{localStorage.setItem(AI_KEY,JSON.stringify({token:t,name:n,exp:Date.now()+30*864e5}))}catch(e){}}
+function aiTokClear(){try{localStorage.removeItem(AI_KEY)}catch(e){}}
+const b64Of=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(",")[1]||"");f.onerror=rej;f.readAsDataURL(blob)});
+async function srvAI(prompt,o){o=o||{};if(o.signal&&o.signal.aborted)throw {code:"cancelled"};
+  for(let tries=0;tries<2;tries++){let t=aiTokGet();if(!t){if(!await admLogin(o.why||"القراءة والإنشاء الذكي","ai"))throw {code:"cancelled"};t=aiTokGet();if(!t)throw {code:"not_granted"}}
+    const imgs=[];for(const b of arr(o.images)){try{imgs.push({mime:b.type||"image/jpeg",data:await b64Of(b)})}catch(e){}}
+    let r;try{const res=await fetch(ADM_SERVER,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"aiGrade",token:t.token,prompt,images:imgs,model:o.modelTier==="quick"?"claude-haiku-5-5":"claude-sonnet-5-5",maxTokens:o.max||12000}),redirect:"follow",signal:o.signal});r=await res.json()}
+    catch(e){if(o.signal&&o.signal.aborted)throw {code:"cancelled"};throw {code:"network"}}
+    if(r&&r.ok)return {text:String(r.text||"")};
+    if(r&&r.auth===false){aiTokClear();continue}
+    const er=String(r&&r.error||"");throw {code:/429|rate/i.test(er)?"rate_limited":/مفتاح/.test(er)?"nokey":"server",msg:er}}
+  throw {code:"not_granted"}}
+function jsonOut(t){t=String(t||"").replace(/```(?:json)?/gi,"").trim();try{return JSON.parse(t)}catch(e){}
+  const a=t.search(/[\[{]/);if(a<0)throw {code:"invalid_json"};const open=t[a],close=open==="{"?"}":"]";const z=t.lastIndexOf(close);if(z<=a)throw {code:"invalid_json"};try{return JSON.parse(t.slice(a,z+1))}catch(e){throw {code:"invalid_json"}}}
+function remoteSample(){const f=(p,o)=>srvAI(p,o);f.json=async(p,o)=>jsonOut((await srvAI(p+"\n\nمهم: أعد JSON صالحًا فقط، بلا أي شرح قبله أو بعده، وبلا ```.",o)).text);f.limits=async()=>({images:{maxCount:4,maxInputBytes:3.5e6}});f.remote=true;return f}
 function syncBar(t){let b=document.getElementById("syncBar");if(!t){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="syncBar";document.body.appendChild(b)}b.textContent=t}
 function sharedPanelHTML(){const n=Object.keys(S.shared||{}).filter(k=>S.shared[k]&&S.books[S.shared[k].id]).length;
   return `<div class="lshare"><div style="display:grid;gap:4px"><b>☁️ المكتبة المشتركة لكل الشاشات</b><span class="small muted">ارفع الكتاب مرة واحدة إلى مجلد <b dir="ltr">books</b> في مستودعك على GitHub، فينزل وحده على كل شاشة فيها البرنامج عند فتحه.${n?` · ${ar(n)} كتاب مشترك على هذه الشاشة`:""}</span>
@@ -4134,7 +4158,7 @@ function renderLibraryView(h){const ids=Object.keys(S.books).sort((a,b)=>S.books
       <div class="lbody">${libRen===id?`<input class="lren" id="lren" value="${esc(B.name)}" aria-label="اسم الكتاب"><div class="row"><button class="btn small primary" data-lrensave="${id}">حفظ</button><button class="btn small ghost" data-lrencancel>إلغاء</button></div>`:`<b class="lname">${esc(B.name)}</b>`}
        <span class="small muted">${ar(np)} صفحة${ls?` · ${ar(ls)} درس`:""}</span>${B.gh?`<span class="small" style="color:#1f7a45">☁️ في المكتبة المشتركة</span>`:`<span class="small" style="color:#b45309">📱 على هذا الجهاز فقط</span>`}${(B.st&&B.st.state==="reading")?`<span class="small"><span class="spin s"></span> يُقرأ الآن ${ar(B.st.done||0)}/${ar(B.st.total||1)}</span>`:(B.st&&B.st.state==="queued")?`<span class="small"><span class="spin s"></span> بانتظار القراءة</span>`:""}
        <select class="lshelf" data-lshelf="${id}" aria-label="الرف">${SHELVES.slice(1).map(x=>`<option value="${x[0]}" ${shelfOf(id)===x[0]?"selected":""}>${x[1]} ${x[2]}</option>`).join("")}</select>
-       <div class="row"><button class="btn small green" data-lopen="${id}">📖 افتح</button><button class="btn small ghost" data-lren="${id}" aria-label="إعادة تسمية">✏️</button>${!sample&&B.gh&&!(B.st&&/reading|queued/.test(B.st.state||""))?`<button class="btn small ghost" data-lread="${id}" aria-label="قراءة نص الكتاب" title="قراءة نص الكتاب">🔎</button>`:""}<button class="btn small ghost" data-ldel="${id}" aria-label="حذف" style="color:var(--coral)">🗑</button></div></div></div>`};
+       <div class="row"><button class="btn small green" data-lopen="${id}">📖 افتح</button><button class="btn small ghost" data-lren="${id}" aria-label="إعادة تسمية">✏️</button>${(!sample||sample.remote)&&!(B.st&&/reading|queued/.test(B.st.state||""))?`<button class="btn small ghost" data-lread="${id}" aria-label="قراءة الكتاب" title="قراءة الكتاب">${sample&&sample.remote?"🤖 قراءة ذكية":"🔎"}</button>`:""}<button class="btn small ghost" data-ldel="${id}" aria-label="حذف" style="color:var(--coral)">🗑</button></div></div></div>`};
   h.innerHTML=`<div class="libv">
    <div class="foot"><div><h2 style="font-size:1.6rem">🗂️ مكتبتي</h2><span class="small muted">${ar(ids.length)} كتاب · ${ar(pages)} صفحة · محفوظة على هذا الجهاز وتفتح مباشرة</span></div>
      <div class="row"><input type="search" id="libQ" placeholder="ابحث عن كتاب" value="${esc(libQ)}" class="libq"></div></div>
@@ -4157,7 +4181,7 @@ function renderLibraryView(h){const ids=Object.keys(S.books).sort((a,b)=>S.books
   $$("[data-shelf]").forEach(b=>b.onclick=()=>{libShelf=b.dataset.shelf;renderLibraryView(h)});
   $$("[data-lopen]").forEach(b=>b.onclick=()=>openBookNow(b.dataset.lopen));
   $$("[data-lshelf]").forEach(sl=>sl.onchange=()=>{const B=S.books[sl.dataset.lshelf];B.shelf=sl.value;B.shelfManual=true;save();renderLibraryView(h)});
-  $$("[data-lread]").forEach(b=>b.onclick=()=>{const id=b.dataset.lread;S.books[id].ocrWanted=true;save();enqueueRead(id);flash("بدأت قراءة نص الكتاب في الخلفية","ok");renderLibraryView(h)});
+  $$("[data-lread]").forEach(b=>b.onclick=async()=>{const id=b.dataset.lread;if(sample&&sample.remote){if(!await needAdm("القراءة الذكية للكتاب"))return;if(!aiTokGet()&&!await admLogin("القراءة الذكية للكتاب","ai"))return;S.books[id].aiWanted=true}S.books[id].ocrWanted=true;save();enqueueRead(id);flash("بدأت قراءة نص الكتاب في الخلفية","ok");renderLibraryView(h)});
   $$("[data-lren]").forEach(b=>b.onclick=async()=>{if(!await needAdm("تعديل اسم الكتاب"))return;libRen=b.dataset.lren;renderLibraryView(h);const i=$("#lren");i.focus();i.select()});
   $$("[data-lrencancel]").forEach(b=>b.onclick=()=>{libRen=null;renderLibraryView(h)});
   $$("[data-lrensave]").forEach(b=>b.onclick=()=>{const id=b.dataset.lrensave,v=$("#lren").value.trim();if(v){S.books[id].name=v;S.lessons.forEach(l=>{if(l.bookId===id)l.book=v})}libRen=null;save();renderSide();renderLibraryView(h)});
@@ -4327,6 +4351,7 @@ function renderPart(part,body,clicked){
   const gg=$("#genGo");if(gg)gg.onclick=()=>{delete P[part+"Err"];generate(k,part,true)};
   if(running[k+"|"+part]||P[part+"Err"])return;
   aiInit.then(()=>{if(!sample){body.innerHTML=`<div class="gen"><span class="em">🔌</span><p style="margin:0">${esc(aiErr({code:"noai"}))}</p><span class="small muted">الدرس المثال «حرف الباء» يعمل بكل أجزائه الآن.</span></div>`;return}
+    if(sample.remote&&!aiTokGet()){const nm={explain:"شرح الدرس",slides:"العرض",games:"ألعاب الدرس",video:"فيديو الدرس"}[part]||"المحتوى";body.innerHTML=`<div class="gen"><span class="em">✨</span><p style="margin:0">يُنشئ المساعد الذكي «${nm}» من صفحات الكتاب، حتى لو كانت صورًا.</p><button class="btn primary" id="genGo2">✨ أنشئ ${nm}</button><span class="small muted">أول مرة فقط: ادخل بحسابك في بوابة المجمع.</span></div>`;$("#genGo2").onclick=()=>{delete P[part+"Err"];generate(k,part,true)};return}
     clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(keyOf()===k&&curTool===part&&!P[part])generate(k,part)},clicked?0:1200)});
 }
 function dlBar(part){return `<div class="dl">${part!=="video"?`<button class="btn small" data-dl="${part}" data-fmt="docx">⬇ Word</button><button class="btn small" data-dl="${part}" data-fmt="pdf">⬇ PDF</button>`:""}<button class="btn ghost small" data-edit="${part}">✏️ تعديل</button><button class="btn ghost small" data-regen="${part}">نسخة جديدة</button></div>`}
