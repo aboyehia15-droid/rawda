@@ -1,5 +1,11 @@
 [
  {
+  "name": "edge-hamed-dars.json",
+  "path": "voices/edge-hamed-dars.json",
+  "sha": "11b2c4ca859ea387fde7750e112b9d8b9d0f293c",
+  "size": 27074984
+ },
+ {
   "name": "edge-hamed.json",
   "path": "voices/edge-hamed.json",
   "sha": "71cd8cd3dc5282c36c04335bd2ac4ddf079eee0f",
