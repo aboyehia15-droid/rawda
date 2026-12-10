@@ -130,7 +130,7 @@ body.navhid .modenav,body.navhid .top .wrap>.stars,body.navhid .top .wrap>label.
 body:not(.navhid) .modenav{flex-wrap:wrap!important;overflow:visible!important;justify-content:center;gap:10px!important;padding:12px 4px!important;animation:navin .25s ease}
 body:not(.navhid) .modenav button{font-size:1.05rem!important;padding:10px 16px!important;border-radius:16px!important}
 @keyframes navin{from{opacity:0;transform:translateY(-8px)}}
-.sidetog{display:none;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;border:0;background:linear-gradient(180deg,#ffd04d,#ffb703);color:#1D2B36;font-weight:900;font-size:1.25rem;padding:16px 8px;border-radius:14px 0 0 14px;box-shadow:-3px 3px 10px rgba(0,0,0,.18);cursor:pointer}
+.sidetog{display:none;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;border:0;background:linear-gradient(180deg,#ffd04d,#ffb703);color:#1D2B36;font-weight:900;font-size:.9rem;line-height:1.1;padding:9px 4px;border-radius:10px 0 0 10px;box-shadow:-3px 3px 10px rgba(0,0,0,.18);cursor:pointer}
 body[data-mode="lesson"] .sidetog{display:block}
 body.sidehid .side{display:none!important}
 body.sidehid[data-mode="lesson"] .app{grid-template-columns:minmax(0,1fr)!important}
@@ -654,6 +654,25 @@ header.top{background:linear-gradient(180deg,#ffffff,#f7fbf8);box-shadow:0 6px 1
 .qtf-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .qtf-t{margin:0;font-size:1.25rem;line-height:2;font-family:"Amiri","Scheherazade New",serif}
 .mushaf:fullscreen~.qtafsir{display:none}
+
+/* video fullscreen */
+.vwrap{position:relative}.vfsbar{display:none}.vwrap canvas{cursor:pointer}
+.vwrap:fullscreen,.vwrap:-webkit-full-screen,.vwrap.fsfake{background:#000;display:grid;place-items:center;width:100%;height:100%}
+.vwrap.fsfake{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100vh}
+.vwrap:fullscreen canvas,.vwrap:-webkit-full-screen canvas,.vwrap.fsfake canvas{width:min(100vw,177.78vh)!important;height:auto!important;max-height:100vh;border-radius:0}
+.vwrap:fullscreen .vfsbar,.vwrap:-webkit-full-screen .vfsbar,.vwrap.fsfake .vfsbar{display:flex;gap:10px;position:absolute;top:14px;left:14px;z-index:3;opacity:.85}
+#vfBack{display:none}.vwrap.fsfake #vfBack{display:block}.vwrap.fsfake .vfsbar{left:auto;right:14px}
+.vfsbar button{border:0;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-weight:800;font-size:1.15rem;padding:10px 18px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+/* mushaf fullscreen with meaning panel */
+.qstage{display:grid;gap:12px;position:relative}.qfsx{display:none}
+.qstage:fullscreen,.qstage:-webkit-full-screen,.qstage.fsfake{background:#fffdf5;padding:2vh 1.5vw;grid-template-columns:1fr minmax(230px,27vw);align-items:stretch;height:100vh;box-sizing:border-box;gap:1.5vw}
+.qstage.fsfake{position:fixed;inset:0;z-index:2147483000;width:100vw}
+.qstage.notaf:fullscreen,.qstage.notaf.fsfake{grid-template-columns:1fr}
+.qstage:fullscreen .mushaf,.qstage:-webkit-full-screen .mushaf,.qstage.fsfake .mushaf{max-height:none;height:96vh;box-sizing:border-box;padding:4vh 4vw;font-size:calc(var(--qs,2.1rem)*1.4)}
+.qstage:fullscreen .qtafsir,.qstage:-webkit-full-screen .qtafsir,.qstage.fsfake .qtafsir{align-self:center;max-height:92vh;overflow:auto;background:#eef8f5;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.qstage:fullscreen .qtf-t,.qstage.fsfake .qtf-t{font-size:1.5rem}
+.qstage.fsfake .qfsx{display:block;position:absolute;top:12px;right:12px;z-index:3;border:0;background:#2f6b4f;color:#fff;font:inherit;font-weight:800;padding:8px 16px;border-radius:999px;cursor:pointer}
+.qstage:fullscreen .qtafsir[hidden],.qstage.fsfake .qtafsir[hidden]{display:none}
 .basm.cur,.isti.cur{background:rgba(255,183,3,.35);box-shadow:0 0 0 2px rgba(255,183,3,.5);border-radius:12px}
 .isti{text-align:center;margin:0 0 .3em;color:#2f6b4f;font-size:.85em}
 .qpacks{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}.qpack{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}.qpack b{font-size:.98rem}
@@ -2701,14 +2720,14 @@ function renderReader(host){const s=QR.s,sur=SURAHS[s-1];setTimeout(()=>{const t
    <div class="qrbar"><div class="modebar"><button data-qv="full" aria-pressed="${QR.view==="full"}">📜 السورة كاملة</button><button data-qv="ayah" aria-pressed="${QR.view==="ayah"}">🔢 آية آية</button></div>
      <div class="row"><button class="btn small ghost" id="qrSm" aria-label="تصغير الخط">ا−</button><button class="btn small ghost" id="qrLg" aria-label="تكبير الخط">ا+</button><button class="btn small ghost" id="qrTaf" aria-pressed="${S.qTafsir!==false}">💡 التفسير</button><button class="btn small ghost" id="qrFull">⛶ عرض للصف</button></div></div>
    <div class="qplayer" id="qPlayer"></div>
-   <div class="mushaf" id="mushaf" style="--qs:${QR.size}rem"><div class="qload"><span class="spin"></span> تحميل نص السورة…</div></div>
-   <div class="qtafsir" id="qTafsir" ${S.qTafsir===false?"hidden":""}></div>
+   <div class="qstage${S.qTafsir===false?" notaf":""}" id="qStage"><div class="mushaf" id="mushaf" style="--qs:${QR.size}rem"><div class="qload"><span class="spin"></span> تحميل نص السورة…</div></div>
+   <div class="qtafsir" id="qTafsir" ${S.qTafsir===false?"hidden":""}></div><button class="qfsx" id="qFsX">↩ رجوع</button></div>
    <p class="small muted" style="margin:0">نص القرآن الكريم بالرسم العثماني من <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل tanzil.net</a> كما هو دون أي تغيير (رخصة المشاع الإبداعي CC BY 3.0).</p></div>`;
   $("#qrBack").onclick=()=>{qAudioEl.pause();QR.s=0;renderQuranView(host)};const qa=$("#qrAll");if(qa)qa.onclick=()=>openReader(s,1,sur.a);
   $$("[data-qv]").forEach(b=>b.onclick=()=>{QR.view=b.dataset.qv;renderReader(host)});
   $("#qrSm").onclick=()=>{QR.size=Math.max(1.3,QR.size-.3);$("#mushaf").style.setProperty("--qs",QR.size+"rem")};$("#qrLg").onclick=()=>{QR.size=Math.min(5,QR.size+.3);$("#mushaf").style.setProperty("--qs",QR.size+"rem")};
-  $("#qrTaf").onclick=()=>{S.qTafsir=S.qTafsir===false;save();$("#qrTaf").setAttribute("aria-pressed",S.qTafsir!==false);$("#qTafsir").hidden=S.qTafsir===false;drawTafsir()};
-  $("#qrFull").onclick=()=>{const m=$("#mushaf");if(document.fullscreenElement){document.exitFullscreen();return}(m.requestFullscreen?m.requestFullscreen():Promise.reject()).catch(()=>flash("ملء الشاشة غير متاح هنا"))};
+  $("#qrTaf").onclick=()=>{S.qTafsir=S.qTafsir===false;save();$("#qrTaf").setAttribute("aria-pressed",S.qTafsir!==false);$("#qTafsir").hidden=S.qTafsir===false;$("#qStage").classList.toggle("notaf",S.qTafsir===false);drawTafsir()};
+  $("#qrFull").onclick=()=>elFs($("#qStage"));$("#qFsX").onclick=()=>elFs($("#qStage"),false);
   loadQuran().then(()=>{if(QR.s===s){drawMushaf();drawPlayer()}}).catch(()=>{$("#mushaf").innerHTML=`<div class="notice err">تعذّر تحميل نص المصحف. أعد فتح البرنامج من رابطه.</div>`;drawPlayer()})}
 function drawMushaf(){const m=$("#mushaf");if(!m||!QTEXT)return;const s=QR.s,V=QTEXT[s-1];
   if(QR.view==="full"){let html=QR.pre==="ist"?`<div class="isti cur">أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ</div>`:"";for(let a=QR.from;a<=QR.to;a++){const p=ayahParts(s,a-1,V[a-1]);if(p.basm)html+=`<div class="basm">${p.basm}</div>`;html+=`<span class="ayah${QR.cur===a-1?" cur":""}" data-a="${a}">${p.text} <span class="anum">﴿${toAr(a)}﴾</span></span> `}
@@ -4931,28 +4950,36 @@ function drawScene(x,sc,t,W,H,info){info=info||{};const I=info.i||0,N=info.n||1;
     if(B.school){x.fillStyle="#1D2B36";x.textAlign="right";x.fillText(B.school,24+bw-14-lw-(lw?14:0),66)}x.direction="ltr"}
 }
 function stopVideo(){if(vState){vState.stop=true;cancelAnimationFrame(vState.raf)}stopSpeak()}
+function elFsOn(el){const f=document.fullscreenElement||document.webkitFullscreenElement;return !!el&&(f===el||el.classList.contains("fsfake"))}
+async function elFs(el,want){if(!el)return;const on=elFsOn(el);if(want==null)want=!on;
+  if(!want){el.classList.remove("fsfake");const f=document.fullscreenElement||document.webkitFullscreenElement;if(f===el)try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
+  if(on)return;const r=el.requestFullscreen||el.webkitRequestFullscreen;try{if(!r)throw 0;await r.call(el)}catch(e){el.classList.add("fsfake")}}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".vwrap.fsfake,.qstage.fsfake").forEach(x=>x.classList.remove("fsfake"))});
 function renderVideo(body,V){
   const sc=arr(V.scenes);
   body.innerHTML=`<div class="vid" style="display:grid;gap:12px">
    <div class="foot"><h3 style="font-size:1.25rem">🎬 ${esc(V.title||"فيديو الدرس")}</h3>${dlBar("video")}</div>
-   <canvas id="vc" width="1280" height="720"></canvas>
-   <div class="row"><button class="btn primary" id="vPlay">▶ تشغيل</button><button class="btn" id="vPause" disabled>⏸ إيقاف</button>
+   <div class="vwrap" id="vWrap"><canvas id="vc" width="1280" height="720" title="اضغط للتشغيل أو الإيقاف"></canvas><div class="vfsbar"><button id="vfPlay">▶ تشغيل</button><button id="vfBack">↩ رجوع</button></div></div>
+   <div class="row"><button class="btn primary" id="vPlay">▶ تشغيل</button><button class="btn" id="vPause" disabled>⏸ إيقاف</button><button class="btn" id="vFs">⛶ ملء شاشة الفيديو</button>
     <label class="check"><input type="checkbox" id="vNarr" checked> صوت الراوي</label>
     <button class="btn green" id="vRec" style="margin-inline-start:auto">⬇ حفظ ملف الفيديو</button></div>
    <div class="scenes" id="vScenes">${sc.map((s,i)=>`<button data-i="${i}">${ar(i+1)}. ${esc(s.caption)}</button>`).join("")}</div>
    <p class="small muted" style="margin:0">بلا موسيقى. صوت الراوي يُسمع داخل البرنامج؛ ملف الفيديو المحفوظ صامت مع النص على الشاشة، فيقرؤه المعلم أو يشغّله مع حديثه.</p></div>`;
   const cv=$("#vc"),x=cv.getContext("2d");
-  let talkNow=false;const paint=(i,t)=>{drawScene(x,sc[i],t,1280,720,{i,n:sc.length,talk:talkNow});$$("#vScenes button").forEach((b,k)=>b.setAttribute("aria-current",k===i))};
+  let talkNow=false,curI=0;const vOn=()=>!!(vState&&!vState.stop&&vState.vid===V);const syncF=()=>{const b=$("#vfPlay");if(b)b.textContent=vOn()?"⏸ إيقاف":"▶ تشغيل"};
+  const paint=(i,t)=>{curI=i;drawScene(x,sc[i],t,1280,720,{i,n:sc.length,talk:talkNow});$$("#vScenes button").forEach((b,k)=>b.setAttribute("aria-current",k===i))};
   paint(0,1.5);if(document.fonts)document.fonts.load('800 54px "Baloo Bhaijaan 2"').then(()=>{if(!vState||vState.stop)paint(0,1.5)}).catch(()=>{});
-  const play=(from=0,opts={})=>{stopVideo();const st={stop:false,raf:0};vState=st;let i=from,t0=performance.now(),sDone=true;
+  const play=(from=0,opts={})=>{stopVideo();const st={stop:false,raf:0,vid:V};vState=st;setTimeout(syncF,0);let i=from,t0=performance.now(),sDone=true;
     const narr=!opts.silent&&$("#vNarr").checked;
     const startScene=()=>{t0=performance.now();if(narr){sDone=false;talkNow=true;speak(sc[i].narration,.85).then(()=>{sDone=true;talkNow=false})}else talkNow=false};startScene();
     $("#vPlay").disabled=true;$("#vPause").disabled=false;
     const loop=now=>{if(st.stop)return;const t=(now-t0)/1000;paint(i,t);
-      if(t>=sceneDur(sc[i])&&sDone){i++;if(i>=sc.length){st.stop=true;$("#vPlay").disabled=false;$("#vPause").disabled=true;opts.onEnd&&opts.onEnd();return}startScene()}
+      if(t>=sceneDur(sc[i])&&sDone){i++;if(i>=sc.length){st.stop=true;st.ended=true;$("#vPlay").disabled=false;$("#vPause").disabled=true;syncF();opts.onEnd&&opts.onEnd();return}startScene()}
       st.raf=requestAnimationFrame(loop)};st.raf=requestAnimationFrame(loop)};
   $("#vPlay").onclick=()=>play(0);
-  $("#vPause").onclick=()=>{stopVideo();$("#vPlay").disabled=false;$("#vPause").disabled=true};
+  $("#vPause").onclick=()=>{stopVideo();$("#vPlay").disabled=false;$("#vPause").disabled=true;syncF()};
+  const tgl=()=>{if(vOn())$("#vPause").onclick();else play(vState&&vState.ended?0:curI)};
+  $("#vfPlay").onclick=tgl;cv.onclick=tgl;$("#vFs").onclick=()=>elFs($("#vWrap"),true);$("#vfBack").onclick=()=>elFs($("#vWrap"),false);
   $$("#vScenes button").forEach(b=>b.onclick=()=>play(+b.dataset.i));
   $("#vRec").onclick=async()=>{
     if(!cv.captureStream||!window.MediaRecorder){flash("المتصفح لا يدعم تسجيل الفيديو","err");return}
