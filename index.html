@@ -122,6 +122,18 @@ b,strong,h1,h2,h3,h4,button,.btn,label,summary,th{font-weight:700}
 #work:fullscreen,#work:-webkit-full-screen{background:var(--bg);overflow:auto;padding:14px}
 #work.fsfake{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;padding:14px;margin:0;max-width:none}
 #work:fullscreen .stage3d,#work.fsfake .stage3d{max-width:min(100%,calc((100vh - 190px)*16/9));margin-inline:auto}
+
+/* ترتيب الواجهة: زر واحد يُظهر كل الأقسام والأزرار ويُخفيها، وسهم يُدخل قائمة الدروس ويُخرجها */
+.menubtn{background:linear-gradient(180deg,#2fb38a,#1f7a45)!important;color:#fff!important;border:0!important;font-weight:800;font-size:1.05rem!important;padding:7px 14px!important;border-radius:14px!important;box-shadow:0 4px 0 #145c33;order:-1}
+.menubtn b{font-weight:800}
+body.navhid .modenav,body.navhid .top .wrap>.stars,body.navhid .top .wrap>label.btn[for=file],body.navhid #updBtn,body.navhid #hdrMic,body.navhid #exitBtn,body.navhid #instBtn{display:none!important}
+body:not(.navhid) .modenav{flex-wrap:wrap!important;overflow:visible!important;justify-content:center;gap:10px!important;padding:12px 4px!important;animation:navin .25s ease}
+body:not(.navhid) .modenav button{font-size:1.05rem!important;padding:10px 16px!important;border-radius:16px!important}
+@keyframes navin{from{opacity:0;transform:translateY(-8px)}}
+.sidetog{display:none;position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:40;border:0;background:linear-gradient(180deg,#ffd04d,#ffb703);color:#1D2B36;font-weight:900;font-size:1.25rem;padding:16px 8px;border-radius:14px 0 0 14px;box-shadow:-3px 3px 10px rgba(0,0,0,.18);cursor:pointer}
+body[data-mode="lesson"] .sidetog{display:block}
+body.sidehid .side{display:none!important}
+body.sidehid[data-mode="lesson"] .app{grid-template-columns:minmax(0,1fr)!important}
 </style></head><body>
 <script>
 /* inside the Android app: speak Arabic with the device's own voice, since the app window has no browser voice */
@@ -1094,6 +1106,7 @@ body[data-mode="wall"] header.top,body[data-mode="math"] header.top,body[data-mo
 <header class="top"><div class="wrap">
   <div class="brandcenter" id="brandCenter" hidden></div>
   <div class="brand"><span id="brandMark"></span><div><h1>روضة الدروس</h1><div class="small muted" id="brandSchool"></div></div></div>
+  <button class="btn menubtn" id="menuBtn" aria-expanded="false" aria-controls="modeNav" title="إظهار كل الأقسام والأزرار">☰ <b id="menuCur">الأقسام</b></button>
   <button class="stars" id="stars" title="نجوم الصف">⭐ ٠</button>
   <label class="btn primary" for="file" title="رفع كتب">📚 <span class="bl">رفع كتب</span></label>
   <button class="btn primary" id="instBtn" hidden title="تثبيت روضة الدروس على هذا الجهاز">📥 تثبيت البرنامج</button>
@@ -1107,6 +1120,7 @@ body[data-mode="wall"] header.top,body[data-mode="math"] header.top,body[data-mo
 <input type="file" id="file" accept="application/pdf,image/*" multiple class="sr">
 
 <div class="wrap app">
+  <button class="sidetog" id="sideTog" aria-controls="side" title="إخفاء قائمة الدروس">▶</button>
   <aside class="side" id="side" aria-label="الكتب والدروس">
     <section>
       <div class="side-h">الكتب والدروس</div>
@@ -2947,9 +2961,15 @@ function mobListBtn(){let f=document.getElementById("mobList");if(!f){f=document
   const sd=document.getElementById("side");const m=document.querySelector(".wrap.app main");const show=isPhone()&&mode==="lesson"&&sd&&m&&sd.offsetParent&&scrollY+innerHeight*.3>m.getBoundingClientRect().top+scrollY;f.hidden=!show}
 addEventListener("scroll",()=>{try{mobListBtn()}catch(e){}},{passive:true});
 function navGo(){}
-function renderNav(){if(mode!=="garden"&&mode!=="rihla"&&mode!=="kurras"){window.__pm=mode;const g=document.getElementById("gardenBox");if(g){try{g.querySelector("iframe").src="about:blank"}catch(e){}g.remove()}}if(mode!=="lesson")document.body.classList.remove("nrfocus");document.body.dataset.mode=mode;if(S.mode!==mode){S.mode=mode;save()}const n=$("#modeNav");if(!n)return;n.innerHTML=MODES.map(m=>`<button data-mode="${m[0]}" aria-current="${mode===m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join("");n.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(QR.playing||QR.timing){QR.timing=false;stopQ()}const nm=b.dataset.mode;n.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-current",String(x===b)));if(navGo.t)cancelAnimationFrame(navGo.t);navGo.t=requestAnimationFrame(()=>{navGo.t=0;mode=nm;try{nrStop();stopSpeak();stopVideo();stopChant();stopFath();stopTsm();stopTafsir();stopTaallam()}catch(e){}renderNav();renderMain();if(scrollY>0)window.scrollTo({top:0})})});
-  if(n.scrollWidth>n.clientWidth+4){const c=n.querySelector("[aria-current=true]");if(c){const r=c.getBoundingClientRect(),q=n.getBoundingClientRect();if(r.left<q.left||r.right>q.right)n.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}}
+var __uiInit;function renderNav(){if(!__uiInit){__uiInit=1;setTimeout(applyUI,0)}if(mode!=="garden"&&mode!=="rihla"&&mode!=="kurras"){window.__pm=mode;const g=document.getElementById("gardenBox");if(g){try{g.querySelector("iframe").src="about:blank"}catch(e){}g.remove()}}if(mode!=="lesson")document.body.classList.remove("nrfocus");document.body.dataset.mode=mode;if(S.mode!==mode){S.mode=mode;save()}const n=$("#modeNav");if(!n)return;n.innerHTML=MODES.map(m=>`<button data-mode="${m[0]}" aria-current="${mode===m[0]}"><span>${m[1]}</span>${m[2]}</button>`).join("");n.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{if(QR.playing||QR.timing){QR.timing=false;stopQ()}const nm=b.dataset.mode;if(S.navOpen){S.navOpen=false;save()}n.querySelectorAll("[data-mode]").forEach(x=>x.setAttribute("aria-current",String(x===b)));if(navGo.t)cancelAnimationFrame(navGo.t);navGo.t=requestAnimationFrame(()=>{navGo.t=0;mode=nm;try{nrStop();stopSpeak();stopVideo();stopChant();stopFath();stopTsm();stopTafsir();stopTaallam()}catch(e){}renderNav();renderMain();if(scrollY>0)window.scrollTo({top:0})})});
+  try{applyUI()}catch(e){}if(n.scrollWidth>n.clientWidth+4){const c=n.querySelector("[aria-current=true]");if(c){const r=c.getBoundingClientRect(),q=n.getBoundingClientRect();if(r.left<q.left||r.right>q.right)n.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2)}}}
 
+/* ===== زر الأقسام وسهم قائمة الدروس ===== */
+function applyUI(){document.body.classList.toggle("navhid",!S.navOpen);document.body.classList.toggle("sidehid",!!S.sideHid);const mb=$("#menuBtn");if(mb){mb.setAttribute("aria-expanded",String(!!S.navOpen));const m=MODES.find(x=>x[0]===mode);$("#menuCur").textContent=S.navOpen?"إخفاء الأقسام":(m?m[1]+" "+m[2]:"الأقسام")}
+  const st=$("#sideTog");if(st){st.textContent=S.sideHid?"◀ الدروس":"▶";st.title=S.sideHid?"إظهار قائمة الدروس":"إخفاء قائمة الدروس"}}
+$("#menuBtn").onclick=()=>{S.navOpen=!S.navOpen;save();applyUI();if(S.navOpen)window.scrollTo({top:0,behavior:"smooth"})};
+$("#sideTog").onclick=()=>{S.sideHid=!S.sideHid;save();applyUI()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.navOpen){S.navOpen=false;save();applyUI()}});
 /* ================= رحلة القراءة: ألعاب الحروف + القراءة المتدرجة ================= */
 const HK="ًٌٍَُِّْٰ";const stripH=w=>String(w).replace(/[ً-ْٰ]/g,"");
 const baseOf=ch=>{if("أإآٱ".includes(ch))return "ا";if(ch==="ى")return "ي";return ch};
