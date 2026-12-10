@@ -115,6 +115,13 @@ b,strong,h1,h2,h3,h4,button,.btn,label,summary,th{font-weight:700}
 @keyframes popin3{from{opacity:0;transform:translateZ(4cqw) scale(.4) rotate(-6deg)}}
 .flat .deco3,.flat .conf3{display:none}.flat .masc3,.flat .masc3 *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.deco3,.conf3{display:none}.masc3,.masc3 *{animation:none!important}}
+
+/* شريط الرجوع وملء الشاشة لأجزاء الدرس */
+.tbar{display:flex;gap:8px;justify-content:flex-start;margin:6px 0}
+.tbar .btn{font-weight:800}
+#work:fullscreen,#work:-webkit-full-screen{background:var(--bg);overflow:auto;padding:14px}
+#work.fsfake{position:fixed;inset:0;z-index:9000;background:var(--bg);overflow:auto;padding:14px;margin:0;max-width:none}
+#work:fullscreen .stage3d,#work.fsfake .stage3d{max-width:min(100%,calc((100vh - 190px)*16/9));margin-inline:auto}
 </style></head><body>
 <script>
 /* inside the Android app: speak Arabic with the device's own voice, since the app window has no browser voice */
@@ -1140,6 +1147,7 @@ body[data-mode="wall"] header.top,body[data-mode="math"] header.top,body[data-mo
         <button class="tool" role="tab" data-tool="test"><span class="ic">📝</span>الاختبارات</button>
         <button class="tool" role="tab" data-tool="video"><span class="ic">🎬</span>فيديو الدرس</button>
       </div>
+      <div class="tbar" id="toolBar"><button class="btn ghost small" id="tbBack">↩ رجوع</button><button class="btn ghost small" id="tbFs">⛶ ملء الشاشة</button></div>
       <div class="panel" id="toolBody"></div>
     </section>
   </main>
@@ -1540,7 +1548,7 @@ async function ocrRead(id,sig){const bk=memBook(id),B=S.books[id];if(!bk||!B)ret
 function bookText(id){const m=(S.books[id]&&S.books[id].meta)||{};return Object.values(m).map(x=>(x.read&&x.read.text)||x.text||"").join(" ").slice(0,6000)}
 function autoShelf(id){const B=S.books[id];if(!B||B.shelfManual)return;const g=guessShelf(B.name,bookText(id));if(g)B.shelf=g}
 async function readBook(id,sig){
-  await aiInit;const bk=memBook(id),B=S.books[id];if(!bk||!B)return;
+  await aiInit;const bk=memBook(id),B=S.books[id];if(!bk||!B)return;if(isKurras(B)){setSt(id,{state:"",msg:""});return}
   if(!sample||(sample.remote&&!(S.books[id]&&S.books[id].aiWanted))){if(S.books[id]&&(S.books[id].gh||(typeof syncing!=="undefined"&&syncing))&&!S.books[id].ocrWanted){setSt(id,{state:"",msg:""});return}return ocrRead(id,sig)}
   if(!imgMax&&!bk.pages.some(p=>p.pdfText)){setSt(id,{state:"noai"});return}
   const meta=B.meta,name=B.name,per=imgMax?1:3;
@@ -1612,7 +1620,14 @@ function nrEnsure(){for(const id of Object.keys(S.books)){const B=S.books[id];if
   const ls=NR.map((x,k)=>{const [a,b]=nrRange(k);const pages=[];for(let i=a;i<=b;i++)pages.push(i);return {id:"nr"+k+"-"+id.slice(-6),bookId:id,book:B.name,nr:k,nrv:2,title:`الدرس ${NR_ORD[k]}: ${x[0]}`,emoji:"🔊",domain:"القاعدة النورانية",pages,goal:x[0],summary:"",keywords:[]}});
   S.lessons.filter(l=>l.bookId===id&&!l.manual).forEach(l=>selected.delete(l.id));
   S.lessons=S.lessons.filter(l=>l.bookId!==id||keepL(l)).concat(ls);save()}}
-function renderSide(){try{nrEnsure()}catch(e){}try{mapEnsure()}catch(e){}
+/* كراس كتابة القاعدة النورانية: للعرض والكتابة فقط — دروسه بأرقام صفحاته، بلا قراءة ولا صوت */
+const KR=[["الْغِلَافُ وَالْفِهْرِسُ", 1, 4, "📘"], ["الدرس الأول", 5, 11, "✏️"], ["الدرس الثاني", 12, 32, "✏️"], ["الدرس الثالث", 33, 36, "✏️"], ["الدرس الرابع", 37, 50, "✏️"], ["الدرس الخامس", 51, 56, "✏️"], ["الدرس السادس", 57, 70, "✏️"], ["الدرس السابع", 71, 76, "✏️"], ["الدرس الثامن", 77, 81, "✏️"], ["الدرس التاسع", 82, 84, "✏️"], ["الدرس العاشر", 85, 98, "✏️"], ["الدرس الحادي عشر", 99, 107, "✏️"], ["الدرس الثاني عشر", 108, 124, "✏️"], ["الدرس الثالث عشر", 125, 132, "✏️"], ["الدرس الرابع عشر", 133, 167, "✏️"], ["الدرس الخامس عشر", 168, 179, "✏️"], ["الدرس السادس عشر", 180, 192, "✏️"], ["الدرس السابع عشر", 193, 199, "✏️"], ["الدرس الثامن عشر", 200, 205, "✏️"], ["الدرس التاسع عشر", 206, 209, "✏️"], ["الدرس العشرون", 210, 224, "✏️"], ["شهادة الإنجاز", 225, 225, "🏅"], ["ملاحظات", 226, 999, "📝"]];
+function krEnsure(){for(const id of Object.keys(S.books)){const B=S.books[id];if(!isKurras(B))continue;const mb=memBook(id);const N=(mb&&mb.pages.length)||Object.keys(B.meta||{}).length||226;
+  const have=S.lessons.filter(l=>l.bookId===id&&l.kr!=null);if(have.length===KR.length&&have.every(l=>l.krv===1)&&!S.lessons.some(l=>l.bookId===id&&l.kr==null))continue;
+  const ls=KR.map((x,k)=>{const pages=[];for(let i=x[1];i<=Math.min(x[2],N);i++)pages.push(i);return {id:"kr"+k+"-"+id.slice(-6),bookId:id,book:B.name,kr:k,krv:1,manual:true,title:x[0],emoji:x[3],domain:"كراس الكتابة",pages,goal:"",summary:"",keywords:[]}}).filter(l=>l.pages.length);
+  S.lessons.filter(l=>l.bookId===id).forEach(l=>selected.delete(l.id));
+  S.lessons=S.lessons.filter(l=>l.bookId!==id).concat(ls);B.st={state:"",msg:""};save()}}
+function renderSide(){try{nrEnsure()}catch(e){}try{krEnsure()}catch(e){}try{mapEnsure()}catch(e){}
   const ids=Object.keys(S.books).sort((a,b)=>S.books[a].num-S.books[b].num);
   const node=(id,name,sub,cov)=>{const open=openBook===id;const L=lessonsOf(id);const st=bookStatusHTML(id);const busy=(S.books[id]&&S.books[id].st&&/reading|queued/.test(S.books[id].st.state))||(loading&&loading.id===id);
     let lessons=L.map((l,li)=>libHead(id,L,li)+`<button class="litem" data-id="${l.id}" aria-pressed="${selected.has(l.id)}"><span class="box">✓</span><span class="le">${esc(l.emoji)}</span><span class="lt"><b>${esc(l.title)}${S.done&&S.done[l.id]?" ✅":""}</b><small>${l.pages&&l.pages.length?"ص "+(l.pages.length>1?ar(l.pages[0])+"–"+ar(l.pages[l.pages.length-1]):ar(l.pages[0])):""}${l.domain?(l.pages&&l.pages.length?" · ":"")+esc(l.domain):""}${l.provisional?' · <span class="chip">مبدئي</span>':""}</small></span></button>`).join("");
@@ -1628,7 +1643,7 @@ function renderSide(){try{nrEnsure()}catch(e){}try{mapEnsure()}catch(e){}
     openBook=id;if(S.cur===id){foldBooks(id);return}
     mode="lesson";renderNav();S.cur=id;[...selected].forEach(x=>{const l=allLessons().find(y=>y.id===x);if(!l||l.bookId!==id)selected.delete(x)});freeMode=false;if(id!==DEMO)curTool="ebook";save();renderSide();onSelChange()});
   $$("#tree [data-del]").forEach(b=>b.onclick=()=>delBook(b.dataset.del));
-  $$("#tree .litem").forEach(b=>b.onclick=ev=>{const id=b.dataset.id;const was=selected.size;if(ev&&(ev.ctrlKey||ev.metaKey||ev.target.closest(".box"))){selected.has(id)?selected.delete(id):selected.add(id)}else{const on=selected.has(id)&&selected.size===1;try{nrStop();stopLessonRead();stopSpeak()}catch(e){}selected.clear();if(!on)selected.add(id);$$("#tree .litem").forEach(x=>x.setAttribute("aria-pressed","false"))}b.setAttribute("aria-pressed",selected.has(id));freeMode=false;if(selected.has(id))mobJump();
+  $$("#tree .litem").forEach(b=>b.onclick=ev=>{const id=b.dataset.id;const was=selected.size;if(ev&&(ev.ctrlKey||ev.metaKey)){selected.has(id)?selected.delete(id):selected.add(id)}else{const on=selected.has(id)&&selected.size===1;try{nrStop();stopLessonRead();stopSpeak()}catch(e){}selected.clear();if(!on)selected.add(id);$$("#tree .litem").forEach(x=>x.setAttribute("aria-pressed","false"))}b.setAttribute("aria-pressed",selected.has(id));freeMode=false;if(selected.has(id))mobJump();
     const l=allLessons().find(x=>x.id===id);if(selected.has(id)&&l){if(l.bookId!==S.cur&&S.books[l.bookId]){S.cur=l.bookId;openBook=l.bookId}if(arr(l.pages).length&&memBook(l.bookId)){ePg[l.bookId]=l.pages[0];if(selected.size===1){curTool="ebook";eLessonOnly=true}}}
     onSelChange(true)});
   $$("#tree [data-all]").forEach(b=>b.onclick=()=>{lessonsOf(b.dataset.all).forEach(l=>selected.add(l.id));freeMode=false;renderSide();onSelChange()});
@@ -1684,7 +1699,8 @@ function wirePointRead(layer,page,n){if(!layer||!page)return;const B=S.books[S.c
 const NR_SRCS=["https://archive.org/download/alnawrania1-17/","https://ia801909.us.archive.org/16/items/alnawrania1-17/","https://ia601909.us.archive.org/16/items/alnawrania1-17/"];let nrSrcI=0;
 const NR=[["حروف الهجاء المفردة",7],["حروف الهجاء المركبة",8,1],["الحروف المقطعة",10],["الحروف المتحركة",11,1],["الحروف المنونة (التنوين)",12],["تدريبات على الحركات والتنوين",13],["الألف والياء والواو الصغيرة",14],["حروف المد واللين",15,1],["تدريبات على التنوين وأحرف المد واللين",17],["السكون",19],["تدريبات على السكون",20,1],["الشدة",23],["تدريبات على الشدة",24],["تدريبات على الشدة والسكون",26],["تدريبات على الشدتين في كلمة",26],["تدريبات على الشدة والسكون مع المد",27],["تدريبات على ما سبق",27]];
 const NR_END=29;const NR_ORD=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","الأخير"];
-const isNoorania=B=>!!B&&/نوراني/.test(B.name||"");
+const isKurras=B=>!!B&&/كراس/.test(B.name||"");
+const isNoorania=B=>!!B&&/نوراني/.test(B.name||"")&&!isKurras(B);
 function nrRange(k){const a=NR[k][1];if(k+1>=NR.length)return [a,NR_END];const x=NR[k+1];return [a,Math.max(a,x[1]-(x[2]?1:0))]}
 function nrOnPage(n){const only=nrSelKs();const all=NR.map((_,k)=>k).filter(k=>{const [a,b]=nrRange(k);return n>=a&&n<=b});const f=only?all.filter(k=>only.has(k)):all;return f.length?f:all}
 let nrAudio=null,nrCur=-1,nrMap=null,nrMapP=null,nrRaf=0,nrLastU=-1,nrStopAt=null,nrFixMode=false,nrShared={},nrUC={};
@@ -4289,8 +4305,18 @@ function nrOpenSel(){if(selected.size!==1)return false;const l=selLessons()[0];i
 function openSelPage(){if(selected.size!==1)return false;const l=selLessons()[0];if(!l||l.nr!=null||!arr(l.pages).length||!memBook(l.bookId))return false;
   S.cur=l.bookId;openBook=l.bookId;curTool="ebook";eLessonOnly=true;ePg[l.bookId]=l.pages[0];S.ePg=Object.assign(S.ePg||{},ePg);save();renderMain();
   setTimeout(()=>{const st=$("#bookStage");if(st&&innerWidth<900)st.scrollIntoView({block:"start",behavior:"smooth"})},60);return true}
-function onSelChange(keepTool){if(selected.size&&mode!=="lesson"){mode="lesson";renderNav()}updGo();stopSpeak();stopVideo();stopChant();stopLessonRead();tShowCfg=false;if(selected.size!==1)eLessonOnly=selected.size>0&&eLessonOnly;if(!keepTool&&selected.size&&curTool==="ebook"&&!selLessons().some(l=>arr(l.pages).length&&memBook(l.bookId)))curTool=hasLetterSel()?"letters":"explain";if(keepTool&&curTool==="ebook"&&selected.size&&!selLessons().some(l=>arr(l.pages).length&&memBook(l.bookId)))curTool=hasLetterSel()?"letters":"explain";if(nrOpenSel()||openSelPage())return;renderMain();if($("#side").getBoundingClientRect().top<0||innerWidth<900){}}
-$$(".tool").forEach(b=>b.onclick=()=>{if(b.disabled)return;curTool=b.dataset.tool;stopSpeak();stopVideo();stopChant();renderMain(true)});
+function onSelChange(keepTool){if(selected.size&&selLessons().every(l=>l.kr!=null)){curTool="ebook";eLessonOnly=true;keepTool=true}toolHist=[];if(selected.size&&mode!=="lesson"){mode="lesson";renderNav()}updGo();stopSpeak();stopVideo();stopChant();stopLessonRead();tShowCfg=false;if(selected.size!==1)eLessonOnly=selected.size>0&&eLessonOnly;if(!keepTool&&selected.size&&curTool==="ebook"&&!selLessons().some(l=>arr(l.pages).length&&memBook(l.bookId)))curTool=hasLetterSel()?"letters":"explain";if(keepTool&&curTool==="ebook"&&selected.size&&!selLessons().some(l=>arr(l.pages).length&&memBook(l.bookId)))curTool=hasLetterSel()?"letters":"explain";if(nrOpenSel()||openSelPage())return;renderMain();if($("#side").getBoundingClientRect().top<0||innerWidth<900){}}
+var toolHist=[];
+$$(".tool").forEach(b=>b.onclick=()=>{if(b.disabled)return;if(curTool&&curTool!==b.dataset.tool){toolHist.push(curTool);if(toolHist.length>20)toolHist.shift()}curTool=b.dataset.tool;stopSpeak();stopVideo();stopChant();renderMain(true)});
+/* ملء الشاشة والرجوع لكل أجزاء الدرس (الشرح، العروض، الألعاب، الاختبار، الفيديو، الكتاب) */
+const workFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||$("#work").classList.contains("fsfake");
+function setFsLabel(){const b=$("#tbFs");if(b)b.textContent=workFs()?"🗗 تصغير":"⛶ ملء الشاشة"}
+async function toggleWorkFs(){const w=$("#work");if(workFs()){try{if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}w.classList.remove("fsfake");setFsLabel();return}
+  try{const f=w.requestFullscreen||w.webkitRequestFullscreen;if(!f)throw 0;await f.call(w)}catch(e){w.classList.add("fsfake")}setFsLabel()}
+$("#tbFs").onclick=toggleWorkFs;document.addEventListener("fullscreenchange",setFsLabel);document.addEventListener("webkitfullscreenchange",setFsLabel);
+$("#tbBack").onclick=async()=>{stopSpeak();stopVideo();stopChant();if(workFs()){await toggleWorkFs();return}
+  if(toolHist.length){curTool=toolHist.pop();renderMain(true);return}
+  try{nrStop();stopLessonRead()}catch(e){}selected.clear();curTool="ebook";renderSide();renderMain();updGo()};
 function renderMain(clicked){
   if(mode!=="lesson"){$("#welcome").hidden=true;$("#work").hidden=true;$("#modeView").hidden=false;renderMode();return}
   $("#modeView").hidden=true;$("#modeView").innerHTML="";
