@@ -655,6 +655,28 @@ header.top{background:linear-gradient(180deg,#ffffff,#f7fbf8);box-shadow:0 6px 1
 .qtf-t{margin:0;font-size:1.25rem;line-height:2;font-family:"Amiri","Scheherazade New",serif}
 .mushaf:fullscreen~.qtafsir{display:none}
 
+
+/* ===== قوائم منسدلة لتقليل الزحام ===== */
+details.ddbox{border:2px solid var(--line);border-radius:16px;background:var(--paper)}
+details.ddbox>summary{cursor:pointer;list-style:none;padding:10px 16px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:14px}
+details.ddbox>summary::-webkit-details-marker,details.ddm>summary::-webkit-details-marker{display:none}
+details.ddbox>summary::after{content:"▾";margin-inline-start:auto;font-size:1.1rem;transition:transform .2s}
+details.ddbox[open]>summary::after{transform:rotate(180deg)}
+details.ddbox>summary:hover{background:rgba(42,157,143,.07)}
+details.ddbox>.ddbody{padding:0 12px 12px;display:grid;gap:10px}
+details.ddbox>.qsheikh{margin:0 10px 10px}
+details.ddm{position:relative;display:inline-block}
+details.ddm>summary{list-style:none;cursor:pointer}
+details.ddm>.ddmenu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:30;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:8px;display:grid;gap:6px;min-width:170px}
+details.ddm>.ddmenu .btn{justify-content:flex-start;width:100%}
+.tdsum{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--sun);color:#1D2B36;border-radius:14px;padding:6px 16px;font-family:var(--display);font-weight:900;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 0 #c98a00}
+.tdsum .ic{font-size:1.4rem}.tdsum i{font-style:normal;transition:transform .2s}.tdsum[aria-expanded=true] i{transform:rotate(180deg)}
+.tbar{align-items:center;flex-wrap:wrap}
+.tools.ddp{display:none!important}
+.tools.ddp.open{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:10px;border:2px solid var(--sun);border-radius:18px;background:var(--paper);box-shadow:0 10px 26px rgba(0,0,0,.12);overflow:visible}
+.tools.ddp.open .tool[hidden]{display:none}
+.jpick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bigsel{font:inherit;font-weight:800;font-size:1.1rem;padding:10px 14px;border:2px solid #2a9d8f;border-radius:14px;background:var(--paper);color:var(--ink);min-width:min(100%,420px);cursor:pointer}
+details.lvids{margin:12px 0 0;padding:0;display:block}
 /* video fullscreen */
 .vwrap{position:relative}.vfsbar{display:none}.vwrap canvas{cursor:pointer}
 .vwrap:fullscreen,.vwrap:-webkit-full-screen,.vwrap.fsfake{background:#000;display:grid;place-items:center;width:100%;height:100%}
@@ -1174,7 +1196,8 @@ body[data-mode="wall"] header.top,body[data-mode="math"] header.top,body[data-mo
     <section id="work" class="work" hidden>
       <div class="worktop"><div style="min-width:0"><div class="eyebrow" id="workEyebrow"></div><h2 id="workTitle"></h2></div><div class="row"><button class="btn ghost small" id="doneLesson" hidden>✓ أنهيت الدرس</button><button class="btn ghost small" id="editLesson" hidden>✏️ تعديل الدرس</button><button class="btn ghost small" id="delLesson" hidden>حذف هذا الدرس</button></div></div>
       <div class="notice" id="aiBanner" hidden></div>
-      <div class="tools" role="tablist" aria-label="أدوات الحصة">
+      <div class="tbar" id="toolBar"><button class="tdsum" id="tdSum" aria-expanded="false" aria-controls="toolsDD"><span id="tdCur">🧰 أدوات الدرس</span><i>▾</i></button><button class="btn ghost small" id="tbBack">↩ رجوع</button><button class="btn ghost small" id="tbFs">⛶ ملء الشاشة</button></div>
+      <div class="tools ddp" id="toolsDD" role="tablist" aria-label="أدوات الحصة">
         <button class="tool" role="tab" data-tool="ebook"><span class="ic">📖</span>الكتاب الإلكتروني</button>
         <button class="tool" role="tab" data-tool="letters"><span class="ic">🔤</span>الحرف والحركات</button>
         <button class="tool" role="tab" data-tool="explain"><span class="ic">🧑‍🏫</span>شرح الدرس</button>
@@ -1183,7 +1206,6 @@ body[data-mode="wall"] header.top,body[data-mode="math"] header.top,body[data-mo
         <button class="tool" role="tab" data-tool="test"><span class="ic">📝</span>الاختبارات</button>
         <button class="tool" role="tab" data-tool="video"><span class="ic">🎬</span>فيديو الدرس</button>
       </div>
-      <div class="tbar" id="toolBar"><button class="btn ghost small" id="tbBack">↩ رجوع</button><button class="btn ghost small" id="tbFs">⛶ ملء الشاشة</button></div>
       <div class="panel" id="toolBody"></div>
     </section>
   </main>
@@ -2576,13 +2598,15 @@ function renderQuranView(host){S.recits=S.recits||{};if(QR.s)return renderReader
     ${libPanelHTML()}
     <details class="qext"><summary>🌐 الاستماع لسور أخرى من مواقع القرّاء</summary><div class="recbox"><b>🧒 القارئ:</b><select id="qRec" aria-label="القارئ" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);flex:1;min-width:220px"><optgroup label="تعليمي للأطفال (المصحف المعلم)">${RECITERS.filter(r=>r.kids).map(r=>`<option value="${r.id}" ${curRec().id===r.id?"selected":""}>${r.n} — ${r.t}</option>`).join("")}</optgroup><optgroup label="تلاوات أخرى">${RECITERS.filter(r=>!r.kids).map(r=>`<option value="${r.id}" ${curRec().id===r.id?"selected":""}>${r.n}</option>`).join("")}</optgroup></select>
       <a class="btn small" href="${curRec().page}" target="_blank" rel="noopener">صفحة القارئ ↗</a><span class="small muted" style="flex-basis:100%">${curRec().per?"زر «🎧 استماع» يفتح السورة نفسها بصوت هذا القارئ في صفحة جديدة.":"هذا القارئ يُفتح على صفحة مصحفه التعليمي، ومنها تختار السورة."} المصحف المعلم: يقرأ الشيخ الآية ثم يترك وقتًا ليردّد الأطفال خلفه.</span></div></details>
-    ${!qJuz&&!qFilter?`<h3 class="qstep">١. اختر الجزء</h3><div class="jgrid">${Array.from({length:30},(_,k)=>{const j=k+1,ss=juzSurahs(j),a=ss[0],b=ss[ss.length-1];return `<button class="jcard" data-juz="${j}"><span class="jnum">${ar(j)}</span><b>الجزء ${ar(j)}${JUZ_NAMES[k]?` (${JUZ_NAMES[k]})`:""}</b><small>من ${esc(a.n)} ${a.from>1?ar(a.from):""} إلى ${esc(b.n)} ${b.whole?"":ar(b.to)}</small><small class="muted">${ss.length===1?"سورة واحدة":ss.length===2?"سورتان":ar(ss.length)+" "+(ss.length<11?"سور":"سورة")}</small></button>`}).join("")}</div>`
+    ${!qJuz&&!qFilter?`<div class="jpick"><h3 class="qstep" style="margin:0">١. اختر الجزء</h3><select id="qJuzSel" class="bigsel" aria-label="اختر الجزء"><option value="">— اختر الجزء من القائمة —</option>${Array.from({length:30},(_,k)=>{const j=k+1,ss=juzSurahs(j),a=ss[0],b=ss[ss.length-1];return `<option value="${j}">الجزء ${ar(j)}${JUZ_NAMES[k]?` (${JUZ_NAMES[k]})`:""} — من ${esc(a.n)} إلى ${esc(b.n)}</option>`}).join("")}</select></div>
+    <details class="ddbox"><summary>🗂️ عرض الأجزاء كبطاقات</summary><div class="jgrid" style="padding:0 12px 12px">${Array.from({length:30},(_,k)=>{const j=k+1,ss=juzSurahs(j),a=ss[0],b=ss[ss.length-1];return `<button class="jcard" data-juz="${j}"><span class="jnum">${ar(j)}</span><b>الجزء ${ar(j)}${JUZ_NAMES[k]?` (${JUZ_NAMES[k]})`:""}</b><small>من ${esc(a.n)} ${a.from>1?ar(a.from):""} إلى ${esc(b.n)} ${b.whole?"":ar(b.to)}</small><small class="muted">${ss.length===1?"سورة واحدة":ss.length===2?"سورتان":ar(ss.length)+" "+(ss.length<11?"سور":"سورة")}</small></button>`}).join("")}</div></details>`
       :`<div class="foot"><h3 class="qstep">${qFilter?`نتائج البحث عن «${esc(qFilter)}»`:`٢. اختر السورة من الجزء ${ar(qJuz)}${JUZ_NAMES[qJuz-1]?` (${JUZ_NAMES[qJuz-1]})`:""}`}</h3><div class="row">${!qFilter&&qJuz>1?`<button class="btn small ghost" data-jq="${qJuz-1}">→ الجزء ${ar(qJuz-1)}</button>`:""}${!qFilter&&qJuz<30?`<button class="btn small ghost" data-jq="${qJuz+1}">الجزء ${ar(qJuz+1)} ←</button>`:""}<button class="btn small" id="qBack">📚 كل الأجزاء</button></div></div>
     <div class="sgrid">${list.map(s=>{const up=S.recits[s.i];return `<div class="scard"><span class="snum">${ar(s.i)}</span><div class="sname"><b>سورة ${esc(s.n)}${hasAudio(s.i)?' <span class="chip" title="تلاوة جاهزة للتشغيل المباشر">🎧 جاهزة</span>':""}</b><small>${s.whole?`${ar(s.a)} آية`:`الآيات ${ar(s.from)}–${ar(s.to)} من ${ar(s.a)}`}${qFilter?` · الجزء ${surahJuz(s.i).map(ar).join(" و")}`:""}</small></div>
       <div class="sact"><button class="btn small primary" data-read="${s.i}" data-from="${s.from||1}" data-to="${s.to||s.a}">${hasAudio(s.i)?"▶ اقرأ واستمع":"📖 اقرأ"}</button><a class="btn small green" href="${curRec().per?curRec().url(s.i):curRec().page}" target="_blank" rel="noopener" title="${esc(curRec().n+" — "+curRec().t)}">🎧 استماع</a></div></div>`}).join("")||'<p class="muted">لا توجد نتائج.</p>'}</div>`}</div>`;
   $("#qSearch").oninput=e=>{qFilter=e.target.value.trim();const pos=e.target.selectionStart;renderQuranView(host);const s=$("#qSearch");s.focus();s.setSelectionRange(pos,pos)};
   wireLibPanel(()=>renderQuranView(host));$$("[data-sh]").forEach(b=>b.onclick=()=>{S.qLastRec=b.dataset.sh;save();renderQuranView(host);flash(`🎙️ ${recName(b.dataset.sh)}: اختر السورة ليبدأ الصوت مباشرة`,"ok")});
   $$("[data-read]").forEach(b=>b.onclick=()=>openReader(+b.dataset.read,+b.dataset.from,+b.dataset.to));
+  {const js=document.getElementById("qJuzSel");if(js)js.onchange=()=>{if(!js.value)return;qJuz=+js.value;renderQuranView(host);host.scrollIntoView({block:"start"})}}
   $$("[data-juz]").forEach(b=>b.onclick=()=>{qJuz=+b.dataset.juz;renderQuranView(host);host.scrollIntoView({block:"start"})});
   $$("[data-jq]").forEach(b=>b.onclick=()=>{qJuz=+b.dataset.jq;qFilter="";renderQuranView(host)});
   const qb=$("#qBack");if(qb)qb.onclick=()=>{qJuz=null;qFilter="";renderQuranView(host)};$("#qRec").onchange=e=>{S.reciter=e.target.value;save();renderQuranView(host)};
@@ -2663,8 +2687,8 @@ function recFromSel(v){if(v.startsWith("pk:")){const p=QPACKS.find(x=>"pk:"+x.re
 function juzFilter(v){if(v==="all"||!v)return null;if(v==="amma")return (s,a)=>juzOf(s,a)>=30;if(v==="last3")return (s,a)=>juzOf(s,a)>=28;if(v==="fatiha-amma")return (s,a)=>s===1||juzOf(s,a)>=30;const j=+v;return (s,a)=>juzOf(s,a)===j}
 function sheikhPickerHTML(){const L=qlib();const cur=S.qLastRec&&(bundleOf(S.qLastRec)||L[S.qLastRec])?S.qLastRec:QBUNDLE[0].id;
   const btn=(id,n,t)=>`<button data-sh="${id}" aria-pressed="${cur===id}"><b>${esc(n)}</b><small>${esc(t)}</small></button>`;
-  return `<div class="qsheikh"><b>🎙️ اختر الشيخ:</b>${QBUNDLE.filter(qbHas).map(b=>btn(b.id,b.n,"جاهز: "+b.t)).join("")}${Object.keys(L).map(r=>btn(r,L[r].n,"تلاوات مرفوعة")).join("")}
-    <span class="small muted" style="flex-basis:100%">ثم اختر الجزء والسورة: يبدأ صوت الشيخ مباشرة بلا تحميل، ويتحرك المؤشر مع كل آية، في «السورة كاملة» أو «آية آية».</span></div>`}
+  return `<details class="ddbox qshd"><summary>🎙️ الشيخ: <b style="color:#1f6f63">${esc(recName(cur))}</b><span class="small muted" style="font-weight:600">· اضغط لتغييره</span></summary><div class="qsheikh">${QBUNDLE.filter(qbHas).map(b=>btn(b.id,b.n,"جاهز: "+b.t)).join("")}${Object.keys(L).map(r=>btn(r,L[r].n,"تلاوات مرفوعة")).join("")}
+    <span class="small muted" style="flex-basis:100%">ثم اختر الجزء والسورة: يبدأ صوت الشيخ مباشرة بلا تحميل، ويتحرك المؤشر مع كل آية، في «السورة كاملة» أو «آية آية».</span></div></details>`}
 let qlUp=null;
 function libPanelHTML(){const L=qlib();const recs=Object.keys(L);
   return `<details class="qlibp" ${S.qlibOpen?"open":""} id="qlibDet"><summary>🎧 مكتبة التلاوات <span class="small muted">${recs.length?`${ar(recs.length)} ${recs.length>2&&recs.length<11?"قرّاء":"قارئ"}، و${ar(SURAHS.filter(s=>hasAudio(s.i)).length)} سورة جاهزة للتشغيل المباشر`:"ارفع تلاوات المشايخ مرة واحدة لتعمل مباشرة"}</span></summary>
@@ -2842,11 +2866,11 @@ async function playVid(id){const v=S.videos.find(x=>x.id===id);if(!v)return;cons
   const close=()=>{V.pause();m.hidden=true};$("#vpClose").onclick=close;m.onclick=e=>{if(e.target===m)close()}}
 async function addVideoFiles(files,lessonIds){S.videos=arr(S.videos);let n=0;for(const f of files){const id="V"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);try{await MDB.set("v"+id,f);S.videos.push({id,kind:"file",title:f.name.replace(/\.[^.]+$/,""),lessons:lessonIds||[],type:f.type});n++}catch(e){flash("تعذّر حفظ "+f.name+" (قد يكون كبيرًا جدًا)","err")}}save();if(n)flash(`أُضيف ${ar(n)} فيديو`,"ok")}
 function addVideoLink(url,title,lessonIds){if(!/^https?:\/\//i.test(url)){flash("اكتب رابطًا يبدأ بـ https://","err");return false}S.videos=arr(S.videos);S.videos.push({id:"V"+Date.now().toString(36),kind:"link",url,title:title||"فيديو",lessons:lessonIds||[]});save();flash("أُضيف الرابط","ok");return true}
-function attachLessonVids(body){const ids=[...selected];if(!ids.length)return;const vs=lessonVids(ids);const box=document.createElement("div");box.className="lvids";
-  box.innerHTML=`<div class="foot"><h4>🎞️ فيديوهات مرفوعة لهذا الدرس</h4><div class="row"><label class="btn small primary">⬆ رفع فيديو<input type="file" accept="video/*" multiple class="sr" id="lvUp"></label><button class="btn ghost small" id="lvLink">🔗 إضافة رابط</button></div></div>
+function attachLessonVids(body){const ids=[...selected];if(!ids.length)return;const vs=lessonVids(ids);const box=document.createElement("details");box.className="lvids ddbox";if(vs.length)box.open=true;
+  box.innerHTML=`<summary>🎞️ فيديوهات مرفوعة لهذا الدرس${vs.length?` (${ar(vs.length)})`:""}</summary><div class="ddbody"><div class="foot"><span></span><div class="row"><label class="btn small primary">⬆ رفع فيديو<input type="file" accept="video/*" multiple class="sr" id="lvUp"></label><button class="btn ghost small" id="lvLink">🔗 إضافة رابط</button></div></div>
     <div id="lvLinkForm" hidden class="row"><input type="url" id="lvUrl" placeholder="https://…" dir="ltr" style="flex:1;min-width:200px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><input type="text" id="lvTitle" placeholder="عنوان الفيديو" style="padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)"><button class="btn small" id="lvAdd">إضافة</button></div>
-    ${vs.length?`<div class="vlist">${vs.map(vidCard).join("")}</div>`:`<p class="small muted" style="margin:0">لا توجد فيديوهات مرفوعة بعد. ارفع فيديو من جهازك ليظهر هنا كلما فتحت هذا الدرس.</p>`}`;
-  body.prepend(box);const re=()=>renderMain();
+    ${vs.length?`<div class="vlist">${vs.map(vidCard).join("")}</div>`:`<p class="small muted" style="margin:0">لا توجد فيديوهات مرفوعة بعد. ارفع فيديو من جهازك ليظهر هنا كلما فتحت هذا الدرس.</p>`}</div>`;
+  body.appendChild(box);const re=()=>renderMain();
   box.querySelector("#lvUp").onchange=async e=>{const f=[...e.target.files];e.target.value="";if(f.length){await addVideoFiles(f,ids);re()}};
   box.querySelector("#lvLink").onclick=()=>{box.querySelector("#lvLinkForm").hidden=false};box.querySelector("#lvAdd").onclick=()=>{if(addVideoLink(box.querySelector("#lvUrl").value.trim(),box.querySelector("#lvTitle").value.trim(),ids))re()};wireVids(box,re)}
 function renderVideosView(host){const vs=arr(S.videos);const L=allLessons();
@@ -4244,9 +4268,11 @@ function renderLibraryView(h){const ids=Object.keys(S.books).sort((a,b)=>S.books
   h.innerHTML=`<div class="libv">
    <div class="foot"><div><h2 style="font-size:1.6rem">🗂️ مكتبتي</h2><span class="small muted">${ar(ids.length)} كتاب · ${ar(pages)} صفحة · محفوظة على هذا الجهاز وتفتح مباشرة</span></div>
      <div class="row"><input type="search" id="libQ" placeholder="ابحث عن كتاب" value="${esc(libQ)}" class="libq"></div></div>
+   <details class="ddbox" id="libAdd" ${ids.length?"":"open"}><summary>📥 إضافة كتب ومزامنة المكتبة المشتركة</summary><div class="ddbody">
    ${window.claude&&window.claude.use?"":sharedPanelHTML()}
    <div class="ldrop" id="ldrop" tabindex="0"><span style="font-size:2.4rem">📥</span><b>اسحب الكتب إلى هنا، أو اختر من الجهاز أو الفلاشة</b><span class="small muted">PDF (كل ملف كتاب) · صور صفحات · مجلد كامل (كل مجلد كتاب) · عدة كتب دفعة واحدة</span>
      <div class="row" style="justify-content:center"><label class="btn primary">📄 اختيار كتب<input type="file" id="libFiles" accept="application/pdf,image/*" multiple class="sr"></label><label class="btn">📁 اختيار مجلد كتب<input type="file" id="libDir" webkitdirectory directory multiple class="sr"></label></div></div>
+   </div></details>
    <div class="lshelves">${SHELVES.map(x=>`<button data-shelf="${x[0]}" aria-pressed="${libShelf===x[0]}">${x[1]} ${x[2]} <small>${ar(cnt[x[0]]||0)}</small></button>`).join("")}</div>
    <div class="lgrid">
      ${libShelf==="all"&&!libQ?`<div class="lcard"><button class="lcov lib" data-lopen="${LIB}"><span class="lcov-e">🏫</span></button><div class="lbody"><b class="lname">مكتبة الروضة</b><span class="small muted">${ar(LIB_LESSONS.length)} درسًا جاهزًا: حروف وأعداد وأشكال</span><div class="row"><button class="btn small green" data-lopen="${LIB}">📖 افتح</button></div></div></div>`:""}
@@ -4349,7 +4375,10 @@ function openSelPage(){if(selected.size!==1)return false;const l=selLessons()[0]
   setTimeout(()=>{const st=$("#bookStage");if(st&&innerWidth<900)st.scrollIntoView({block:"start",behavior:"smooth"})},60);return true}
 function onSelChange(keepTool){if(selected.size&&selLessons().every(l=>l.kr!=null)){curTool="ebook";eLessonOnly=true;keepTool=true}toolHist=[];if(selected.size&&mode!=="lesson"){mode="lesson";renderNav()}updGo();stopSpeak();stopVideo();stopChant();stopLessonRead();tShowCfg=false;if(selected.size!==1)eLessonOnly=selected.size>0&&eLessonOnly;if(!keepTool&&selected.size&&curTool==="ebook"&&!selLessons().some(l=>arr(l.pages).length&&memBook(l.bookId)))curTool=hasLetterSel()?"letters":"explain";if(keepTool&&curTool==="ebook"&&selected.size&&!selLessons().some(l=>arr(l.pages).length&&memBook(l.bookId)))curTool=hasLetterSel()?"letters":"explain";if(nrOpenSel()||openSelPage())return;renderMain();if($("#side").getBoundingClientRect().top<0||innerWidth<900){}}
 var toolHist=[];
-$$(".tool").forEach(b=>b.onclick=()=>{if(b.disabled)return;if(curTool&&curTool!==b.dataset.tool){toolHist.push(curTool);if(toolHist.length>20)toolHist.shift()}curTool=b.dataset.tool;stopSpeak();stopVideo();stopChant();renderMain(true)});
+function toolsDD(open){const d=$("#toolsDD");if(!d)return;d.classList.toggle("open",open);$("#tdSum").setAttribute("aria-expanded",String(open))}
+$("#tdSum").onclick=e=>{e.stopPropagation();toolsDD(!$("#toolsDD").classList.contains("open"))};
+document.addEventListener("click",e=>{const d=$("#toolsDD");if(d&&d.classList.contains("open")&&!d.contains(e.target))toolsDD(false)});
+$$(".tool").forEach(b=>b.onclick=()=>{if(b.disabled)return;toolsDD(false);if(curTool&&curTool!==b.dataset.tool){toolHist.push(curTool);if(toolHist.length>20)toolHist.shift()}curTool=b.dataset.tool;stopSpeak();stopVideo();stopChant();renderMain(true)});
 /* ملء الشاشة والرجوع لكل أجزاء الدرس (الشرح، العروض، الألعاب، الاختبار، الفيديو، الكتاب) */
 const workFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||$("#work").classList.contains("fsfake");
 function setFsLabel(){const b=$("#tbFs");if(b)b.textContent=workFs()?"🗗 تصغير":"⛶ ملء الشاشة"}
@@ -4369,6 +4398,7 @@ function renderMain(clicked){
   if(!en[curTool])curTool=hasSel?(en.letters?"letters":"explain"):freeMode?"test":"ebook";
   {const kl=kitLabel();const lt=$('[data-tool=letters]');lt.innerHTML=`<span class="ic">${kl[0]}</span>${kl[1]}`}
   $$(".tool").forEach(b=>{b.hidden=b.dataset.tool==="letters"&&!en.letters;b.disabled=!en[b.dataset.tool];b.setAttribute("aria-selected",b.dataset.tool===curTool);b.title=b.disabled?"اختر درسًا من القائمة الجانبية":""});
+  {const cb=$(`.tool[data-tool="${curTool}"]`);$("#tdCur").innerHTML=cb&&!cb.disabled?cb.innerHTML:"🧰 أدوات الدرس"}
   const ls=selLessons();
   if(hasSel){$("#workTitle").textContent=ls.map(l=>l.emoji+" "+l.title).join(" · ");$("#workEyebrow").textContent=[...new Set(ls.map(l=>l.book))].join(" · ")+(ls.length>1?` — ${ar(ls.length)} دروس`:"")}
   else if(freeMode){$("#workTitle").textContent="📝 اختبار لأي مادة";$("#workEyebrow").textContent="اختبار حر بدون كتاب"}
@@ -4451,7 +4481,7 @@ function renderPart(part,body,clicked){
     if(sample.remote){const nm={explain:"شرح الدرس",slides:"العرض",games:"ألعاب الدرس",video:"فيديو الدرس"}[part]||"المحتوى";body.innerHTML=`<div class="gen"><span class="em">✨</span><p style="margin:0">يُنشئ المساعد الذكي «${nm}» من صفحات الكتاب، حتى لو كانت صورًا.</p><button class="btn primary" id="genGo2">✨ أنشئ ${nm}</button><span class="small muted">هذا الدرس ليس له محتوى جاهز بعد. الإنشاء للإدارة فقط.</span></div>`;$("#genGo2").onclick=()=>{delete P[part+"Err"];generate(k,part,true)};return}
     clearTimeout(autoTimer);autoTimer=setTimeout(()=>{if(keyOf()===k&&curTool===part&&!P[part])generate(k,part)},clicked?0:1200)});
 }
-function dlBar(part){return `<div class="dl">${part!=="video"?`<button class="btn small" data-dl="${part}" data-fmt="docx">⬇ Word</button><button class="btn small" data-dl="${part}" data-fmt="pdf">⬇ PDF</button>`:""}<button class="btn ghost small" data-edit="${part}">✏️ تعديل</button><button class="btn ghost small" data-regen="${part}">نسخة جديدة</button></div>`}
+function dlBar(part){return `<details class="ddm dl"><summary class="btn ghost small">⋯ خيارات</summary><div class="ddmenu">${part!=="video"?`<button class="btn small" data-dl="${part}" data-fmt="docx">⬇ Word</button><button class="btn small" data-dl="${part}" data-fmt="pdf">⬇ PDF</button>`:""}<button class="btn ghost small" data-edit="${part}">✏️ تعديل</button><button class="btn ghost small" data-regen="${part}">نسخة جديدة</button></div></details>`}
 function wireBar(){
   $$("[data-regen]").forEach(b=>b.onclick=()=>{const k=keyOf();if(isLocalSel()&&(!sample||b.dataset.local)){S.packs[k][b.dataset.regen]=localPack(selLessons())[b.dataset.regen];delete S.packs[k][b.dataset.regen+"Edited"];save();renderMain();flash("نسخة جديدة","ok");return}if(!sample){flash(aiErr({code:"noai"}),"err");return}const P=S.packs[k];delete P[b.dataset.regen];renderMain();generate(k,b.dataset.regen,true)});
   const ensureBP=part=>{const P=pack(),bp=bpFor();if(P&&!P[part]&&bp&&bp!=="loading"&&bp[part]){P[part]=JSON.parse(JSON.stringify(bp[part]));save()}};
@@ -4953,6 +4983,7 @@ function drawScene(x,sc,t,W,H,info){info=info||{};const I=info.i||0,N=info.n||1;
     if(B.school){x.fillStyle="#1D2B36";x.textAlign="right";x.fillText(B.school,24+bw-14-lw-(lw?14:0),66)}x.direction="ltr"}
 }
 function stopVideo(){if(vState){vState.stop=true;cancelAnimationFrame(vState.raf)}stopSpeak()}
+document.addEventListener("click",e=>{document.querySelectorAll("details.ddm[open]").forEach(d=>{if(!d.contains(e.target)||(e.target.closest(".ddmenu button,.ddmenu a")))d.open=false})});
 function elFsOn(el){const f=document.fullscreenElement||document.webkitFullscreenElement;return !!el&&(f===el||el.classList.contains("fsfake"))}
 async function elFs(el,want){if(!el)return;const on=elFsOn(el);if(want==null)want=!on;
   if(!want){el.classList.remove("fsfake");const f=document.fullscreenElement||document.webkitFullscreenElement;if(f===el)try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
@@ -4994,7 +5025,7 @@ function renderVideo(body,V){
   $("#vPlay").onclick=()=>play(0);
   $("#vPause").onclick=()=>{stopVideo();$("#vPlay").disabled=false;$("#vPause").disabled=true;syncF()};
   const tgl=()=>{if(vOn())$("#vPause").onclick();else play(vState&&vState.ended?0:curI)};
-  $("#vfPlay").onclick=tgl;cv.onclick=tgl;$("#vFs").onclick=()=>vTheater(true);$("#vfBack").onclick=()=>vTheater(false);
+  $("#vfPlay").onclick=tgl;cv.onclick=tgl;$("#vFs").onclick=async()=>{await vTheater(true);if(!vOn())play(vState&&vState.ended?0:curI)};$("#vfBack").onclick=()=>vTheater(false);
   $$("#vScenes button").forEach(b=>b.onclick=()=>play(+b.dataset.i));
   $("#vRec").onclick=async()=>{
     if(!cv.captureStream||!window.MediaRecorder){flash("المتصفح لا يدعم تسجيل الفيديو","err");return}
