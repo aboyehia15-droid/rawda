@@ -659,9 +659,12 @@ header.top{background:linear-gradient(180deg,#ffffff,#f7fbf8);box-shadow:0 6px 1
 .vwrap{position:relative}.vfsbar{display:none}.vwrap canvas{cursor:pointer}
 .vwrap:fullscreen,.vwrap:-webkit-full-screen,.vwrap.fsfake{background:#000;display:grid;place-items:center;width:100%;height:100%}
 .vwrap.fsfake{position:fixed;inset:0;z-index:2147483000;width:100vw;height:100vh}
-.vwrap:fullscreen canvas,.vwrap:-webkit-full-screen canvas,.vwrap.fsfake canvas{width:min(100vw,177.78vh)!important;height:auto!important;max-height:100vh;border-radius:0}
+.vwrap:fullscreen canvas,.vwrap:-webkit-full-screen canvas{width:min(100vw,177.78vh)!important;height:auto!important;max-height:100vh;border-radius:0}.vwrap.fsfake canvas{border-radius:0}
 .vwrap:fullscreen .vfsbar,.vwrap:-webkit-full-screen .vfsbar,.vwrap.fsfake .vfsbar{display:flex;gap:10px;position:absolute;top:14px;left:14px;z-index:3;opacity:.85}
 #vfBack{display:none}.vwrap.fsfake #vfBack{display:block}.vwrap.fsfake .vfsbar{left:auto;right:14px}
+html.vtheater .fsback,html.vtheater .stoptalk{display:none!important}html.vtheater,html.vtheater body{overflow:hidden!important}
+.vwrap.fsfake canvas{max-height:none;max-width:none}
+#work:fullscreen .vid canvas,#work:-webkit-full-screen .vid canvas,#work.fsfake .vid canvas{width:auto;max-width:100%;max-height:calc(100vh - 120px);margin-inline:auto;aspect-ratio:16/9}
 .vfsbar button{border:0;background:rgba(0,0,0,.6);color:#fff;font:inherit;font-weight:800;font-size:1.15rem;padding:10px 18px;border-radius:999px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 /* mushaf fullscreen with meaning panel */
 .qstage{display:grid;gap:12px;position:relative}.qfsx{display:none}
@@ -4955,7 +4958,19 @@ async function elFs(el,want){if(!el)return;const on=elFsOn(el);if(want==null)wan
   if(!want){el.classList.remove("fsfake");const f=document.fullscreenElement||document.webkitFullscreenElement;if(f===el)try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}return}
   if(on)return;const r=el.requestFullscreen||el.webkitRequestFullscreen;try{if(!r)throw 0;await r.call(el)}catch(e){el.classList.add("fsfake")}}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll(".vwrap.fsfake,.qstage.fsfake").forEach(x=>x.classList.remove("fsfake"))});
+/* video "theater": a fixed full-window layer + page-level fullscreen (works on Android boards, where fullscreening the canvas itself can show a green screen) */
+let vTh=null;
+function vFit(){const w=document.getElementById("vWrap"),c=document.getElementById("vc");if(!w||!c||!w.classList.contains("fsfake"))return;const W=innerWidth,H=innerHeight;let cw=W,ch=Math.round(W*9/16);if(ch>H){ch=H;cw=Math.round(H*16/9)}c.style.width=cw+"px";c.style.height=ch+"px"}
+async function vTheater(on){const w=document.getElementById("vWrap"),c=document.getElementById("vc");
+  if(on){if(!w)return;w.classList.add("fsfake");document.documentElement.classList.add("vtheater");vTh={doc:false};vFit();addEventListener("resize",vFit);
+    const de=document.documentElement,f=document.fullscreenElement||document.webkitFullscreenElement;if(!f){const r=de.requestFullscreen||de.webkitRequestFullscreen;try{if(r){await r.call(de);vTh.doc=true;setTimeout(vFit,250)}}catch(e){}}return}
+  const was=vTh;vTh=null;removeEventListener("resize",vFit);document.documentElement.classList.remove("vtheater");if(w)w.classList.remove("fsfake");if(c){c.style.width="";c.style.height=""}
+  if(was&&was.doc&&(document.fullscreenElement||document.webkitFullscreenElement))try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}}
+const vThChg=()=>{if(vTh&&vTh.doc&&!(document.fullscreenElement||document.webkitFullscreenElement)){vTh.doc=false;vTheater(false)}else setTimeout(vFit,200)};
+document.addEventListener("fullscreenchange",vThChg);document.addEventListener("webkitfullscreenchange",vThChg);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&vTh)vTheater(false)});
 function renderVideo(body,V){
+  if(vTh)vTheater(false);
   const sc=arr(V.scenes);
   body.innerHTML=`<div class="vid" style="display:grid;gap:12px">
    <div class="foot"><h3 style="font-size:1.25rem">🎬 ${esc(V.title||"فيديو الدرس")}</h3>${dlBar("video")}</div>
@@ -4979,7 +4994,7 @@ function renderVideo(body,V){
   $("#vPlay").onclick=()=>play(0);
   $("#vPause").onclick=()=>{stopVideo();$("#vPlay").disabled=false;$("#vPause").disabled=true;syncF()};
   const tgl=()=>{if(vOn())$("#vPause").onclick();else play(vState&&vState.ended?0:curI)};
-  $("#vfPlay").onclick=tgl;cv.onclick=tgl;$("#vFs").onclick=()=>elFs($("#vWrap"),true);$("#vfBack").onclick=()=>elFs($("#vWrap"),false);
+  $("#vfPlay").onclick=tgl;cv.onclick=tgl;$("#vFs").onclick=()=>vTheater(true);$("#vfBack").onclick=()=>vTheater(false);
   $$("#vScenes button").forEach(b=>b.onclick=()=>play(+b.dataset.i));
   $("#vRec").onclick=async()=>{
     if(!cv.captureStream||!window.MediaRecorder){flash("المتصفح لا يدعم تسجيل الفيديو","err");return}
