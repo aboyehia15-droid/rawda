@@ -675,6 +675,7 @@ details.ddm>.ddmenu .btn{justify-content:flex-start;width:100%}
 .tools.ddp{display:none!important}
 .tools.ddp.open{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;padding:10px;border:2px solid var(--sun);border-radius:18px;background:var(--paper);box-shadow:0 10px 26px rgba(0,0,0,.12);overflow:visible}
 .tools.ddp.open .tool[hidden]{display:none}
+.qsrep{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;padding:5px 10px;border:2px solid #2a9d8f;border-radius:12px;background:rgba(42,157,143,.08)}.qsrep.on{background:#2a9d8f;color:#fff}.qsrep select{font:inherit;font-weight:700;color:#1D2B36;background:#fff;border-radius:8px;border:1px solid var(--line);padding:2px 6px}
 .jpick{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bigsel{font:inherit;font-weight:800;font-size:1.1rem;padding:10px 14px;border:2px solid #2a9d8f;border-radius:14px;background:var(--paper);color:var(--ink);min-width:min(100%,420px);cursor:pointer}
 details.lvids{margin:12px 0 0;padding:0;display:block}
 /* video fullscreen */
@@ -2771,7 +2772,7 @@ function hiAyah(){drawTafsir();const m=$("#mushaf");if(!m)return;if(QR.view==="a
 function drawPlayer(){const box=$("#qPlayer");if(!box)return;const s=QR.s,src=readerSrc(),R=curRec(),L=qlib();const rs=recsFor(s);S.qTimes=S.qTimes||{};const times=S.qTimes[tKey()];
   box.innerHTML=`${src?`<div class="row"><button class="btn green" id="qPlay" style="font-size:1.1rem">${QR.playing?"⏸ إيقاف":"▶ استمع"}</button><button class="btn ghost small" id="qStopP" aria-label="إيقاف تام">⏹</button><b id="qAyLbl">${QR.pre==="basm"?"البسملة":QR.pre==="ist"?"الاستعاذة":`الآية ${ar(QR.cur+1)}`}</b>
       ${rs.length>1?`<label class="small">القارئ <select id="qRecSel">${rs.map(r=>`<option value="${r}" ${r===QR.rec?"selected":""}>${esc(recName(r))}</option>`).join("")}</select></label>`:`<span class="small">🎙️ ${esc(recName(QR.rec))}</span>`}</div>
-     <div class="row"><label class="small">تكرار كل آية <select id="qRep">${[1,2,3,5,10].map(v=>`<option value="${v}" ${QR.rep===v?"selected":""}>${ar(v)}</option>`).join("")}</select></label>
+     <div class="row"><label class="qsrep${(S.qSRep??1)!==1?" on":""}" title="يعيد الشيخ السورة كاملة من أولها بعد انتهائها">🔁 تكرار السورة كاملة <select id="qSRep">${[[1,"بدون"],[2,"مرتان"],[3,"٣ مرات"],[5,"٥ مرات"],[10,"١٠ مرات"],[0,"بلا توقف ∞"]].map(([v,t])=>`<option value="${v}" ${(S.qSRep??1)===v?"selected":""}>${t}</option>`).join("")}</select></label><label class="small">تكرار كل آية <select id="qRep">${[1,2,3,5,10].map(v=>`<option value="${v}" ${QR.rep===v?"selected":""}>${ar(v)}</option>`).join("")}</select></label>
       <label class="small">وقت للترديد بعد كل آية <select id="qGap">${[0,3,5,8,12].map(v=>`<option value="${v}" ${QR.gap===v?"selected":""}>${v?ar(v)+" ثوانٍ":"بلا"}</option>`).join("")}</select></label>
       <label class="check small"><input type="checkbox" id="qAuto" ${S.qAuto!==false?"checked":""}> تشغيل تلقائي عند فتح السورة</label>
       ${src==="ayah"||src==="pack"?`<label class="check small"><input type="checkbox" id="qBasmC" ${S.qBasm!==false?"checked":""}> البسملة قبل السورة</label>${L[QR.rec]&&L[QR.rec].ist?`<label class="check small"><input type="checkbox" id="qIstC" ${S.qIst?"checked":""}> الاستعاذة في البداية</label>`:""}`:""}
@@ -2783,14 +2784,14 @@ function drawPlayer(){const box=$("#qPlayer");if(!box)return;const s=QR.s,src=re
       <p class="muted" style="margin:6px 0 0">ملفات الآيات تُسمّى مثل <b dir="ltr">112001.mp3</b> (السورة ثم الآية)، كما في مجلد «الحصري المعلم» على everyayah.com.</p></div></details>`;
   const g=id=>document.getElementById(id);
   if(g("qPlay"))g("qPlay").onclick=()=>{if(QR.playing){stopQ();return}gotoAyah(QR.cur,true)};if(g("qStopP"))g("qStopP").onclick=()=>{stopQ();QR.cur=QR.from-1;hiAyah()};
-  if(g("qRep"))g("qRep").onchange=e=>QR.rep=+e.target.value;if(g("qGap"))g("qGap").onchange=e=>QR.gap=+e.target.value;if(g("qAuto"))g("qAuto").onchange=e=>{S.qAuto=e.target.checked;save()};if(g("qBasmC"))g("qBasmC").onchange=e=>{S.qBasm=e.target.checked;save()};if(g("qIstC"))g("qIstC").onchange=e=>{S.qIst=e.target.checked;save()};
+  if(g("qRep"))g("qRep").onchange=e=>QR.rep=+e.target.value;if(g("qSRep"))g("qSRep").onchange=e=>{S.qSRep=+e.target.value;QR.sDone=0;save();e.target.parentNode.classList.toggle("on",S.qSRep!==1);flash(S.qSRep===1?"أُلغي تكرار السورة":S.qSRep===0?"🔁 ستُعاد السورة بلا توقف حتى تضغط إيقاف":`🔁 ستُقرأ السورة ${e.target.selectedOptions[0].text}`,"ok")};if(g("qGap"))g("qGap").onchange=e=>QR.gap=+e.target.value;if(g("qAuto"))g("qAuto").onchange=e=>{S.qAuto=e.target.checked;save()};if(g("qBasmC"))g("qBasmC").onchange=e=>{S.qBasm=e.target.checked;save()};if(g("qIstC"))g("qIstC").onchange=e=>{S.qIst=e.target.checked;save()};
   if(g("qRecSel"))g("qRecSel").onchange=e=>{const was=QR.playing;stopQ();QR.rec=e.target.value;S.qLastRec=QR.rec;save();qAudioEl.dataset.s="";drawPlayer();if(was)gotoAyah(QR.cur,true)};
   const recOf=()=>recFromSel(g("qUpRec").value);
   g("qUpFull").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;const [id,lb]=recOf();const named=new File([f],`${s}.mp3`,{type:f.type||"audio/mpeg"});await importRecitations([named],id,lb);QR.rec=id;S.qLastRec=id;save();flash("حُفظت تلاوة السورة ✓","ok");drawPlayer()};
   g("qUpAyahs").onchange=async e=>{const fs=[...e.target.files];e.target.value="";const [id,lb]=recOf();const items=await filesToItems(fs);const res=await importRecitations(items,id,lb);if(recsFor(s).includes(id)){QR.rec=id;S.qLastRec=id;save()}flash(`رُفع ${ar(res.ok)} ملف${res.skip?`، وتُرك ${ar(res.skip)} غير مطابق`:""}`,res.ok?"ok":"err");drawPlayer()};
   if(g("qTime"))g("qTime").onclick=()=>startTiming()}
 let qObj=null;
-function stopQ(){clearInterval(QR.tick);QR.playing=false;QR.pre="";QR.introDone=false;QR.basmDone=false;clearTimeout(QR.waiting);qAudioEl.pause();qAudioEl.ontimeupdate=null;qAudioEl.onended=null;drawPlayer()}
+function stopQ(){QR.sDone=0;clearInterval(QR.tick);QR.playing=false;QR.pre="";QR.introDone=false;QR.basmDone=false;clearTimeout(QR.waiting);qAudioEl.pause();qAudioEl.ontimeupdate=null;qAudioEl.onended=null;drawPlayer()}
 function ayahTimes(dur){const s=QR.s;S.qTimes=S.qTimes||{};if(S.qTimes[tKey()])return S.qTimes[tKey()];const V=QTEXT[s-1];const L=V.map((t,i)=>ayahParts(s,i,t).text.length+12);const tot=L.reduce((a,b)=>a+b,0);let acc=0;return L.map(l=>{const t=acc/tot*dur;acc+=l;return t})}
 async function gotoAyah(i,play){const s=QR.s;i=Math.max(QR.from-1,Math.min(QR.to-1,i));QR.cur=i;QR.repLeft=QR.rep;hiAyah();if(!play){if(QR.playing)stopQ();return}
   const src=readerSrc();if(!src)return;QR.playing=true;clearTimeout(QR.waiting);stopSpeak();
@@ -2823,7 +2824,7 @@ function drawPlayerLbl(){const lb=$("#qAyLbl");if(lb)lb.textContent=QR.pre==="ba
 function playPre(kind,blob,then){QR.pre=kind;hiAyah();if(qObj)URL.revokeObjectURL(qObj);qObj=URL.createObjectURL(blob);qAudioEl.ontimeupdate=null;qAudioEl.dataset.s="";qAudioEl.src=qObj;qAudioEl.onended=()=>{if(!QR.playing)return;QR.pre="";then()};qAudioEl.play().catch(()=>{});drawPlayer()}
 function afterAyah(ended){if(!QR.playing)return;QR.repLeft--;const again=QR.repLeft>0;const next=()=>{if(!QR.playing)return;if(again){const k=QR.repLeft;gotoAyah(QR.cur,true).then(()=>{QR.repLeft=k})}else advance()};
   if(readerSrc()==="file"||readerSrc()==="pack"){qAudioEl.pause()}if(QR.gap){QR.waiting=setTimeout(next,QR.gap*1000)}else next()}
-function advance(){if(QR.cur+1>QR.to-1){stopQ();flash("انتهت التلاوة. بارك الله فيكم","ok");return}gotoAyah(QR.cur+1,true)}
+function advance(){if(QR.cur+1>QR.to-1){const n=S.qSRep??1;QR.sDone=(QR.sDone||0)+1;if(n===0||QR.sDone<n){const k=QR.sDone;flash(`🔁 تكرار السورة — المرة ${ar(k+1)}`,"ok");QR.introDone=false;QR.basmDone=false;QR.pre="";gotoAyah(QR.from-1,true);return}stopQ();flash("انتهت التلاوة. بارك الله فيكم","ok");return}gotoAyah(QR.cur+1,true)}
 /* tap once at the start of each verse to record exact timings for a whole-surah recording */
 async function startTiming(){const s=QR.s;const b=await MDB.get(kFull(QR.rec,s));if(!b)return;stopQ();QR.timing=true;QR.view="full";const marks=[0];QR.cur=0;
   if(qObj)URL.revokeObjectURL(qObj);qObj=URL.createObjectURL(b);qAudioEl.src=qObj;qAudioEl.dataset.s=tKey();qAudioEl.ontimeupdate=null;
