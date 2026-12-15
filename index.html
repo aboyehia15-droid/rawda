@@ -87,7 +87,7 @@ button:active,.wwcard:active{opacity:.82}
 .tfauto{text-align:center}
 .tlcard b{font-family:inherit;font-size:1.05rem;line-height:1.35;text-align:center}.tl .tfgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .tlcats{display:flex;flex-wrap:wrap;gap:8px}.tlchip{--c:#555;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}.tlchip[aria-pressed="true"]{background:var(--c);color:#fff}.tlchip small{opacity:.8}
-.tlsec h3{margin:6px 0 10px;font-size:1.35rem;color:var(--c);border-inline-start:6px solid var(--c);padding-inline-start:10px}
+.tlthanks{margin:8px auto 0;text-align:center;font-size:1.05rem;line-height:1.8;color:#0B5C74;font-weight:700}.tlsec h3{margin:6px 0 10px;font-size:1.35rem;color:var(--c);border-inline-start:6px solid var(--c);padding-inline-start:10px}
 @media (max-width:820px){.tl .tfgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tlcard b{font-size:.95rem}}
 
 
@@ -4099,6 +4099,7 @@ function tfListen(){if(TFV.on){tfStopListen();return}try{stopTsm()}catch(e){}
 const TL_V=[[1,"أنشودة الحروف من الألف إلى الياء","🔤",247],[2,"أنشودة ألف أرنب يجري يلعب","🐰",196],[3,"نطق الحروف العربية","🗣️",135],[4,"الحروف بالفتحة","✨",241],[5,"الحروف بالضمة","✨",125],[6,"الحروف بالكسرة","✨",239],[7,"قراءة الحروف المكسورة","📖",110],[8,"الأرقام من ١ إلى ١٠","🔢",315],[9,"الأرقام من ١ إلى ١٠ مع البنت الصغيرة","👧",113],[10,"الألوان مع الأرقام الملونة","🎨",163],[11,"الأرقام من ١ إلى ١٠٠","💯",483],[12,"أسماء الحيوانات وأصواتها","🦁",271],[13,"حيوانات وطيور المزرعة","🐄",180],[14,"أصوات حيوانات وطيور المزرعة","🐓",506],[15,"الفواكه","🍎",509],[16,"الخضروات","🥕",493],[17,"الشهور الهجرية","🌙",75],[18,"الشهور الميلادية","📅",68],[19,"تحفة الأطفال بصوت الطفل عبدالمهيمن بن ناجي","🎙️",569]];
 const TL_C=[["letters","🔤","الحروف والحركات","#E5533D",[1,2,3,4,5,6,7]],["numbers","🔢","الأرقام والألوان","#2F80ED",[8,9,10,11]],["animals","🦁","الحيوانات","#27AE60",[12,13,14]],["food","🍎","الفواكه والخضروات","#F2994A",[15,16]],["months","📅","الشهور","#9B51E0",[17,18]],["tajweed","📜","متون التجويد","#0B7A99",[19]]];
 const TL_LOCAL=[19],TL_CLIP=i=>TL_LOCAL.includes(i)?`taallam/ta-${i}.mp4?v=1`:`https://github.com/aboyehia15-droid/rawda/releases/download/taallam/ta-${i}.mp4`,TL_THUMB=i=>`taallam/thumbs/${i}.jpg?v=1`;
+const TL_THANKS={19:"🌹 شكر وتقدير: التصميم الأصلي للمدرسة القرآنية الوقفية، والتسجيل الصوتي من صفحة تلاوات ليبية — جزاهم الله خيرًا"};
 const TL={cur:null};
 function tlInfo(i){const v=TL_V.find(x=>x[0]===i),c=TL_C.find(x=>x[4].includes(i));return{v,c}}
 function tlOrder(){const k=S.taallamCat||"all";return k==="all"?TL_C.flatMap(c=>c[4]):(TL_C.find(c=>c[0]===k)||TL_C[0])[4]}
@@ -4110,7 +4111,7 @@ function renderTaallamView(host){const order=tlOrder(),k=S.taallamCat||"all";
     host.innerHTML=`<section class="tafs tl"><div class="tfbar"><button class="btn" id="tlBack">↩ كل الفيديوهات</button><h2><span class="tfic sm" style="--c:${c[3]}">${v[2]}</span> ${esc(v[1])} <small>${c[1]} ${esc(c[2])}</small></h2>
       <div class="tfnav"><button class="btn" id="tlPrev" ${p<=0?"disabled":""}>▶ السابق</button><button class="btn" id="tlNext" ${p>=ord.length-1?"disabled":""}>التالي ◀</button><button class="btn" id="tlFs">⛶ ملء الشاشة</button></div></div>
       <div class="tfw" id="tlW"><video id="tlV" src="${TL_CLIP(i)}" poster="${TL_THUMB(i)}" controls autoplay playsinline preload="auto"></video></div>
-      <div class="tfauto"><label><input type="checkbox" id="tlAuto" ${S.taallamAuto?"checked":""}> شغّل الفيديو التالي تلقائيًا</label></div></section>`;
+      <div class="tfauto"><label><input type="checkbox" id="tlAuto" ${S.taallamAuto?"checked":""}> شغّل الفيديو التالي تلقائيًا</label></div>${TL_THANKS[i]?`<p class="tlthanks">${esc(TL_THANKS[i])}</p>`:""}</section>`;
     const q=x=>host.querySelector(x);q("#tlBack").onclick=()=>{TL.cur=null;stopTaallam();renderTaallamView(host)};
     q("#tlPrev").onclick=()=>{if(p>0)tlOpen(ord[p-1])};q("#tlNext").onclick=()=>{if(p<ord.length-1)tlOpen(ord[p+1])};
     q("#tlFs").onclick=()=>{const w=q("#tlW");try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w)}catch(e){}};
