@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#2a9d8f">
+<title>أقرأ وأكتب — روضة الدروس</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Noto+Naskh+Arabic:wght@600;700&display=swap">
+<style>
+/* «أقرأ وأكتب»: برنامج القراءة والكتابة السريع للأطفال ٤–٦ سنوات. يعمل على السبورة والجوال والتاب واللابتوب. صوت حامد فقط، بلا موسيقى. */
+:root{--ink:#14283a;--muted:#4b5d6b;--teal:#2a9d8f;--teal2:#1f7a6f;--sun:#ffc23d;--sky:#e6f6ff;--card:#fff;--line:#d9e6ee;--red:#e03131;--green:#2b8a3e;
+  --f:#e8590c;--d:#1971c2;--k:#2b8a3e;--s:#9c36b5;--read:"Noto Naskh Arabic","Amiri","Traditional Arabic",serif;color-scheme:only light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:20px/1.55 "Baloo Bhaijaan 2",Tajawal,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:linear-gradient(180deg,#d7f0ff 0,#f2fbff 45%,#fff9ea 100%) fixed;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.rd{font-family:var(--read);font-weight:700}
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px clamp(10px,2.5vw,26px);background:rgba(255,255,255,.88);backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(20,40,58,.08)}
+.brand{display:flex;align-items:center;gap:10px}.brand h1{margin:0;font-size:clamp(1.15rem,2.4vw,1.6rem);line-height:1.1}.brand small{display:block;color:var(--muted);font-size:.8rem;font-weight:600}
+.brand .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#ffcf55,#ff9f43);display:grid;place-items:center;font-size:1.6rem;box-shadow:0 3px 0 #d9822b}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:800;font-size:.95rem;box-shadow:0 3px 0 var(--line)}
+.pill:active{transform:translateY(2px);box-shadow:none}.pill.y{background:var(--sun);border-color:#e8a800;box-shadow:0 3px 0 #c98a00}.pill.t{background:var(--teal);border-color:var(--teal2);color:#fff;box-shadow:0 3px 0 #155e55}
+main{max-width:1500px;margin:0 auto;padding:clamp(10px,2vw,24px) clamp(10px,2.5vw,28px) 60px}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin-bottom:10px}
+.hero p{margin:0;color:var(--muted);font-weight:600}
+.phase{margin:18px 0 8px;display:flex;align-items:center;gap:10px;font-size:1.25rem;font-weight:800}
+.phase i{font-style:normal;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;font-family:var(--read);font-size:1.7rem}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.node{position:relative;display:grid;gap:4px;justify-items:center;padding:14px 10px 12px;border-radius:24px;background:#fff;border:3px solid var(--line);box-shadow:0 5px 0 var(--line);transition:transform .15s}
+.node:hover{transform:translateY(-3px)}.node:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.node .num{position:absolute;top:8px;right:10px;font-size:.85rem;font-weight:800;color:var(--muted)}
+.node .ltr{font-family:var(--read);font-size:clamp(1.7rem,3vw,2.3rem);line-height:1.5;letter-spacing:.06em;color:var(--c,#333);white-space:nowrap}
+.node .nm{font-weight:700;font-size:.92rem;color:var(--muted)}
+.dots{display:flex;gap:3px}.dots b{width:12px;height:12px;border-radius:50%;background:#e3ebf0}.dots b.on{background:var(--sun);box-shadow:0 0 0 2px #f0a500 inset}
+.node.done{border-color:#8ce0a0;box-shadow:0 5px 0 #8ce0a0;background:#f3fff5}.node.done::after{content:"✅";position:absolute;top:6px;left:8px;font-size:1.1rem}
+.node.next{border-color:var(--sun);box-shadow:0 5px 0 #e8a800;animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.node.soon{opacity:.55;filter:grayscale(.6);cursor:default}.node.soon:hover{transform:none}
+.sthead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sthead h2{margin:0;font-size:clamp(1.3rem,2.6vw,1.9rem)}.sthead .big{font-family:var(--read);font-size:clamp(1.8rem,4vw,2.6rem);color:var(--c)}
+.stations{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.stn{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:16px;background:#fff;border:2px solid var(--line);font-weight:800;box-shadow:0 3px 0 var(--line)}
+.stn[aria-pressed=true]{background:var(--sun);border-color:#e8a800;box-shadow:0 3px 0 #c98a00}.stn .ok{color:var(--green)}
+.panel{background:#fff;border-radius:26px;border:2px solid var(--line);padding:clamp(12px,2.4vw,28px);box-shadow:0 10px 30px rgba(20,40,58,.06);min-height:52vh}
+.q{font-size:clamp(1.2rem,2.4vw,1.7rem);font-weight:800;text-align:center;margin:4px 0 16px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.say{display:inline-grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--teal);color:#fff;font-size:1.6rem;box-shadow:0 4px 0 #155e55}
+.say:active{transform:translateY(3px);box-shadow:none}
+.cards{display:flex;flex-wrap:wrap;gap:clamp(10px,2vw,22px);justify-content:center}
+.card{min-width:clamp(96px,15vw,190px);padding:clamp(10px,1.6vw,20px) clamp(14px,2vw,28px);border-radius:24px;background:#fff;border:3px solid var(--line);box-shadow:0 6px 0 var(--line);font-family:var(--read);font-size:clamp(2.6rem,7vw,5.2rem);line-height:1.6;text-align:center}
+.card:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.card.good{background:#e6fbe9;border-color:#51cf66;box-shadow:0 6px 0 #51cf66}.card.bad{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.prog{display:flex;gap:5px;justify-content:center;margin:12px 0 0}.prog b{width:14px;height:14px;border-radius:50%;background:#e3ebf0}.prog b.on{background:var(--teal)}.prog b.cur{background:var(--sun)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:16px;font-weight:800;background:#fff;border:2px solid var(--line);box-shadow:0 4px 0 var(--line);font-size:1.05rem}
+.btn:active{transform:translateY(3px);box-shadow:none}a.btn{color:inherit;text-decoration:none}.btn.y{background:var(--sun);border-color:#e8a800;box-shadow:0 4px 0 #c98a00}.btn.t{background:var(--teal);color:#fff;border-color:var(--teal2);box-shadow:0 4px 0 #155e55}
+.btn.big{font-size:1.3rem;padding:14px 28px}
+/* learn */
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(120px,16vw,200px),1fr));gap:14px}
+.lcard{display:grid;gap:6px;justify-items:center;align-content:start;padding:12px;border-radius:22px;background:#fbfdff;border:2px solid var(--line)}
+.lcard .g{font-family:var(--read);font-size:clamp(3rem,7vw,5rem);line-height:1.5;color:var(--c)}
+.lcard .syl{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.lcard .syl button{font-family:var(--read);font-size:clamp(1.5rem,3vw,2.2rem);padding:2px 12px;border-radius:12px;background:#fff;border:2px solid var(--line)}
+.forms{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.forms button{display:grid;justify-items:center;padding:6px 12px;border-radius:14px;background:#fff;border:2px dashed #c6d6e0}
+.forms b{font-family:var(--read);font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.5;color:var(--c)}.forms small{font-size:.75rem;color:var(--muted);font-weight:700}
+.harbox{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap;background:#fff8e6;border-radius:20px;padding:12px 18px;margin-bottom:14px}
+.harbox .g{font-family:var(--read);font-size:clamp(3rem,7vw,4.5rem);color:var(--c);line-height:1.4}
+/* word view with coloured letter */
+.word{font-family:var(--read);font-size:clamp(2.6rem,7vw,5rem);line-height:1.7;text-align:center}
+.hl{color:var(--red)}
+.emo{font-size:clamp(3rem,8vw,5.5rem);line-height:1.1;text-align:center}
+/* read ladder */
+.ladder{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.ladder button{padding:7px 14px;border-radius:999px;background:#f1f5f8;border:2px solid transparent;font-weight:800;font-size:.95rem}
+.ladder button[aria-pressed=true]{background:var(--teal);color:#fff}.ladder button.seen::after{content:" ✓"}
+.rgrid{display:flex;flex-wrap:wrap;gap:clamp(8px,1.6vw,16px);justify-content:center}
+.ritem{font-family:var(--read);font-size:clamp(2rem,5vw,3.6rem);line-height:1.7;padding:4px clamp(12px,2vw,24px);border-radius:18px;background:#fbfdff;border:2px solid var(--line);transition:background .2s,transform .2s}
+.ritem.on{background:#fff2c2;border-color:#f0a500;transform:scale(1.06)}
+.sent{display:flex;flex-wrap:wrap;gap:.35em;justify-content:center;font-family:var(--read);font-size:clamp(2.2rem,5.4vw,4rem);line-height:1.8;padding:8px 14px;border-radius:18px;background:#fbfdff;border:2px solid var(--line);margin:0 auto 12px;max-width:100%}
+.sent span{padding:0 .12em;border-radius:12px;cursor:pointer}.sent span.on{background:#fff2c2}
+/* build */
+.slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;direction:rtl;margin:10px 0 18px}
+.slot{min-width:clamp(62px,9vw,110px);height:clamp(84px,12vw,140px);border-radius:18px;border:3px dashed #b9cbd6;display:grid;place-items:center;font-family:var(--read);font-size:clamp(2.2rem,5.6vw,4rem);background:#f8fbfd}
+.slot.f{border-style:solid;border-color:#51cf66;background:#effdf1}.slot.nx{border-color:var(--sun);background:#fffbe9}
+.model{font-family:var(--read);font-size:clamp(2rem,5vw,3.4rem);color:#9fb3c0;text-align:center;line-height:1.6}
+.tiles{display:flex;gap:clamp(8px,1.4vw,14px);flex-wrap:wrap;justify-content:center}
+.tile{min-width:clamp(62px,9vw,110px);padding:4px 10px;border-radius:18px;background:#fff;border:3px solid #c5d5df;box-shadow:0 5px 0 #c5d5df;font-family:var(--read);font-size:clamp(2.2rem,5.6vw,4rem);line-height:1.6}
+.tile.used{visibility:hidden}.tile.bad{animation:shake .45s;border-color:var(--red)}
+/* write */
+.wbox{display:grid;justify-items:center;gap:12px}
+.wcv{position:relative;touch-action:none;border-radius:26px;background:#fff;border:3px solid var(--line);box-shadow:inset 0 0 0 10px #f6fafc}
+.wcv canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:24px}
+.meter{width:min(420px,80vw);height:14px;border-radius:999px;background:#e9eef2;overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd43b,#51cf66);transition:width .25s}
+/* minute test */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(110px,13vw,170px),1fr));gap:10px}
+.mi{font-family:var(--read);font-size:clamp(1.6rem,3.6vw,2.6rem);line-height:1.7;padding:2px 8px;border-radius:14px;background:#fbfdff;border:2px solid var(--line)}
+.mi.x{background:#ffe3e3;border-color:#ff8787;text-decoration:line-through}.mi.last{outline:4px solid var(--sun)}
+.timer{font-size:2.4rem;font-weight:800;color:var(--teal2);min-width:110px;text-align:center}
+.hist{display:grid;gap:6px;max-width:560px;margin:10px auto}.hist div{display:flex;align-items:center;gap:8px;font-weight:700}.hist i{display:block;height:16px;border-radius:8px;background:var(--teal)}
+/* dialogs */
+.dlg{position:fixed;inset:0;z-index:50;background:rgba(20,40,58,.45);display:grid;place-items:center;padding:14px}
+.dlg>div{background:#fff;border-radius:24px;padding:20px;max-width:620px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg h3{margin:0 0 10px}.kid{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);margin-bottom:8px}
+.kid.cur{border-color:var(--teal);background:#effaf8}.kid .grow{flex:1}.kid small{display:block;color:var(--muted);font-weight:600;font-size:.82rem}
+input[type=text]{font:inherit;padding:10px 14px;border-radius:14px;border:2px solid var(--line);width:100%}
+.link{direction:ltr;font-family:monospace;font-size:1.05rem;background:#f1f5f8;border-radius:12px;padding:10px;text-align:center;word-break:break-all;user-select:all}
+#qr{display:grid;place-items:center;margin:12px auto}#qr img,#qr canvas{width:200px;height:200px}
+/* celebrate */
+.fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.fx i{position:absolute;top:-40px;font-style:normal;font-size:2rem;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:.2}}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:70;background:#14283a;color:#fff;padding:10px 20px;border-radius:999px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.muted{color:var(--muted)}.small{font-size:.85rem}
+@media (max-width:640px){body{font-size:17px}.bar{padding:8px 10px}.brand .logo{width:38px;height:38px}.pill{padding:6px 10px;font-size:.85rem}.map{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.stn{padding:6px 10px;font-size:.9rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><div class="logo" aria-hidden="true">🚀</div><div><h1>أقرأ وأكتب</h1><small>القراءة والكتابة السريعة · ٤–٦ سنوات</small></div></div>
+  <div class="tools">
+    <button class="pill" id="bHome" hidden>🗺️ المراحل</button>
+    <button class="pill" id="bKid">👤 <span id="kidName">الصف كله</span> ▾</button>
+    <span class="pill" id="stars" title="النجوم">⭐ <b id="starN">٠</b></span>
+    <button class="pill" id="bRev">🔁 مراجعة</button>
+    <button class="pill" id="bMin">⏱️ اختبار الدقيقة</button>
+    <button class="pill y" id="bShare">📤 لولي الأمر</button>
+  </div>
+</header>
+<main id="app"></main>
+<script src="data.js?v=1"></script>
+<script>
+"use strict";
+const Q=window.QD,$=s=>document.querySelector(s),ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const SHARE_URL="https://rawda-alduroos.pages.dev/qiraa/";
+const HC={f:"var(--f)",d:"var(--d)",k:"var(--k)",s:"var(--s)"};
+
+/* ========== التخزين: تقدّم كل طفل على هذا الجهاز ========== */
+const KEY="qiraa_v1";let DB;
+try{DB=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){DB=null}
+if(!DB||!DB.kids)DB={cur:"class",kids:{class:{name:"الصف كله",st:{},err:{},flu:[],stars:0}}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const K=()=>DB.kids[DB.cur]||(DB.cur="class",DB.kids.class);
+function stDone(sid,stn){const k=K();k.st[sid]=k.st[sid]||{};if(!k.st[sid][stn]){k.st[sid][stn]=Date.now();k.stars=(k.stars||0)+1;save();drawTop()}}
+function addErr(x,d){const k=K();k.err[x]=Math.max(0,(k.err[x]||0)+d);if(!k.err[x])delete k.err[x];save()}
+
+/* ========== الصوت: حامد فقط ========== */
+const AU={map:null,urls:{},el:new Audio(),tok:0};
+const vkey=t=>String(t||"").replace(/[.؟?!:،]+/g,"").replace(/\s+/g," ").trim().normalize("NFC");
+const voiceP=fetch("voice.json?v=1").then(r=>r.ok?r.json():null).then(d=>{AU.map=(d&&d.items)||{}}).catch(()=>{AU.map={}});
+function clipUrl(k){if(AU.urls[k])return AU.urls[k];const it=AU.map&&AU.map[k];if(!it)return null;const bs=atob(it.b64),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);return AU.urls[k]=URL.createObjectURL(new Blob([u],{type:it.type||"audio/mpeg"}))}
+function stopSay(){AU.tok++;try{AU.el.pause()}catch(e){}}
+async function say(t){const tok=++AU.tok;if(!AU.map)await voiceP;if(tok!==AU.tok)return;const k=vkey(t);const u=clipUrl(k);
+  if(!u){/* داخل روضة الدروس: نستعمل حزم حامد في البرنامج الأم */try{if(window.parent!==window&&window.parent.speak){await window.parent.speak(t);return}}catch(e){}return}
+  try{AU.el.pause()}catch(e){}AU.el.src=u;await new Promise(res=>{AU.el.onended=AU.el.onerror=res;AU.el.play().catch(res)})}
+async function sayList(list,on){const tok=AU.tok+1;for(let i=0;i<list.length;i++){on&&on(i);await say(list[i]);if(AU.tok!==tok)return false;await new Promise(r=>setTimeout(r,250))}on&&on(-1);return true}
+const praise=()=>say(pick(Q.PRAISE));
+function fx(n=18){const b=document.createElement("div");b.className="fx";for(let i=0;i<n;i++){const e=document.createElement("i");e.textContent=pick(["⭐","🌟","🎉","✨","🎈"]);e.style.left=Math.random()*100+"%";e.style.animationDelay=Math.random()*.5+"s";b.appendChild(e)}document.body.appendChild(b);setTimeout(()=>b.remove(),2300)}
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)}
+
+/* ========== المنهج ========== */
+const ST=Q.STAGES,HAR_ORDER=["f","d","k","s"];
+const idx=sid=>ST.findIndex(s=>s.id===sid);
+const lettersUpTo=i=>{const s=new Set();ST.slice(0,i+1).forEach(st=>st.L.forEach(c=>s.add(c==="إ"?"أ":c)));return [...s].filter(c=>c!=="ا")};
+const wordsUpTo=i=>ST.slice(0,i+1).flatMap(st=>st.W.map(([w,e])=>({w,e,sid:st.id})));
+const sylsFor=(st,i)=>{const hs=Q.harOf(st),newH=hs[hs.length-1];const L=(st.L.length?st.L:lettersUpTo(i)).map(c=>c==="إ"?"أ":c).filter(c=>c!=="ا");
+  /* الحركة الجديدة أولًا، ثم ما سبقها للمراجعة */
+  const out=[];L.forEach(c=>{const s=Q.sylFor(c,newH);if(s)out.push(s)});if(st.h==="f")L.forEach(c=>out.push(c+Q.F+"ا"));return [...new Set(out)]};
+const reviewSyls=i=>{if(i<=0)return [];const prev=ST[i-1];return sylsFor(prev,i-1)};
+const stations=st=>[["learn","🔤","تعرّف"],["listen","👂","اسمع واختر"],...(st.L.length||st.review?[["pos","📍","مكان الحرف"]]:[]),["read","📖","أقرأ"],["build","🚂","ركّب الكلمة"],...(st.L.length?[["write","✍️","اكتب بإصبعك"]]:[]),["dict","🎧","إملاء"]];
+const stCount=st=>{const s=K().st[st.id]||{};return stations(st).filter(x=>s[x[0]]).length};
+
+/* ========== الواجهة العامة ========== */
+let view={v:"map"};
+function drawTop(){$("#kidName").textContent=K().name;$("#starN").textContent=ar(K().stars||0);$("#bHome").hidden=view.v==="map"}
+function go(v){stopSay();view=v;drawTop();render();window.scrollTo({top:0})}
+function render(){const A=$("#app");({map:vMap,stage:vStage,minute:vMinute,review:vReview})[view.v](A)}
+$("#bHome").onclick=()=>go({v:"map"});$("#bMin").onclick=()=>go({v:"minute"});$("#bRev").onclick=()=>go({v:"review"});
+$("#bKid").onclick=dlgKids;$("#bShare").onclick=dlgShare;
+
+function vMap(A){const k=K();let next=ST.find(st=>stCount(st)<stations(st).length);
+  let h=`<div class="hero"><p>كل مرحلة جلسة قصيرة (١٠–١٥ دقيقة): نتعرّف الحرف، نسمع، نقرأ من حرفين إلى خمسة، نركّب، نكتب، ثم إملاء. ابدأ من المرحلة المضيئة.</p></div>`;
+  HAR_ORDER.forEach(hk=>{const H=Q.HAR[hk],ss=ST.filter(s=>s.h===hk);if(!ss.length)return;
+    h+=`<div class="phase"><i style="background:${HC[hk]}">ب${H.m}</i>${hk==="f"?"الحروف مع ":""}${H.t}</div><div class="map">`+ss.map(st=>{const n=stCount(st),T=stations(st).length;
+      return `<button class="node ${n>=T?"done":""} ${next===st?"next":""}" data-s="${st.id}" style="--c:${HC[st.h]}"><span class="num">${ar(st.id)}</span><span class="ltr">${esc(st.review?"📖":st.h==="f"?st.t:st.L.filter(c=>c!=="ا").slice(0,3).map(c=>Q.sylFor(c,Q.HAR[st.h].m)).join(" "))}</span><span class="nm">${esc(st.h==="f"?"الحروف بالفتحة":st.t)}</span><span class="dots">${Array.from({length:T},(_,i)=>`<b class="${i<n?"on":""}"></b>`).join("")}</span></button>`}).join("")+`</div>`});
+  h+=`<div class="phase"><i style="background:#adb5bd">🔒</i>قريبًا</div><div class="map">${Q.SOON.map(s=>`<div class="node soon"><span class="ltr" style="font-size:1.3rem">${esc(s)}</span><span class="nm">قريبًا بإذن الله</span></div>`).join("")}</div>`;
+  A.innerHTML=h;A.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go({v:"stage",sid:+b.dataset.s,stn:"learn"}))}
+
+function vStage(A){const st=ST[idx(view.sid)],i=idx(view.sid),S=K().st[st.id]||{};const H=Q.HAR[st.h];
+  A.innerHTML=`<div class="sthead" style="--c:${HC[st.h]}"><button class="btn" id="back">→ المراحل</button><h2>المرحلة ${ar(st.id)}:</h2><span class="big">${esc(st.h==="f"&&st.L.length?st.t:st.t)}</span><span class="muted">${st.h==="f"?"الحروف مع الفتحة":"حركة "+H.t}</span></div>
+   <div class="stations">${stations(st).map(([k,ic,n])=>`<button class="stn" data-k="${k}" aria-pressed="${view.stn===k}">${ic} ${n}${S[k]?' <span class="ok">✔</span>':""}</button>`).join("")}</div><div class="panel" id="P"></div>`;
+  $("#back").onclick=()=>go({v:"map"});A.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{view.stn=b.dataset.k;view.q=null;stopSay();render()});
+  const P=$("#P");({learn:sLearn,listen:sListen,pos:sPos,read:sRead,build:sBuild,write:sWrite,dict:sDict})[view.stn](P,st,i)}
+function nextStation(st){const L=stations(st),j=L.findIndex(x=>x[0]===view.stn);const S=K().st[st.id]||{};
+  if(L.every(x=>S[x[0]])){fx(40);say(Q.SAY.done);toast("🎉 أنهيت المرحلة! أحسنت");}
+  if(j<L.length-1){view.stn=L[j+1][0];view.q=null;setTimeout(render,700)}else setTimeout(()=>go({v:"map"}),1600)}
+function doneBar(P,st,key,msg){const d=document.createElement("div");d.className="row";d.style.marginTop="18px";d.innerHTML=`<b style="font-size:1.4rem">🎉 ${msg||"أحسنت!"}</b><button class="btn y big" id="nx">التالي ←</button><button class="btn" id="ag">↺ مرة أخرى</button>`;P.appendChild(d);
+  stDone(st.id,key);fx();d.querySelector("#nx").onclick=()=>{if(view.v!=="stage"){view.sub=null;view.q=null;render();return}nextStation(st)};d.querySelector("#ag").onclick=()=>{view.q=null;render()}}
+
+/* ---------- ١) تعرّف ---------- */
+function sLearn(P,st,i){const H=Q.HAR[st.h],hs=Q.harOf(st),nh=hs[hs.length-1];
+  const L=st.L.length?st.L:lettersUpTo(i);
+  let h="";if(st.h!=="f"||st.id===1)h+=`<div class="harbox" style="--c:${HC[st.h]}"><span class="g">ب${H.m}</span><div><b style="font-size:1.3rem">${st.h==="f"?"الفتحة: خط صغير فوق الحرف، نفتح بها الفم":st.h==="d"?"الضمة: واو صغيرة فوق الحرف، نضمّ بها الشفتين":st.h==="k"?"الكسرة: خط صغير تحت الحرف، نكسر بها الصوت إلى أسفل":"السكون: دائرة صغيرة فوق الحرف، نسكّن الحرف ولا نحرّكه"}</b><br><button class="btn" id="hs">🔊 اسمع</button></div></div>`;
+  h+=`<p class="q">المس الحرف لتسمعه ${st.h==="f"?"":"مع "+H.t}، ثم المس كل شكل من أشكاله</p><div class="lgrid">`+L.map(c=>{const syl=hs.map(x=>Q.sylFor(c,x)).filter(Boolean);
+    return `<div class="lcard" style="--c:${HC[st.h]}"><button class="g" data-n="${esc(c)}">${esc(c)}</button><div class="syl">${(c==="ا"?["بَا","تَا","كَا"]:syl).map(s=>`<button data-say="${esc(s)}" ${s.includes(nh)?'style="color:'+HC[st.h]+'"':""}>${esc(s)}</button>`).join("")}</div>
+      ${st.h==="f"?`<div class="forms">${Q.forms(c==="إ"?"أ":c).map(f=>`<button data-say="${esc(Q.SAY[f.k]||"")}"><b>${esc(f.f)}</b><small>${esc(f.n)}</small></button>`).join("")}</div>`:""}</div>`}).join("")+`</div><div class="row" style="margin-top:16px"><button class="btn y big" id="ok">✔ تعرّفت عليها</button></div>`;
+  P.innerHTML=h;const hsb=P.querySelector("#hs");if(hsb)hsb.onclick=()=>say(H.say);
+  P.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>{const c=b.dataset.n==="إ"?"أ":b.dataset.n;say("هٰذَا حَرْفُ "+Q.NAMES[c][0])});
+  P.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>{if(b.dataset.say)say(b.dataset.say)});
+  P.querySelector("#ok").onclick=()=>{stDone(st.id,"learn");praise();nextStation(st)};
+  if(st.h!=="f")setTimeout(()=>say(H.say),400)}
+
+/* ---------- ٢) اسمع واختر ---------- */
+function sListen(P,st,i,pool){if(!view.q){let items=pool||sylsFor(st,i);const rv=pool?[]:reviewSyls(i);const weak=Object.keys(K().err).filter(x=>Q.graphemes(x).length===1);
+    let list=shuffle(items).slice(0,6).concat(shuffle(rv).slice(0,1),shuffle(weak).slice(0,1));if(list.length<8)list=list.concat(shuffle(items)).slice(0,8);
+    view.q={list:shuffle(list).slice(0,8),n:0,ok:0,miss:false}}
+  const Qz=view.q;if(Qz.n>=Qz.list.length){P.innerHTML=`<p class="q">👏 ${ar(Qz.ok)} من ${ar(Qz.list.length)} صحيحة من أول مرة</p>`;doneBar(P,st,"listen");return}
+  const t=Qz.list[Qz.n];const b=Q.baseOf(Q.graphemes(t)[0]);
+  /* مشتّتات: نفس الحرف بحركة أخرى، وحروف أخرى بنفس الحركة */
+  const hs=Q.harOf(st),mark=Q.graphemes(t)[0].replace(b,"");const others=new Set();
+  hs.forEach(h=>{const s=Q.sylFor(b,h);if(s&&s!==t)others.add(s)});shuffle(lettersUpTo(i)).forEach(c=>{if(c!==b&&others.size<6){const s=Q.sylFor(c,mark||Q.F);if(s)others.add(t.endsWith("ا")?c+Q.F+"ا":s)}});
+  const ch=shuffle([t,...shuffle([...others]).slice(0,2)]);
+  P.innerHTML=`<p class="q"><button class="say" id="rep">🔊</button> ${esc("اسمع واختر الصوت الصحيح")}</p><div class="cards">${ch.map(c=>`<button class="card" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div><div class="prog">${Qz.list.map((_,k)=>`<b class="${k<Qz.n?"on":k===Qz.n?"cur":""}"></b>`).join("")}</div>`;
+  const play=()=>say(t);$("#rep").onclick=play;setTimeout(play,350);
+  P.querySelectorAll("[data-c]").forEach(bt=>bt.onclick=async()=>{if(bt.dataset.c===t){bt.classList.add("good");if(!Qz.miss){Qz.ok++;addErr(t,-1)}Qz.miss=false;await say(t);praise();setTimeout(()=>{Qz.n++;render()},900)}
+    else{bt.classList.add("bad");setTimeout(()=>bt.classList.remove("bad"),500);if(!Qz.miss)addErr(t,1);Qz.miss=true;await say(bt.dataset.c);await say(Q.SAY.tryAgain);say(t)}})}
+
+/* ---------- ٣) مكان الحرف: أول الكلمة ووسطها وآخرها ---------- */
+function hiWord(w,c,at){const g=Q.graphemes(w);return g.map((x,k)=>{const b=Q.baseOf(x);return (at==null?(b===c||(c==="أ"&&b==="إ")):k===at)?`<span class="hl">${esc(x)}</span>`:esc(x)}).join("")}
+function sPos(P,st,i){if(!view.q){const bank=wordsUpTo(i);let L=(st.L.length?st.L:lettersUpTo(i)).map(c=>c==="إ"?"أ":c).filter(c=>c!=="ا");L=shuffle(L);const qs=[];
+    L.forEach(c=>{const ws=shuffle(bank.filter(w=>{const p=Q.posIn(w.w,c);return p.length===1}));ws.slice(0,2).forEach(w=>qs.push({type:"pos",c,w}))});
+    L.slice(0,4).forEach(c=>{const fs=Q.forms(c).filter(f=>f.k!=="alone");if(fs.length)qs.push({type:"form",c,f:pick(fs)})});
+    view.q={list:shuffle(qs).slice(0,8),n:0,ok:0,miss:false}}
+  const Qz=view.q;if(!Qz.list.length){P.innerHTML=`<p class="q">لا توجد كلمات كافية لهذه اللعبة بعد.</p>`;doneBar(P,st,"pos");return}
+  if(Qz.n>=Qz.list.length){P.innerHTML=`<p class="q">👏 ${ar(Qz.ok)} من ${ar(Qz.list.length)}</p>`;doneBar(P,st,"pos");return}
+  const it=Qz.list[Qz.n],prog=`<div class="prog">${Qz.list.map((_,k)=>`<b class="${k<Qz.n?"on":k===Qz.n?"cur":""}"></b>`).join("")}</div>`;
+  if(it.type==="pos"){const ans=Q.posIn(it.w.w,it.c)[0];
+    P.innerHTML=`<p class="q">أين حرف <span class="rd" style="font-size:2.2em;color:var(--red)">${esc(it.c)}</span> في الكلمة؟</p><div class="emo">${it.w.e||""}</div><button class="word" id="w" style="display:block;margin:auto">${esc(it.w.w)}</button>
+      <div class="row" style="margin-top:12px">${[["first","في أولها"],["mid","في وسطها"],["last","في آخرها"]].map(([k,n])=>`<button class="btn big" data-a="${k}">${n}</button>`).join("")}</div>${prog}`;
+    const w=$("#w");w.onclick=()=>say(it.w.w);setTimeout(()=>say(it.w.w),300);
+    P.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{if(b.dataset.a===ans){b.classList.add("y");w.innerHTML=hiWord(it.w.w,it.c);if(!Qz.miss)Qz.ok++;Qz.miss=false;await say(Q.SAY[ans]);praise();setTimeout(()=>{Qz.n++;render()},1100)}
+      else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500);Qz.miss=true;addErr(it.c+Q.F,1);say(Q.SAY.tryAgain)}})}
+  else{const ch=shuffle([it.c,...shuffle(lettersUpTo(i).filter(c=>c!==it.c&&Q.forms(c).some(f=>f.k===it.f.k))).slice(0,2)]);
+    P.innerHTML=`<p class="q">هذا الحرف ${esc(it.f.n)}، ما هو؟</p><div class="word" style="color:${HC[st.h]}">${esc(it.f.f)}</div><div class="cards">${ch.map(c=>`<button class="card" data-c="${esc(c)}">${esc(c)}</button>`).join("")}</div>${prog}`;
+    P.querySelectorAll("[data-c]").forEach(b=>b.onclick=async()=>{if(b.dataset.c===it.c){b.classList.add("good");if(!Qz.miss)Qz.ok++;Qz.miss=false;await say("هٰذَا حَرْفُ "+Q.NAMES[it.c][0]);praise();setTimeout(()=>{Qz.n++;render()},900)}
+      else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500);Qz.miss=true;say(Q.SAY.tryAgain)}})}}
+
+/* ---------- ٤) أقرأ: من المقطع إلى الجملة ---------- */
+function ladder(st,i){const lv=[];const n=w=>Q.letterCount(w);const W=st.W.map(x=>x[0]);
+  if(!st.review)lv.push(["مقاطع",sylsFor(st,i)]);
+  const two=[...st.pairs,...W.filter(w=>n(w)===2)];if(two.length)lv.push(["من حرفين",two]);
+  [3,4,5,6].forEach(k=>{const ws=W.filter(w=>n(w)===k);if(ws.length)lv.push([`من ${["","","","ثلاثة","أربعة","خمسة","ستة"][k]} أحرف`,ws])});
+  if(i>0){const rv=shuffle(wordsUpTo(i-1).map(x=>x.w)).slice(0,8).sort((a,b)=>n(a)-n(b));lv.push(["مراجعة ما سبق",rv])}
+  lv.push([st.story?"القصة":"جمل",st.S,true]);return lv}
+function sRead(P,st,i){if(!view.q)view.q={lv:0,seen:{}};const Qz=view.q,L=ladder(st,i),cur=L[Qz.lv];Qz.seen[Qz.lv]=1;
+  const sent=!!cur[2];
+  P.innerHTML=`<div class="ladder">${L.map((l,k)=>`<button data-l="${k}" aria-pressed="${k===Qz.lv}" class="${Qz.seen[k]?"seen":""}">${ar(k+1)}. ${l[0]}</button>`).join("")}</div>
+    <p class="q"><button class="say" id="all">▶</button> ${sent?"اقرأ الجمل كلمةً كلمة":"اقرأ، والمس أي بطاقة لتسمعها"}</p>
+    ${sent?cur[1].map((s,k)=>`<div class="sent" data-sn="${k}">${s.split(" ").map((w,j)=>`<span data-w="${esc(w)}">${esc(w)}</span>`).join(" ")}</div>`).join(""):`<div class="rgrid">${cur[1].map(w=>`<button class="ritem" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>`}
+    <div class="row" style="margin-top:18px">${Qz.lv>0?`<button class="btn" id="pv">→ السابق</button>`:""}${Qz.lv<L.length-1?`<button class="btn y big" id="nv">قرأتها ✔ التالي ←</button>`:`<button class="btn y big" id="fin">✔ قرأت كل الدرجات</button>`}</div>`;
+  P.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{stopSay();Qz.lv=+b.dataset.l;render()});
+  P.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>say(b.dataset.w));
+  const els=[...P.querySelectorAll(sent?".sent span":".ritem")];
+  $("#all").onclick=()=>sayList(els.map(e=>e.dataset.w),k=>els.forEach((e,j)=>e.classList.toggle("on",j===k)));
+  const pv=$("#pv");if(pv)pv.onclick=()=>{stopSay();Qz.lv--;render()};const nv=$("#nv");if(nv)nv.onclick=()=>{stopSay();praise();Qz.lv++;render()};
+  const fin=$("#fin");if(fin)fin.onclick=()=>{stopSay();P.innerHTML="";doneBar(P,st,"read","قرأت من المقطع إلى الجملة!")};
+  if(Qz.lv===0&&!Qz.intro){Qz.intro=1;say(Q.SAY.read)}}
+
+/* ---------- ٥) ركّب الكلمة / ٧) الإملاء ---------- */
+function buildList(st,i,n){const own=st.W.filter(x=>x[1]),prev=wordsUpTo(i-1).filter(x=>x.e).map(x=>[x.w,x.e]);const weak=prev.filter(x=>K().err[x[0]]);
+  return shuffle(own).slice(0,n-1).concat(shuffle(weak.length?weak:prev).slice(0,1)).concat(shuffle(own)).slice(0,n)}
+function sBuild(P,st,i){wordGame(P,st,i,"build")}function sDict(P,st,i){wordGame(P,st,i,"dict")}
+function wordGame(P,st,i,kind,list){if(!view.q){view.q={list:list||buildList(st,i,kind==="build"?5:5),n:0,fill:0,ok:0,miss:false,tiles:null}}
+  const Qz=view.q;if(Qz.n>=Qz.list.length){P.innerHTML=`<p class="q">👏 ${ar(Qz.ok)} من ${ar(Qz.list.length)} كلمات من أول مرة</p>`;doneBar(P,st,kind);return}
+  const [w,e]=Qz.list[Qz.n],g=Q.graphemes(w);
+  if(!Qz.tiles){const hs=Q.harOf(st);const ds=new Set();g.forEach(x=>{const b=Q.baseOf(x);if(b!=="ا")hs.forEach(h=>{const s=Q.sylFor(b,h);if(s&&!g.includes(s))ds.add(s)})});
+    const extra=shuffle([...ds]).slice(0,g.length>=4?2:1);if(!extra.length){const o=shuffle(lettersUpTo(i)).map(c=>Q.sylFor(c,Q.F)).find(x=>x&&!g.includes(x));if(o)extra.push(o)}
+    Qz.tiles=shuffle([...g.map((x,k)=>({x,k})),...extra.map(x=>({x,k:-1}))]);Qz.fill=0}
+  const D=kind==="dict";
+  P.innerHTML=`<p class="q">${D?`<button class="say" id="rep">🔊</button> اسمع الكلمة واكتبها من البطاقات`:`<button class="say" id="rep">🔊</button> رتّب البطاقات لتركيب الكلمة`}</p>
+    <div class="emo">${e||""}</div>${D?"":`<div class="model">${esc(w)}</div>`}
+    <div class="slots">${g.map((x,k)=>`<div class="slot ${k<Qz.fill?"f":k===Qz.fill?"nx":""}">${k<Qz.fill?esc(x):""}</div>`).join("")}</div>
+    <div class="tiles">${Qz.tiles.map((t,k)=>`<button class="tile ${t.used?"used":""}" data-t="${k}">${esc(t.x)}</button>`).join("")}</div>
+    <div class="prog">${Qz.list.map((_,k)=>`<b class="${k<Qz.n?"on":k===Qz.n?"cur":""}"></b>`).join("")}</div>`;
+  $("#rep").onclick=()=>say(w);if(Qz.fill===0&&!Qz.said){Qz.said=1;setTimeout(()=>say(w),300)}
+  P.querySelectorAll("[data-t]").forEach(b=>b.onclick=async()=>{const t=Qz.tiles[+b.dataset.t];if(t.used)return;
+    if(t.x===g[Qz.fill]){t.used=true;Qz.fill++;if(/[َ-ْ]/.test(t.x))say(t.x);
+      if(Qz.fill>=g.length){render();if(!Qz.miss){Qz.ok++;addErr(w,-1)}Qz.miss=false;await say(w);praise();fx(10);setTimeout(()=>{Qz.n++;Qz.tiles=null;Qz.said=0;render()},1300);return}render()}
+    else{b.classList.add("bad");setTimeout(()=>b.classList.remove("bad"),500);if(!Qz.miss)addErr(w,1);Qz.miss=true;await say(Q.SAY.tryAgain);if(D)say(w)}})}
+
+/* ---------- ٦) اكتب بإصبعك ---------- */
+function sWrite(P,st,i){if(!view.q){const hs=Q.harOf(st),nh=hs[hs.length-1];let L=st.L.filter(c=>c!=="ا"||st.h==="f");
+    if(st.h!=="f")L=shuffle(L).slice(0,4).map(c=>Q.sylFor(c,nh));view.q={list:L,n:0}}
+  const Qz=view.q;if(Qz.n>=Qz.list.length){P.innerHTML=`<p class="q">✍️ كتبت ${ar(Qz.list.length)} ${Qz.list.length>2?"حروف":"حرفين"}!</p>`;doneBar(P,st,"write");return}
+  const c=Qz.list[Qz.n],base=Q.baseOf(c)==="إ"?"أ":Q.baseOf(c);
+  const S=Math.round(Math.min(innerWidth*.86,innerHeight*.56,560));
+  P.innerHTML=`<div class="wbox"><p class="q"><button class="say" id="rep">🔊</button> اكتب الحرف بإصبعك فوق الحرف الباهت</p>
+    <div class="wcv" id="cv" style="width:${S}px;height:${S}px"><canvas id="c1"></canvas><canvas id="c2"></canvas></div>
+    <div class="meter"><i id="m"></i></div><div class="row"><button class="btn" id="clr">🧽 امسح</button><button class="btn" id="skip">تخطَّ ←</button></div>
+    <div class="prog">${Qz.list.map((_,k)=>`<b class="${k<Qz.n?"on":k===Qz.n?"cur":""}"></b>`).join("")}</div></div>`;
+  const sayIt=()=>c.length>1?say(c):say("هٰذَا حَرْفُ "+Q.NAMES[base][0]);$("#rep").onclick=sayIt;setTimeout(sayIt,300);
+  const dpr=Math.min(2,devicePixelRatio||1),c1=$("#c1"),c2=$("#c2");[c1,c2].forEach(x=>{x.width=S*dpr;x.height=S*dpr});
+  const g1=c1.getContext("2d"),g2=c2.getContext("2d");g1.scale(dpr,dpr);g2.scale(dpr,dpr);
+  const font=`700 ${Math.round(S*.62)}px "Noto Naskh Arabic","Amiri",serif`;
+  const drawGlyph=(ctx,fill)=>{ctx.font=font;ctx.textAlign="center";ctx.textBaseline="middle";ctx.direction="rtl";ctx.fillStyle=fill;ctx.fillText(c,S/2,S*.47)};
+  let pts=[],mask;const prep=()=>{g1.clearRect(0,0,S,S);g1.save();g1.setLineDash([10,10]);g1.strokeStyle="#cfdbe4";g1.lineWidth=2;g1.beginPath();g1.moveTo(0,S*.47);g1.lineTo(S,S*.47);g1.stroke();g1.restore();drawGlyph(g1,"#dfe8ee");
+    const m=document.createElement("canvas");m.width=S;m.height=S;const mg=m.getContext("2d");drawGlyph(mg,"#000");const d=mg.getImageData(0,0,S,S).data;
+    const step=Math.max(3,Math.round(S/70));pts=[];for(let y=0;y<S;y+=step)for(let x=0;x<S;x+=step)if(d[(y*S+x)*4+3]>128)pts.push([x,y]);
+    const md=document.createElement("canvas");md.width=S;md.height=S;const mdg=md.getContext("2d");mdg.font=font;mdg.textAlign="center";mdg.textBaseline="middle";mdg.direction="rtl";mdg.lineWidth=S*.09;mdg.strokeStyle="#000";mdg.strokeText(c,S/2,S*.47);mdg.fillText(c,S/2,S*.47);mask=mdg.getImageData(0,0,S,S).data};
+  (document.fonts&&document.fonts.load?document.fonts.load(font,c):Promise.resolve()).then(prep,prep);
+  const LW=S*.075;g2.lineCap=g2.lineJoin="round";g2.lineWidth=LW;g2.strokeStyle=getComputedStyle(document.body).getPropertyValue(st.h==="f"?"--f":st.h==="d"?"--d":st.h==="k"?"--k":"--s")||"#e8590c";
+  let drawing=false,last=null,out=0,inn=0,done=false;
+  const pos=e=>{const r=c2.getBoundingClientRect();return [(e.clientX-r.left)*S/r.width,(e.clientY-r.top)*S/r.height]};
+  const check=()=>{if(done||!pts.length)return;const W=c2.width,d=g2.getImageData(0,0,W,c2.height).data;let hit=0;for(const [x,y] of pts){if(d[((Math.round(y*dpr))*W+Math.round(x*dpr))*4+3]>40)hit++}
+    const cov=hit/pts.length,bad=out/Math.max(1,out+inn);$("#m").style.width=Math.min(100,Math.round(cov/.6*100))+"%";
+    if(cov>=.6&&bad<.45){done=true;praise();fx(12);setTimeout(()=>{Qz.n++;render()},1300)}};
+  c2.onpointerdown=e=>{if(done)return;drawing=true;c2.setPointerCapture(e.pointerId);last=pos(e);g2.beginPath();g2.arc(last[0],last[1],LW/2,0,7);g2.fillStyle=g2.strokeStyle;g2.fill()};
+  c2.onpointermove=e=>{if(!drawing)return;const p=pos(e);g2.beginPath();g2.moveTo(last[0],last[1]);g2.lineTo(p[0],p[1]);g2.stroke();
+    if(mask){const ix=(Math.round(p[1])*S+Math.round(p[0]))*4+3;if(mask[ix]>40)inn++;else out++}last=p};
+  c2.onpointerup=c2.onpointercancel=()=>{if(!drawing)return;drawing=false;check()};
+  $("#clr").onclick=()=>{g2.clearRect(0,0,S,S);out=inn=0;$("#m").style.width="0"};$("#skip").onclick=()=>{Qz.n++;render()}}
+
+/* ========== المراجعة الذكية ========== */
+function vReview(A){const k=K();const doneIdx=ST.reduce((m,st,j)=>stCount(st)?j:m,0);
+  const weak=Object.entries(k.err).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);const wS=weak.filter(x=>Q.graphemes(x).length===1),wW=weak.filter(x=>Q.graphemes(x).length>1);
+  const st={id:"rev",h:ST[doneIdx].h,L:[],W:[],S:[],pairs:[]};
+  if(!view.sub){A.innerHTML=`<div class="panel"><h2 style="margin-top:0">🔁 المراجعة الذكية</h2><p class="muted">تجمع ما أخطأ فيه ${esc(k.name)} من قبل، مع عيّنة مما تعلّمه حتى المرحلة ${ar(ST[doneIdx].id)}. كلما أجاب صحيحًا قلّ ظهوره.</p>
+    <p>${weak.length?`يحتاج تدريبًا على: <span class="rd" style="font-size:1.6rem">${weak.slice(0,12).map(esc).join(" · ")}</span>`:"لا توجد أخطاء محفوظة بعد — ستكون المراجعة من كل ما سبق."}</p>
+    <div class="row"><button class="btn y big" id="r1">👂 اسمع واختر</button><button class="btn t big" id="r2">🎧 إملاء</button><button class="btn big" id="r3">📍 مكان الحرف</button></div></div>`;
+    $("#r1").onclick=()=>{view.sub="listen";view.q=null;render()};$("#r2").onclick=()=>{view.sub="dict";view.q=null;render()};$("#r3").onclick=()=>{view.sub="pos";view.q=null;render()};return}
+  A.innerHTML=`<div class="row" style="justify-content:flex-start;margin-bottom:10px"><button class="btn" id="bk">→ المراجعة</button></div><div class="panel" id="P"></div>`;$("#bk").onclick=()=>{view.sub=null;view.q=null;render()};
+  const P=$("#P");const learned=lettersUpTo(doneIdx);
+  const fakeSt=Object.assign({},ST[doneIdx],{id:"rev"});
+  if(view.sub==="listen"){const pool=[...new Set(wS.concat(shuffle(learned).slice(0,8).map(c=>Q.sylFor(c,pick(Q.harOf(ST[doneIdx]))))))].filter(Boolean);sListen(P,fakeSt,doneIdx,pool)}
+  else if(view.sub==="pos")sPos(P,Object.assign({},fakeSt,{L:shuffle(learned).slice(0,4)}),doneIdx);
+  else{const bank=wordsUpTo(doneIdx).filter(x=>x.e);const L=shuffle(bank.filter(x=>wW.includes(x.w))).concat(shuffle(bank)).slice(0,5).map(x=>[x.w,x.e]);wordGame(P,fakeSt,doneIdx,"dict",L)}}
+
+/* ========== اختبار الدقيقة (الطلاقة) ========== */
+let MT=null;
+function vMinute(A){const k=K();const doneIdx=Math.max(0,ST.reduce((m,st,j)=>stCount(st)?j:m,0));
+  if(view.lvl==null)view.lvl=doneIdx;const st=ST[view.lvl];
+  if(!view.items){const ws=wordsUpTo(view.lvl).map(x=>x.w);const sy=sylsFor(st,view.lvl);let it=[];while(it.length<30)it=it.concat(shuffle(ws.concat(sy)));view.items=it.slice(0,30);view.x={};view.last=null;view.phase="ready"}
+  const H=(k.flu||[]).slice(-8),mx=Math.max(10,...H.map(x=>x.n));
+  A.innerHTML=`<div class="panel"><div class="row" style="justify-content:space-between"><h2 style="margin:0">⏱️ اختبار الدقيقة — ${esc(k.name)}</h2>
+    <label class="pill">حتى المرحلة <select id="lv" style="font:inherit">${ST.map((s,j)=>`<option value="${j}" ${j===view.lvl?"selected":""}>${ar(s.id)} · ${esc(s.t)}</option>`).join("")}</select></label></div>
+    <p class="muted small">${view.phase==="ready"?"اضغط «ابدأ» ويقرأ الطفل البطاقات بالترتيب من اليمين. إذا أخطأ في بطاقة المسها لتصبح حمراء.":view.phase==="run"?"المس البطاقة التي أخطأ فيها الطفل.":"المس آخر بطاقة وصل إليها الطفل، ثم اضغط «احفظ النتيجة»."}</p>
+    <div class="row"><span class="timer" id="tm">${view.phase==="run"?"":"٠:٦٠"}</span>${view.phase==="ready"?`<button class="btn y big" id="go">▶ ابدأ</button>`:view.phase==="run"?`<button class="btn" id="stop">⏹ إنهاء الآن</button>`:`<button class="btn t big" id="sv">💾 احفظ النتيجة</button>`}<button class="btn" id="new">🔀 بطاقات جديدة</button></div>
+    <div class="mgrid" style="margin-top:12px">${view.items.map((w,j)=>`<button class="mi ${view.x[j]?"x":""} ${view.last===j?"last":""}" data-j="${j}">${esc(w)}</button>`).join("")}</div>
+    ${H.length?`<h3>آخر النتائج (كلمة صحيحة في الدقيقة)</h3><div class="hist">${H.map(x=>`<div><span style="width:90px">${new Date(x.d).toLocaleDateString("ar-SA",{day:"numeric",month:"short"})}</span><i style="width:${Math.round(x.n/mx*70)}%"></i><b>${ar(x.n)}</b></div>`).join("")}</div>`:""}</div>`;
+  $("#lv").onchange=e=>{view.lvl=+e.target.value;view.items=null;clearInterval(MT);render()};$("#new").onclick=()=>{view.items=null;clearInterval(MT);render()};
+  A.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(view.phase==="run"){view.x[j]=!view.x[j];b.classList.toggle("x")}else if(view.phase==="end"){view.last=j;render()}});
+  const g=$("#go");if(g)g.onclick=()=>{view.phase="run";view.t0=Date.now();say(Q.SAY.go);render();tick()};
+  const s=$("#stop");if(s)s.onclick=()=>{clearInterval(MT);view.phase="end";render()};
+  const sv=$("#sv");if(sv)sv.onclick=()=>{if(view.last==null){toast("المس آخر بطاقة وصل إليها الطفل");return}const wrong=Object.keys(view.x).filter(j=>view.x[j]&&+j<=view.last).length;const n=Math.max(0,view.last+1-wrong);
+    k.flu=k.flu||[];k.flu.push({d:Date.now(),n,s:ST[view.lvl].id});save();fx();toast(`النتيجة: ${ar(n)} بطاقة صحيحة في الدقيقة`);say(Q.PRAISE[0]);view.items=null;render()};
+  if(view.phase==="run")tick()}
+function tick(){clearInterval(MT);const up=()=>{const left=Math.max(0,60-Math.floor((Date.now()-view.t0)/1000));const el=$("#tm");if(el)el.textContent="٠:"+ar(String(left).padStart(2,"0"));if(left<=0){clearInterval(MT);view.phase="end";toast("⏰ انتهت الدقيقة");render()}};up();MT=setInterval(up,500)}
+
+/* ========== الأطفال ========== */
+function dlgKids(){const d=document.createElement("div");d.className="dlg";const draw=()=>{const ks=Object.entries(DB.kids);
+  d.innerHTML=`<div><h3>👤 من يتعلّم الآن؟</h3><p class="muted small">على السبورة اختر «الصف كله». في البيت أضف اسم طفلك ليُحفظ تقدّمه على هذا الجهاز.</p>
+    ${ks.map(([id,x])=>{const n=ST.filter(st=>stCount2(x,st)>=stations(st).length).length;const fl=(x.flu||[]).slice(-1)[0];const weak=Object.entries(x.err||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(e=>e[0]);
+      return `<div class="kid ${id===DB.cur?"cur":""}"><div class="grow"><b>${esc(x.name)}</b><small>⭐ ${ar(x.stars||0)} · أنهى ${ar(n)} من ${ar(ST.length)} مرحلة${fl?` · آخر اختبار دقيقة: ${ar(fl.n)}`:""}${weak.length?` · يحتاج: <span class="rd">${weak.map(esc).join("، ")}</span>`:""}</small></div>
+        <button class="btn" data-use="${id}">${id===DB.cur?"✔ الحالي":"اختر"}</button>${id!=="class"?`<button class="btn" data-del="${id}" title="حذف">🗑️</button>`:""}</div>`}).join("")}
+    <div class="row" style="margin-top:10px"><input type="text" id="nm" placeholder="اسم الطفل" maxlength="30" style="flex:1"><button class="btn t" id="add">＋ أضف</button></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="cl">إغلاق</button></div></div>`;
+  d.querySelector("#cl").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
+  d.querySelector("#add").onclick=()=>{const n=d.querySelector("#nm").value.trim();if(!n)return;const id="k"+Date.now();DB.kids[id]={name:n,st:{},err:{},flu:[],stars:0};DB.cur=id;save();drawTop();render();draw()};
+  d.querySelectorAll("[data-use]").forEach(b=>b.onclick=()=>{DB.cur=b.dataset.use;save();drawTop();render();d.remove()});
+  d.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const x=DB.kids[b.dataset.del];if(!confirm(`حذف «${x.name}» وكل تقدّمه من هذا الجهاز؟ لا يمكن التراجع.`))return;delete DB.kids[b.dataset.del];if(!DB.kids[DB.cur])DB.cur="class";save();drawTop();render();draw()})};
+  draw();document.body.appendChild(d)}
+function stCount2(x,st){const s=(x.st||{})[st.id]||{};return stations(st).filter(y=>s[y[0]]).length}
+
+/* ========== رابط ولي الأمر ========== */
+function dlgShare(){const d=document.createElement("div");d.className="dlg";
+  const msg=`أقرأ وأكتب 🚀 — برنامج تعلّم القراءة والكتابة لطفلك (روضة الدروس · مجمع ابن تيمية).\nافتح الرابط على الجوال أو التاب أو اللابتوب، وأضف اسم طفلك، وتدرّب معه ١٠ دقائق يوميًا:\n${SHARE_URL}`;
+  d.innerHTML=`<div><h3>📤 أرسله لولي الأمر</h3><p>يفتح ولي الأمر هذا الرابط على أي جهاز — لا يحتاج تسجيل دخول، ويُحفظ تقدّم الطفل على جهازه:</p>
+    <div class="link">${SHARE_URL}</div><div id="qr"></div><p class="muted small" id="qrt" style="text-align:center" hidden>امسح الرمز بكاميرا الجوال لفتح البرنامج</p>
+    <div class="row"><button class="btn y" id="cp">📋 نسخ الرسالة</button>${navigator.share?`<button class="btn t" id="sh">📤 مشاركة</button>`:""}<a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">واتساب</a><button class="btn" id="cl">إغلاق</button></div>
+    <p class="muted small">نصيحة لولي الأمر: جلسة قصيرة كل يوم أفضل من جلسة طويلة. امدح طفلك على المحاولة، ولا تنتقل للمرحلة التالية قبل أن يقرأ المرحلة الحالية بسهولة.</p></div>`;
+  document.body.appendChild(d);d.querySelector("#cl").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
+  d.querySelector("#cp").onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast("✔ نُسخت الرسالة")}catch(e){toast("انسخ الرابط يدويًا")}};
+  const sh=d.querySelector("#sh");if(sh)sh.onclick=()=>navigator.share({title:"أقرأ وأكتب",text:msg}).catch(()=>{});
+  const mk=()=>{try{new QRCode(d.querySelector("#qr"),{text:SHARE_URL,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});d.querySelector("#qrt").hidden=false}catch(e){}};
+  if(window.QRCode)mk();else{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=mk;document.head.appendChild(s)}}
+
+addEventListener("keydown",e=>{if(e.key==="Escape"){const d=document.querySelector(".dlg");if(d)d.remove()}});
+addEventListener("resize",()=>{if(view.v==="stage"&&view.stn==="write"){clearTimeout(window.__rz);window.__rz=setTimeout(render,300)}});
+drawTop();render();
+</script>
+</body>
+</html>
