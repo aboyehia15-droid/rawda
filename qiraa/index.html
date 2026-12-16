@@ -109,7 +109,7 @@ main{max-width:1500px;margin:0 auto;padding:clamp(10px,2vw,24px) clamp(10px,2.5v
 .dlg h3{margin:0 0 10px}.kid{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);margin-bottom:8px}
 .kid.cur{border-color:var(--teal);background:#effaf8}.kid .grow{flex:1}.kid small{display:block;color:var(--muted);font-weight:600;font-size:.82rem}
 input[type=text]{font:inherit;padding:10px 14px;border-radius:14px;border:2px solid var(--line);width:100%}
-.link{direction:ltr;font-family:monospace;font-size:1.05rem;background:#f1f5f8;border-radius:12px;padding:10px;text-align:center;word-break:break-all;user-select:all}
+.link{direction:rtl;font-family:monospace;font-size:1.05rem;background:#f1f5f8;border-radius:12px;padding:10px;text-align:center;word-break:break-all;user-select:all}
 #qr{display:grid;place-items:center;margin:12px auto}#qr img,#qr canvas{width:200px;height:200px}
 /* celebrate */
 .fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
@@ -384,7 +384,7 @@ function stCount2(x,st){const s=(x.st||{})[st.id]||{};return stations(st).filter
 function dlgShare(){const d=document.createElement("div");d.className="dlg";
   const msg=`أقرأ وأكتب 🚀 — برنامج تعلّم القراءة والكتابة لطفلك (روضة الدروس · مجمع ابن تيمية).\nافتح الرابط على الجوال أو التاب أو اللابتوب، وأضف اسم طفلك، وتدرّب معه ١٠ دقائق يوميًا:\n${SHARE_URL}`;
   d.innerHTML=`<div><h3>📤 أرسله لولي الأمر</h3><p>يفتح ولي الأمر هذا الرابط على أي جهاز — لا يحتاج تسجيل دخول، ويُحفظ تقدّم الطفل على جهازه:</p>
-    <div class="link">${SHARE_URL}</div><div id="qr"></div><p class="muted small" id="qrt" style="text-align:center" hidden>امسح الرمز بكاميرا الجوال لفتح البرنامج</p>
+    <div class="link"><bdi dir="ltr">${SHARE_URL}</bdi></div><div id="qr"></div><p class="muted small" id="qrt" style="text-align:center" hidden>امسح الرمز بكاميرا الجوال لفتح البرنامج</p>
     <div class="row"><button class="btn y" id="cp">📋 نسخ الرسالة</button>${navigator.share?`<button class="btn t" id="sh">📤 مشاركة</button>`:""}<a class="btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">واتساب</a><button class="btn" id="cl">إغلاق</button></div>
     <p class="muted small">نصيحة لولي الأمر: جلسة قصيرة كل يوم أفضل من جلسة طويلة. امدح طفلك على المحاولة، ولا تنتقل للمرحلة التالية قبل أن يقرأ المرحلة الحالية بسهولة.</p></div>`;
   document.body.appendChild(d);d.querySelector("#cl").onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()};
