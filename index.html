@@ -90,6 +90,28 @@ button:active,.wwcard:active{opacity:.82}
 .tfauto{text-align:center}
 .tlcard b{font-family:inherit;font-size:1.05rem;line-height:1.35;text-align:center}.tl .tfgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .tlcats{display:flex;flex-wrap:wrap;gap:8px}.tlchip{--c:#555;border:2px solid var(--c);background:#fff;color:var(--c);border-radius:999px;padding:8px 16px;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}.tlchip[aria-pressed="true"]{background:var(--c);color:#fff}.tlchip small{opacity:.8}
+/* حفظ الأبيات */
+.hz{margin:14px auto 0;max-width:1100px;background:#fff;border:2px solid #cfe3ea;border-radius:22px;padding:14px 16px;display:grid;gap:12px}
+.hzhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}.hzhead h3{margin:0;font-size:1.5rem;color:#0B5C74}
+.hzsecs{display:flex;flex-wrap:wrap;gap:6px}.hzsecs .tlchip{font-size:.95rem;padding:6px 12px}
+.hzctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.hzctl label{display:flex;align-items:center;gap:6px;font-weight:800}
+.hzctl select{font:inherit;font-weight:800;font-size:1.05rem;padding:6px 10px;border:2px solid #0B7A99;border-radius:12px;background:#fff;color:var(--ink)}
+.hzchk{padding:6px 12px;border-radius:12px;background:#f1f7f9;cursor:pointer}.hzchk input{width:20px;height:20px}
+.hzbtns{justify-content:flex-start}.btn.big{font-size:1.2rem;padding:12px 24px}
+.hzcard{border-radius:20px;background:linear-gradient(180deg,#f3fbfd,#fff);border:2px solid #9fd3e0;padding:12px 16px;text-align:center}
+.hzn{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;color:#0B5C74}.hzn b{font-size:1.6rem;color:#E5533D}.hzn small{color:var(--muted);font-weight:700}
+.hzt{font-family:"Amiri","Noto Naskh Arabic",serif;font-size:clamp(1.6rem,3.4vw,2.6rem);line-height:1.9;color:#14283a;margin:6px 0}.hzt p{margin:0}.hzt p+p{color:#0B5C74}
+.hzt.hid p{filter:blur(14px);user-select:none}
+.hzr{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-weight:700;color:var(--muted)}.hzr i{width:16px;height:16px;border-radius:50%;background:#e3ebf0}.hzr i.on{background:#2E9E5B}.hzr i.cur{background:#ffc23d;box-shadow:0 0 0 3px rgba(255,194,61,.35)}.hzr span{margin-inline-start:8px}
+.hzsay{margin-top:8px;font-size:1.4rem;font-weight:800;color:#C2410C;animation:pulse 1.2s infinite}
+.hzlist{display:grid;gap:6px;padding:0 12px 12px;max-height:60vh;overflow:auto}.hzlist h4{margin:10px 0 2px;color:#0B7A99;font-size:1.1rem}
+.hzv{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px 14px;align-items:center;text-align:start;padding:6px 10px;border-radius:12px;border:2px solid transparent;background:#f8fbfc;font:inherit;cursor:pointer;font-family:"Amiri","Noto Naskh Arabic",serif;font-size:1.2rem;line-height:1.8;color:var(--ink)}
+.hzv b{font-family:inherit;min-width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#0B7A99;color:#fff;font-size:1.05rem}
+.hzv.in{background:#eaf6f9;border-color:#bfe0ea}.hzv.on{background:#fff6d6;border-color:#ffc23d}.hzv.on b{background:#E5533D}
+@media (max-width:700px){.hzv{grid-template-columns:auto 1fr}.hzv span+span{grid-column:2}}
+.tfw>.hzbadge{inset:10px 10px auto auto;width:auto;height:auto}.tfw>.hzcover{inset:33% 2% 27% 41%;width:auto;height:auto}
+.hzbadge{position:absolute;top:10px;right:10px;z-index:3;background:rgba(11,92,116,.92);color:#fff;font-weight:800;padding:6px 14px;border-radius:999px;font-size:clamp(.9rem,1.6vw,1.3rem);pointer-events:none}
+.hzcover{position:absolute;z-index:2;right:2%;left:41%;top:33%;bottom:27%;border-radius:18px;background:#f6f1e7;display:grid;place-content:center;justify-items:center;gap:6px;color:#0B5C74;font-weight:800;font-size:clamp(1rem,2.2vw,1.8rem);pointer-events:none}.hzcover b{font-size:2.2em}
 .tlthanks{margin:8px auto 0;text-align:center;font-size:1.05rem;line-height:1.8;color:#0B5C74;font-weight:700}.tlsec h3{margin:6px 0 10px;font-size:1.35rem;color:var(--c);border-inline-start:6px solid var(--c);padding-inline-start:10px}
 @media (max-width:820px){.tl .tfgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tlcard b{font-size:.95rem}}
 
@@ -4104,22 +4126,75 @@ const TL_C=[["letters","🔤","الحروف والحركات","#E5533D",[1,2,3,4
 const TL_WIDE=[59,60,61,62,63,71],TL_LOCAL=[19],TL_CLIP=i=>TL_LOCAL.includes(i)?`https://aboyehia15-droid.github.io/rawda/taallam/ta-${i}.mp4?v=1`:`https://github.com/aboyehia15-droid/rawda/releases/download/taallam/ta-${i}.mp4`,TL_THUMB=i=>`taallam/thumbs/${i}.jpg?v=${TL_WIDE.includes(i)?3:1}`;
 const TL_THANKS={19:"🌹 شكر وتقدير: التصميم الأصلي للمدرسة القرآنية الوقفية، والتسجيل الصوتي من صفحة تلاوات ليبية — جزاهم الله خيرًا"};
 const TL={cur:null};
+/* ===== حفظ الأبيات: ترقيم أبيات المتن، واختيار «من بيت إلى بيت» وتكرار كل بيت والمقطع كله ===== */
+const TL_HIFZ={19:"taallam/tuhfa.json?v=1"};let HZD=null,HZ=null;
+function hifzInit(i,V,host){const box=host.querySelector("#hzBox");if(!box)return;
+  (HZD?Promise.resolve(HZD):fetch(TL_HIFZ[i]).then(r=>r.json()).then(d=>HZD=d)).then(D=>hifzUI(D,V,host)).catch(()=>{box.innerHTML='<p class="muted">تعذّر تحميل الأبيات — تأكد من الاتصال بالإنترنت.</p>'})}
+function hifzUI(D,V,host){const box=host.querySelector("#hzBox"),N=D.v.length,q=x=>host.querySelector(x);
+  const P=Object.assign({from:1,to:N,rep:3,all:1,gap:0,hide:false},S.tlHz||{});P.from=Math.min(Math.max(1,P.from),N);P.to=Math.min(Math.max(P.from,P.to),N);
+  const secOf=n=>{let t="";D.s.forEach(([nm,a])=>{if(n>=a)t=nm});return t};
+  const secRange=k=>[D.s[k][1],k+1<D.s.length?D.s[k+1][1]-1:N];
+  const opts=(sel,arr)=>arr.map(([v,t])=>`<option value="${v}" ${v===sel?"selected":""}>${t}</option>`).join("");
+  const nums=Array.from({length:N},(_,k)=>[k+1,ar(k+1)]);
+  box.innerHTML=`<div class="hzhead"><h3>🔁 حفظ الأبيات</h3><span class="muted">متن تحفة الأطفال · ${ar(N)} بيتًا</span></div>
+    <div class="hzsecs"><button class="tlchip" data-hs="-1" style="--c:#0B7A99">📜 المتن كله</button>${D.s.map(([nm,a],k)=>{const[r1,r2]=secRange(k);return `<button class="tlchip" data-hs="${k}" style="--c:#0B7A99">${esc(nm)} <small>${ar(r1)}–${ar(r2)}</small></button>`}).join("")}</div>
+    <div class="hzctl">
+      <label>من البيت <select id="hzFrom">${opts(P.from,nums)}</select></label>
+      <label>إلى البيت <select id="hzTo">${opts(P.to,nums)}</select></label>
+      <label>تكرار كل بيت <select id="hzRep">${opts(P.rep,[[1,"مرة"],[2,"مرتان"],[3,"٣ مرات"],[4,"٤ مرات"],[5,"٥ مرات"],[7,"٧ مرات"],[10,"١٠ مرات"]])}</select></label>
+      <label>تكرار المقطع كله <select id="hzAll">${opts(P.all,[[1,"مرة"],[2,"مرتان"],[3,"٣ مرات"],[5,"٥ مرات"],[0,"بلا توقف ∞"]])}</select></label>
+      <label>مهلة للترديد بعد البيت <select id="hzGap">${opts(P.gap,[[0,"بدون"],[3,"٣ ثوانٍ"],[5,"٥ ثوانٍ"],[8,"٨ ثوانٍ"],[12,"١٢ ثانية"]])}</select></label>
+      <label class="hzchk"><input type="checkbox" id="hzHide" ${P.hide?"checked":""}> 🙈 إخفاء البيت للتسميع</label></div>
+    <div class="row hzbtns"><button class="btn primary big" id="hzGo">▶ ابدأ التحفيظ</button><button class="btn big" id="hzStop" disabled>⏸ إيقاف</button><span class="muted small" id="hzSum"></span></div>
+    <div class="hzcard" id="hzCard"></div>
+    <details class="ddbox hzlistbox" open><summary>📜 أبيات المتن مرقّمة — اضغط البيت لتكراره وحده</summary><div class="hzlist" id="hzList">${D.v.map((v,k)=>{const n=k+1,h=D.s.find(x=>x[1]===n);return `${h?`<h4>${esc(h[0])}</h4>`:""}<button class="hzv" data-hv="${n}"><b>${ar(n)}</b><span>${esc(v[2])}</span><span>${esc(v[3])}</span></button>`}).join("")}</div></details>`;
+  const save2=()=>{S.tlHz={from:P.from,to:P.to,rep:P.rep,all:P.all,gap:P.gap,hide:P.hide};save()};
+  const sum=()=>{const c=P.to-P.from+1;q("#hzSum").textContent=`${ar(c)} ${c===1?"بيت":c===2?"بيتان":c<11?"أبيات":"بيتًا"} × ${ar(P.rep)} لكل بيت${P.all===0?" · المقطع بلا توقف":P.all>1?` · المقطع ${ar(P.all)} مرات`:""}`;
+    host.querySelectorAll("[data-hv]").forEach(b=>{const n=+b.dataset.hv;b.classList.toggle("in",n>=P.from&&n<=P.to)})};
+  const card=(n,r,rr,say)=>{const v=D.v[n-1];q("#hzCard").innerHTML=`<div class="hzn"><span>البيت <b>${ar(n)}</b> من ${ar(N)}</span><small>${esc(secOf(n))}</small></div>
+      <div class="hzt${P.hide?" hid":""}"><p>${esc(v[2])}</p><p>${esc(v[3])}</p></div>
+      <div class="hzr">${Array.from({length:P.rep},(_,k)=>`<i class="${k<r?"on":k===r?"cur":""}"></i>`).join("")}<span>التكرار ${ar(Math.min(r+1,P.rep))} من ${ar(P.rep)}${P.all!==1?` · المقطع ${ar(rr+1)}${P.all?" من "+ar(P.all):""}`:""}</span></div>${say?`<div class="hzsay">🗣️ ردِّد البيت الآن…</div>`:""}`;
+    const bd=q("#hzBadge");if(bd){bd.hidden=false;bd.textContent=`البيت ${ar(n)} / ${ar(N)} · 🔁 ${ar(Math.min(r+1,P.rep))}/${ar(P.rep)}`}
+    host.querySelectorAll("[data-hv]").forEach(b=>b.classList.toggle("on",+b.dataset.hv===n));
+    const cv=q("#hzCover");if(cv)cv.hidden=!P.hide};
+  const setRange=(a,b)=>{P.from=a;P.to=b;q("#hzFrom").value=a;q("#hzTo").value=b;save2();sum()};
+  const stop=(msg)=>{if(HZ){HZ.on=false;clearTimeout(HZ.t);cancelAnimationFrame(HZ.raf)}HZ=null;try{V.pause()}catch(e){}q("#hzGo").disabled=false;q("#hzStop").disabled=true;const bd=q("#hzBadge");if(bd)bd.hidden=true;const cv=q("#hzCover");if(cv)cv.hidden=true;if(msg)flash(msg,"ok")};
+  const seek=n=>{const v=D.v[n-1];V.currentTime=v[0];V.play().catch(()=>{})};
+  const loop=()=>{if(!HZ||!HZ.on)return;if(!document.contains(V)){stop();return}const v=D.v[HZ.cur-1];
+    if(!HZ.wait&&!V.paused&&V.currentTime>=v[1]){HZ.r++;let nx=HZ.cur;
+      if(HZ.r>=P.rep){HZ.r=0;nx=HZ.cur+1;if(nx>P.to){HZ.rr++;if(P.all===0||HZ.rr<P.all)nx=P.from;else{card(HZ.cur,P.rep-1,HZ.rr-1);stop("أحسنتم! انتهى التكرار — بارك الله فيكم");return}}}
+      const go=()=>{if(!HZ||!HZ.on)return;HZ.wait=false;HZ.cur=nx;card(HZ.cur,HZ.r,HZ.rr);seek(HZ.cur)};
+      if(P.gap>0){HZ.wait=true;V.pause();card(HZ.cur,HZ.r,HZ.rr,true);HZ.t=setTimeout(go,P.gap*1000)}else go()}
+    HZ.raf=requestAnimationFrame(loop)};
+  const start=(a,b)=>{if(a!=null)setRange(a,b);stop();HZ={on:true,cur:P.from,r:0,rr:0,wait:false};q("#hzGo").disabled=true;q("#hzStop").disabled=false;card(HZ.cur,0,0);seek(HZ.cur);loop();
+    const w=q("#tlW");if(w&&w.getBoundingClientRect().top<0)w.scrollIntoView({behavior:"smooth",block:"start"})};
+  q("#hzFrom").onchange=e=>{const a=+e.target.value;setRange(a,Math.max(a,P.to))};
+  q("#hzTo").onchange=e=>{const b=+e.target.value;setRange(Math.min(P.from,b),b)};
+  q("#hzRep").onchange=e=>{P.rep=+e.target.value;save2();sum()};q("#hzAll").onchange=e=>{P.all=+e.target.value;save2();sum()};
+  q("#hzGap").onchange=e=>{P.gap=+e.target.value;save2()};q("#hzHide").onchange=e=>{P.hide=e.target.checked;save2();if(HZ)card(HZ.cur,HZ.r,HZ.rr);else{const cv=q("#hzCover");if(cv)cv.hidden=true}};
+  q("#hzGo").onclick=()=>start();q("#hzStop").onclick=()=>stop();
+  host.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>{const k=+b.dataset.hs;const[a,c]=k<0?[1,N]:secRange(k);setRange(a,c)});
+  host.querySelectorAll("[data-hv]").forEach(b=>b.onclick=()=>{const n=+b.dataset.hv;start(n,n)});
+  V.addEventListener("pause",()=>{if(HZ&&HZ.on&&!HZ.wait&&!V.seeking&&V.currentTime<D.v[HZ.cur-1][1]-0.3){q("#hzGo").disabled=false}});
+  V.addEventListener("play",()=>{if(HZ&&HZ.on){q("#hzGo").disabled=true}});
+  sum();card(P.from,0,0);const bd=q("#hzBadge");if(bd)bd.hidden=true}
 function tlInfo(i){const v=TL_V.find(x=>x[0]===i),c=TL_C.find(x=>x[4].includes(i));return{v,c}}
 function tlOrder(){const k=S.taallamCat||"all";return k==="all"?TL_C.flatMap(c=>c[4]):(TL_C.find(c=>c[0]===k)||TL_C[0])[4]}
 function tlDur(d){return`${ar(Math.floor(d/60))}:${ar(Math.floor(d%60/10))}${ar(d%10)}`}
-function stopTaallam(){if(mode!=="taallam")TL.cur=null;const v=document.getElementById("tlV");if(v)try{v.pause();v.removeAttribute("src");v.load()}catch(e){}}
+function stopTaallam(){if(HZ){HZ.on=false;clearTimeout(HZ.t);HZ=null}if(mode!=="taallam")TL.cur=null;const v=document.getElementById("tlV");if(v)try{v.pause();v.removeAttribute("src");v.load()}catch(e){}}
 function tlOpen(i){TL.cur=i;if(mode!=="taallam"){mode="taallam";renderNav();renderMain()}else renderTaallamView($("#modeView"))}
 function renderTaallamView(host){const order=tlOrder(),k=S.taallamCat||"all";
   if(TL.cur){const i=TL.cur,{v,c}=tlInfo(i);let ord=order.includes(i)?order:TL_C.flatMap(c=>c[4]);const p=ord.indexOf(i);
     host.innerHTML=`<section class="tafs tl"><div class="tfbar"><button class="btn" id="tlBack">↩ كل الفيديوهات</button><h2><span class="tfic sm" style="--c:${c[3]}">${v[2]}</span> ${esc(v[1])} <small>${c[1]} ${esc(c[2])}</small></h2>
       <div class="tfnav"><button class="btn" id="tlPrev" ${p<=0?"disabled":""}>▶ السابق</button><button class="btn" id="tlNext" ${p>=ord.length-1?"disabled":""}>التالي ◀</button><button class="btn" id="tlFs">⛶ ملء الشاشة</button></div></div>
-      <div class="tfw${i>=20&&!TL_WIDE.includes(i)?" vert":""}" id="tlW"><video id="tlV" src="${TL_CLIP(i)}" poster="${TL_THUMB(i)}" controls autoplay playsinline preload="auto"></video></div>
+      <div class="tfw${i>=20&&!TL_WIDE.includes(i)?" vert":""}" id="tlW"><video id="tlV" src="${TL_CLIP(i)}" poster="${TL_THUMB(i)}" controls ${TL_HIFZ[i]?"":"autoplay"} playsinline preload="auto"></video>${TL_HIFZ[i]?`<div class="hzbadge" id="hzBadge" hidden></div><div class="hzcover" id="hzCover" hidden><b>🙈</b><span>سمِّع البيت من حفظك</span></div>`:""}</div>
+      ${TL_HIFZ[i]?`<div id="hzBox" class="hz"><div class="hzload"><span class="spin"></span> تحميل الأبيات…</div></div>`:""}
       <div class="tfauto"><label><input type="checkbox" id="tlAuto" ${S.taallamAuto?"checked":""}> شغّل الفيديو التالي تلقائيًا</label></div>${TL_THANKS[i]?`<p class="tlthanks">${esc(TL_THANKS[i])}</p>`:""}</section>`;
     const q=x=>host.querySelector(x);q("#tlBack").onclick=()=>{TL.cur=null;stopTaallam();renderTaallamView(host)};
     q("#tlPrev").onclick=()=>{if(p>0)tlOpen(ord[p-1])};q("#tlNext").onclick=()=>{if(p<ord.length-1)tlOpen(ord[p+1])};
     q("#tlFs").onclick=()=>{const w=q("#tlW");try{(w.requestFullscreen||w.webkitRequestFullscreen).call(w)}catch(e){}};
     q("#tlAuto").onchange=e=>{S.taallamAuto=e.target.checked;save()};
-    const V=q("#tlV");V.onended=()=>{if(S.taallamAuto&&p<ord.length-1)tlOpen(ord[p+1])};V.onerror=()=>flash("تعذّر تشغيل الفيديو — تأكد من الاتصال بالإنترنت","err");V.play().catch(()=>{});
+    const V=q("#tlV");V.onended=()=>{if(S.taallamAuto&&p<ord.length-1)tlOpen(ord[p+1])};V.onerror=()=>flash("تعذّر تشغيل الفيديو — تأكد من الاتصال بالإنترنت","err");if(TL_HIFZ[i])hifzInit(i,V,host);else V.play().catch(()=>{});
     window.scrollTo({top:0});return}
   const card=i=>{const{v,c}=tlInfo(i);return`<button class="tfcard tlcard" data-tl="${i}" style="--c:${c[3]}"><span class="tfimg"><img src="${TL_THUMB(i)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="tfbadge">${v[2]}</span></span><b>${esc(v[1])}</b><i>⏱️ ${tlDur(v[3])}</i></button>`};
   const cats=k==="all"?TL_C:TL_C.filter(c=>c[0]===k);
