@@ -176,7 +176,9 @@ function addErr(x,d){const k=K();k.err[x]=Math.max(0,(k.err[x]||0)+d);if(!k.err[
 /* ========== الصوت: حامد فقط ========== */
 const AU={map:null,urls:{},el:new Audio(),tok:0};
 const vkey=t=>String(t||"").replace(/[.؟?!:،]+/g,"").replace(/\s+/g," ").trim().normalize("NFC");
-const voiceP=fetch("voice.json?v=1").then(r=>r.ok?r.json():null).then(d=>{AU.map=(d&&d.items)||{}}).catch(()=>{AU.map={}});
+const VFAM=(()=>{try{const f=localStorage.getItem("rawda_vfam");return /^(salma|sana)$/.test(f||"")?f:""}catch(e){return ""}})();
+const vfetch=(base,f)=>(f?fetch(base+"-"+f+".json?v=1").then(r=>r.ok?r.json():null).catch(()=>null):Promise.resolve(null)).then(d=>d||fetch(base+".json?v=1").then(r=>r.ok?r.json():null));
+const voiceP=vfetch("voice",VFAM).then(d=>{AU.map=(d&&d.items)||{}}).catch(()=>{AU.map={}});
 function clipUrl(k){if(AU.urls[k])return AU.urls[k];const it=(AU.map&&AU.map[k])||(AU.noor&&AU.noor[k]);if(!it)return null;const bs=atob(it.b64),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);return AU.urls[k]=URL.createObjectURL(new Blob([u],{type:it.type||"audio/mpeg"}))}
 function stopSay(){AU.tok++;try{AU.el.pause()}catch(e){}}
 async function say(t){const tok=++AU.tok;if(!AU.map)await voiceP;if(view.v==="practice"&&!AU.noor)await loadNoorVoice();if(tok!==AU.tok)return;const k=vkey(t);const u=clipUrl(k);
@@ -416,7 +418,7 @@ function dlgShare(){const d=document.createElement("div");d.className="dlg";
 
 /* ========== 🎯 التدريبات العامة (نور البيان + مراحل أقرأ وأكتب) ========== */
 let NOORP=null;
-function loadNoorVoice(){if(!NOORP)NOORP=fetch("voice-noor.json?v=1").then(r=>r.ok?r.json():null).then(d=>{AU.noor=(d&&d.items)||{}}).catch(()=>{AU.noor={}});return NOORP}
+function loadNoorVoice(){if(!NOORP)NOORP=vfetch("voice-noor",VFAM).then(d=>{AU.noor=(d&&d.items)||{}}).catch(()=>{AU.noor={}});return NOORP}
 const PAL=["#ff6b6b","#f59f00","#40c057","#228be6","#be4bdb","#fd7e14","#12b886","#e64980","#4c6ef5","#fab005"];
 const CARDBG=[["#fff0f6","#f783ac"],["#fff4e6","#ffa94d"],["#ebfbee","#69db7c"],["#e7f5ff","#74c0fc"],["#f3f0ff","#b197fc"],["#fff9db","#ffd43b"],["#e6fcf5","#63e6be"],["#fff5f5","#ff8787"]];
 function colorize(t){let k=0;return t.split(" ").map(w=>Q.graphemes(w).map(g=>/[\u0621-\u064A]/.test(g)?`<span style="color:${PAL[(k++)%PAL.length]}">${esc(g)}</span>`:esc(g)).join("")).join(" ")}
