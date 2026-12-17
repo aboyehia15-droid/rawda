@@ -58,5 +58,11 @@
   "path": "books/كراس كتابة القاعدة النورانية.pdf",
   "sha": "27d597b9b62b0adaf1cbb1d2aa38c46fb98a6262",
   "size": 26061212
+ },
+ {
+  "name": "نور البيان.pdf",
+  "path": "books/نور البيان.pdf",
+  "sha": "49a9ffbcd7bcb19359847db8098189d0aa99e132",
+  "size": 12662258
  }
 ]
