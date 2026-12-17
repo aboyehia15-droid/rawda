@@ -434,7 +434,7 @@ function vPractice(A){const P=PR();loadNoorVoice();
   A.innerHTML=`<div class="prhead"><h2>🎯 التدريبات العامة</h2><span class="muted">اختر، ثم المس أي بطاقة ليقرأها حامد — أو كبّرها على السبورة</span></div>
    <div class="prbox">
     <div class="prrow"><b>📚 المصدر</b>${chip("src","noor","📗 نور البيان",P.src==="noor","#2b8a3e")}${chip("src","qiraa","🚀 مراحل أقرأ وأكتب",P.src==="qiraa","#e8590c")}</div>
-    <div class="prrow"><b>📖 الدرس</b>${chip("unit","all","🌈 الكل",P.unit==="all","#495057")}${units.map(([v,l,c])=>chip("unit",v,esc(l),P.unit===v,c)).join("")}</div>
+    <div class="prrow"><b>📖 الدرس</b>${chip("unit","all","📚 الكل",P.unit==="all","#495057")}${units.map(([v,l,c])=>chip("unit",v,esc(l),P.unit===v,c)).join("")}</div>
     <div class="prrow"><b>🧩 النوع</b>${chip("type","letters","🔤 حروف",P.type==="letters","#be4bdb")}${chip("type","words","📝 كلمات",P.type==="words","#228be6")}${chip("type","sent","💬 جمل",P.type==="sent","#f59f00")}</div>
     ${P.type==="words"?`<div class="prrow"><b>📏 الطول</b>${chip("len","all","الكل",P.len==="all","#495057")}${chip("len","3","حتى ٣ أحرف",P.len==="3","#12b886")}${chip("len","45","٤–٥ أحرف",P.len==="45","#4c6ef5")}${chip("len","6","٦ فأكثر",P.len==="6","#e64980")}</div>`:""}
     <div class="prrow"><button class="btn y" id="prShuf">🔀 اخلط</button><button class="btn t" id="prAll">▶ اقرأ الكل</button><button class="btn" id="prRnd">🎲 بطاقة عشوائية</button>

@@ -3666,7 +3666,7 @@ const ZD_ADAB=[
   ["يُغَطِّي فَمَهُ عِنْدَ التَّثَاؤُبِ","🥱",1],["يَحْمَدُ اللَّهَ إِذَا عَطَسَ","🤧",1],["يُحَافِظُ عَلَى نَظَافَةِ الْمَكَانِ","🧹",1],["يَأْخُذُ أَغْرَاضَ غَيْرِهِ بِلَا إِذْنٍ","🎒",0],
   ["يُشَارِكُ أَصْدِقَاءَهُ الْأَلْعَابَ","🧸",1],["يَسْخَرُ مِنْ زُمَلَائِهِ","😝",0],["يَرْحَمُ الْحَيَوَانَ","🐈",1],["يُقَاطِعُ مَنْ يَتَكَلَّمُ","🙊",0]];
 const ZD_SAY=[["أَخَذْتُ شَيْئًا مِنْ صَدِيقِي","شُكْرًا، جَزَاكَ اللَّهُ خَيْرًا","🎁"],["أُرِيدُ أَنْ أَطْلُبَ شَيْئًا","مِنْ فَضْلِكَ","🙏"],["قَالَ لِي صَدِيقِي: شُكْرًا","عَفْوًا","😊"],["قَابَلْتُ أَصْدِقَائِي","السَّلَامُ عَلَيْكُمْ","👋"],
-  ["عَطَسْتُ","الْحَمْدُ لِلَّهِ","🤧"],["عَطَسَ أَخِي وَحَمِدَ اللَّهَ","يَرْحَمُكَ اللَّهُ","🤧"],["رَأَيْتُ شَيْئًا جَمِيلًا","مَا شَاءَ اللَّهُ","🌈"],["أَخْطَأْتُ فِي حَقِّ صَدِيقِي","آسِفٌ، سَامِحْنِي","🙇"]];
+  ["عَطَسْتُ","الْحَمْدُ لِلَّهِ","🤧"],["عَطَسَ أَخِي وَحَمِدَ اللَّهَ","يَرْحَمُكَ اللَّهُ","🤧"],["رَأَيْتُ شَيْئًا جَمِيلًا","مَا شَاءَ اللَّهُ","☀️"],["أَخْطَأْتُ فِي حَقِّ صَدِيقِي","آسِفٌ، سَامِحْنِي","🙇"]];
 const ZD_HAND=[["الْأَكْلُ وَالشُّرْبُ","الْيُمْنَى","🍽️"],["دُخُولُ الْحَمَّامِ","الرِّجْلُ الْيُسْرَى","🚪"],["الْخُرُوجُ مِنَ الْحَمَّامِ","الرِّجْلُ الْيُمْنَى","🚪"],["دُخُولُ الْمَسْجِدِ","الرِّجْلُ الْيُمْنَى","🕌"],["لُبْسُ الْحِذَاءِ","الْيُمْنَى أَوَّلًا","👟"],["الْمُصَافَحَةُ","الْيُمْنَى","🤝"]];
 const zdOther=(arr,i,n,f)=>wwRand(arr.filter((_,j)=>j!==i)).slice(0,n).map(f);
 const ZD={
@@ -4199,7 +4199,7 @@ function renderTaallamView(host){const order=tlOrder(),k=S.taallamCat||"all";
   const card=i=>{const{v,c}=tlInfo(i);return`<button class="tfcard tlcard" data-tl="${i}" style="--c:${c[3]}"><span class="tfimg"><img src="${TL_THUMB(i)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="tfbadge">${v[2]}</span></span><b>${esc(v[1])}</b><i>⏱️ ${tlDur(v[3])}</i></button>`};
   const cats=k==="all"?TL_C:TL_C.filter(c=>c[0]===k);
   host.innerHTML=`<section class="tafs tl"><div class="tfhead"><div><h2>🧸 تعلم</h2><span class="small muted">فيديوهات تعليمية مصنّفة: اختر القسم ثم اضغط الفيديو</span></div></div>
-    <div class="tlcats"><button class="tlchip" data-cat="all" aria-pressed="${k==="all"}" style="--c:#555">🌈 الكل <small>${ar(TL_V.length)}</small></button>${TL_C.map(c=>`<button class="tlchip" data-cat="${c[0]}" aria-pressed="${k===c[0]}" style="--c:${c[3]}">${c[1]} ${esc(c[2])} <small>${ar(c[4].length)}</small></button>`).join("")}</div>
+    <div class="tlcats"><button class="tlchip" data-cat="all" aria-pressed="${k==="all"}" style="--c:#555">📚 الكل <small>${ar(TL_V.length)}</small></button>${TL_C.map(c=>`<button class="tlchip" data-cat="${c[0]}" aria-pressed="${k===c[0]}" style="--c:${c[3]}">${c[1]} ${esc(c[2])} <small>${ar(c[4].length)}</small></button>`).join("")}</div>
     ${cats.map(c=>`<div class="tlsec"><h3 style="--c:${c[3]}">${c[1]} ${esc(c[2])}</h3><div class="tfgrid">${c[4].map(card).join("")}</div></div>`).join("")}</section>`;
   host.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{S.taallamCat=b.dataset.cat;save();renderTaallamView(host)});
   host.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>tlOpen(+b.dataset.tl))}
