@@ -9,3 +9,10 @@ async def m():
     except Exception as e: print(v,e)
   for k,t in H.items(): await edge_tts.Communicate(t,"ar-SA-HamedNeural").save(f"out/{k}.mp3")
 asyncio.run(m())
+# child-like (pitch raised; no real Arabic child voices available for free)
+C={"child_girl1":("ar-SA-ZariyahNeural","+45Hz","-5%"),"child_girl2":("ar-EG-SalmaNeural","+45Hz","-5%"),"child_girl3":("ar-JO-SanaNeural","+40Hz","-5%"),"child_boy1":("ar-SA-HamedNeural","+70Hz","-5%"),"child_boy2":("ar-QA-MoazNeural","+70Hz","-5%"),"child_boy3":("ar-KW-FahedNeural","+70Hz","-5%")}
+async def c():
+  for k,(v,p,r) in C.items():
+    try: await edge_tts.Communicate(T,v,pitch=p,rate=r).save(f"out/{k}.mp3")
+    except Exception as e: print(k,e)
+asyncio.run(c())
