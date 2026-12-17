@@ -1,0 +1,12 @@
+name: vsamp
+on: {push: {branches: [vsamp]}}
+permissions: {contents: write}
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install edge-tts && python gen.py && ls out
+      - run: |
+          git config user.name bot; git config user.email bot@x
+          git add out && git commit -qm samples && git push origin HEAD:vsamp
