@@ -112,6 +112,23 @@ main{max-width:1500px;margin:0 auto;padding:clamp(10px,2vw,24px) clamp(10px,2.5v
 input[type=text]{font:inherit;padding:10px 14px;border-radius:14px;border:2px solid var(--line);width:100%}
 .link{direction:rtl;font-family:monospace;font-size:1.05rem;background:#f1f5f8;border-radius:12px;padding:10px;text-align:center;word-break:break-all;user-select:all}
 #qr{display:grid;place-items:center;margin:12px auto}#qr img,#qr canvas{width:200px;height:200px}
+/* التدريبات العامة */
+.prhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}.prhead h2{margin:0;font-size:clamp(1.4rem,3vw,2rem);background:linear-gradient(90deg,#e64980,#f59f00,#40c057,#228be6,#be4bdb);-webkit-background-clip:text;background-clip:text;color:transparent}
+.prbox{display:grid;gap:8px;background:#fff;border:2px solid var(--line);border-radius:22px;padding:12px 14px;margin-bottom:14px;box-shadow:0 6px 18px rgba(20,40,58,.06)}
+.prrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.prrow>b{min-width:78px;font-size:.95rem}
+.prc{--pc:#495057;padding:6px 14px;border-radius:999px;border:2px solid var(--pc);color:var(--pc);background:#fff;font-weight:800;font-size:.95rem;transition:transform .12s}
+.prc:hover{transform:translateY(-2px)}.prc.on{background:var(--pc);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.prtog{display:flex;align-items:center;gap:6px;font-weight:800;padding:6px 12px;border-radius:14px;background:#fff4e6;cursor:pointer}.prtog input{width:20px;height:20px}
+.prgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(120px,14vw,190px),1fr));gap:clamp(8px,1.2vw,14px)}
+.prgrid.let{grid-template-columns:repeat(auto-fill,minmax(clamp(84px,9vw,120px),1fr))}.prgrid.psent{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.prcard{position:relative;background:linear-gradient(180deg,#fff,var(--bg));border:3px solid var(--bd);border-radius:22px;padding:10px 8px;box-shadow:0 5px 0 var(--bd);font-family:var(--read);font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.7;animation:prin .45s backwards;transition:transform .15s}
+.prgrid.psent .prcard{font-size:clamp(1.4rem,2.8vw,2.1rem);text-align:center}
+.prcard:hover{transform:translateY(-3px) rotate(-1deg)}.prcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--bd)}
+.prcard.on{outline:5px solid #ffd43b;transform:scale(1.06)}.prcard.pop{animation:prpop .5s}
+.prz{position:absolute;top:4px;left:6px;font-family:system-ui;font-size:1rem;opacity:.55;padding:2px 6px;border-radius:8px;background:rgba(255,255,255,.8)}.prz:hover{opacity:1}
+@keyframes prin{from{opacity:0;transform:translateY(14px) scale(.9)}}@keyframes prpop{30%{transform:scale(1.15) rotate(2deg)}60%{transform:scale(.97)}}
+.prbig>div{max-width:min(1100px,96vw);text-align:center;background:linear-gradient(180deg,#fff,#fff9db)}
+.prbn{font-weight:800;color:var(--muted)}.prbt{font-family:var(--read);font-size:clamp(3rem,11vw,8rem);line-height:1.6;margin:10px 0 16px;word-break:break-word}
 /* celebrate */
 .fx{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
 .fx i{position:absolute;top:-40px;font-style:normal;font-size:2rem;animation:fall 1.6s ease-in forwards}
@@ -129,6 +146,7 @@ input[type=text]{font:inherit;padding:10px 14px;border-radius:14px;border:2px so
     <button class="pill" id="bHome" hidden>🗺️ المراحل</button>
     <button class="pill" id="bKid">👤 <span id="kidName">الصف كله</span> ▾</button>
     <span class="pill" id="stars" title="النجوم">⭐ <b id="starN">٠</b></span>
+    <button class="pill t" id="bPr">🎯 التدريبات العامة</button>
     <button class="pill" id="bRev">🔁 مراجعة</button>
     <button class="pill" id="bMin">⏱️ اختبار الدقيقة</button>
     <button class="pill y" id="bShare">📤 لولي الأمر</button>
@@ -136,6 +154,7 @@ input[type=text]{font:inherit;padding:10px 14px;border-radius:14px;border:2px so
 </header>
 <main id="app"></main>
 <script src="data.js?v=1"></script>
+<script src="noor.js?v=1"></script>
 <script>
 "use strict";
 const Q=window.QD,$=s=>document.querySelector(s),ar=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
@@ -158,9 +177,9 @@ function addErr(x,d){const k=K();k.err[x]=Math.max(0,(k.err[x]||0)+d);if(!k.err[
 const AU={map:null,urls:{},el:new Audio(),tok:0};
 const vkey=t=>String(t||"").replace(/[.؟?!:،]+/g,"").replace(/\s+/g," ").trim().normalize("NFC");
 const voiceP=fetch("voice.json?v=1").then(r=>r.ok?r.json():null).then(d=>{AU.map=(d&&d.items)||{}}).catch(()=>{AU.map={}});
-function clipUrl(k){if(AU.urls[k])return AU.urls[k];const it=AU.map&&AU.map[k];if(!it)return null;const bs=atob(it.b64),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);return AU.urls[k]=URL.createObjectURL(new Blob([u],{type:it.type||"audio/mpeg"}))}
+function clipUrl(k){if(AU.urls[k])return AU.urls[k];const it=(AU.map&&AU.map[k])||(AU.noor&&AU.noor[k]);if(!it)return null;const bs=atob(it.b64),u=new Uint8Array(bs.length);for(let i=0;i<bs.length;i++)u[i]=bs.charCodeAt(i);return AU.urls[k]=URL.createObjectURL(new Blob([u],{type:it.type||"audio/mpeg"}))}
 function stopSay(){AU.tok++;try{AU.el.pause()}catch(e){}}
-async function say(t){const tok=++AU.tok;if(!AU.map)await voiceP;if(tok!==AU.tok)return;const k=vkey(t);const u=clipUrl(k);
+async function say(t){const tok=++AU.tok;if(!AU.map)await voiceP;if(view.v==="practice"&&!AU.noor)await loadNoorVoice();if(tok!==AU.tok)return;const k=vkey(t);const u=clipUrl(k);
   if(!u){/* داخل روضة الدروس: نستعمل حزم حامد في البرنامج الأم */try{if(window.parent!==window&&window.parent.speak){await window.parent.speak(t);return}}catch(e){}return}
   try{AU.el.pause()}catch(e){}AU.el.src=u;await new Promise(res=>{AU.el.onended=AU.el.onerror=res;AU.el.play().catch(res)})}
 async function sayList(list,on){const tok=AU.tok+1;for(let i=0;i<list.length;i++){on&&on(i);await say(list[i]);if(AU.tok!==tok)return false;await new Promise(r=>setTimeout(r,250))}on&&on(-1);return true}
@@ -184,8 +203,8 @@ const stCount=st=>{const s=K().st[st.id]||{};return stations(st).filter(x=>s[x[0
 let view={v:"map"};
 function drawTop(){$("#kidName").textContent=K().name;$("#starN").textContent=ar(K().stars||0);$("#bHome").hidden=view.v==="map"}
 function go(v){stopSay();view=v;drawTop();render();window.scrollTo({top:0})}
-function render(){const A=$("#app");({map:vMap,stage:vStage,minute:vMinute,review:vReview})[view.v](A)}
-$("#bHome").onclick=()=>go({v:"map"});$("#bMin").onclick=()=>go({v:"minute"});$("#bRev").onclick=()=>go({v:"review"});
+function render(){const A=$("#app");({map:vMap,stage:vStage,minute:vMinute,review:vReview,practice:vPractice})[view.v](A)}
+$("#bHome").onclick=()=>go({v:"map"});$("#bMin").onclick=()=>go({v:"minute"});$("#bRev").onclick=()=>go({v:"review"});$("#bPr").onclick=()=>go({v:"practice"});
 $("#bKid").onclick=dlgKids;$("#bShare").onclick=dlgShare;
 
 function vMap(A){const k=K();let next=ST.find(st=>stCount(st)<stations(st).length);
@@ -394,8 +413,54 @@ function dlgShare(){const d=document.createElement("div");d.className="dlg";
   const mk=()=>{try{new QRCode(d.querySelector("#qr"),{text:SHARE_URL,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});d.querySelector("#qrt").hidden=false}catch(e){}};
   if(window.QRCode)mk();else{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=mk;document.head.appendChild(s)}}
 
+
+/* ========== 🎯 التدريبات العامة (نور البيان + مراحل أقرأ وأكتب) ========== */
+let NOORP=null;
+function loadNoorVoice(){if(!NOORP)NOORP=fetch("voice-noor.json?v=1").then(r=>r.ok?r.json():null).then(d=>{AU.noor=(d&&d.items)||{}}).catch(()=>{AU.noor={}});return NOORP}
+const PAL=["#ff6b6b","#f59f00","#40c057","#228be6","#be4bdb","#fd7e14","#12b886","#e64980","#4c6ef5","#fab005"];
+const CARDBG=[["#fff0f6","#f783ac"],["#fff4e6","#ffa94d"],["#ebfbee","#69db7c"],["#e7f5ff","#74c0fc"],["#f3f0ff","#b197fc"],["#fff9db","#ffd43b"],["#e6fcf5","#63e6be"],["#fff5f5","#ff8787"]];
+function colorize(t){let k=0;return t.split(" ").map(w=>Q.graphemes(w).map(g=>/[\u0621-\u064A]/.test(g)?`<span style="color:${PAL[(k++)%PAL.length]}">${esc(g)}</span>`:esc(g)).join("")).join(" ")}
+const PR=()=>{if(!DB.pr)DB.pr={};const D0={src:"noor",unit:"all",type:"words",len:"all",color:true};for(const k in D0)if(DB.pr[k]==null)DB.pr[k]=D0[k];return DB.pr};
+function prItems(){const P=PR(),out=[];
+  if(P.src==="noor"){const U=NOOR.units.filter(u=>P.unit==="all"||u.id===P.unit);U.forEach(u=>{const a=P.type==="letters"?NOOR.syl(u):P.type==="sent"?u.S:u.W;a.forEach(x=>out.push(x))})}
+  else{ST.forEach((st,i)=>{if(P.unit!=="all"&&String(st.id)!==P.unit)return;const a=P.type==="letters"?sylsFor(st,i):P.type==="sent"?st.S:st.W.map(x=>x[0]).concat(st.pairs);a.forEach(x=>out.push(x))})}
+  let L=[...new Set(out)];
+  if(P.type==="words"&&P.len!=="all")L=L.filter(w=>{const n=Q.graphemes(w).length;return P.len==="3"?n<=3:P.len==="45"?n>=4&&n<=5:n>=6});
+  return L}
+function vPractice(A){const P=PR();loadNoorVoice();
+  if(!view.items){let L=prItems();view.items=(view.shuf?shuffle(L):L).slice(0,60);view.total=L.length}
+  const units=P.src==="noor"?NOOR.units.map(u=>[u.id,u.ic+" "+u.t,u.c]):ST.map(s=>[String(s.id),ar(s.id)+" · "+s.t,HC[s.h].replace(/var\(--(.)\)/,(m,x)=>({f:"#e8590c",d:"#1971c2",k:"#2b8a3e",s:"#9c36b5"}[x]))]);
+  const chip=(grp,v,label,on,col)=>`<button class="prc${on?" on":""}" data-g="${grp}" data-v="${esc(v)}" ${col?`style="--pc:${col}"`:""}>${label}</button>`;
+  A.innerHTML=`<div class="prhead"><h2>🎯 التدريبات العامة</h2><span class="muted">اختر، ثم المس أي بطاقة ليقرأها حامد — أو كبّرها على السبورة</span></div>
+   <div class="prbox">
+    <div class="prrow"><b>📚 المصدر</b>${chip("src","noor","📗 نور البيان",P.src==="noor","#2b8a3e")}${chip("src","qiraa","🚀 مراحل أقرأ وأكتب",P.src==="qiraa","#e8590c")}</div>
+    <div class="prrow"><b>📖 الدرس</b>${chip("unit","all","🌈 الكل",P.unit==="all","#495057")}${units.map(([v,l,c])=>chip("unit",v,esc(l),P.unit===v,c)).join("")}</div>
+    <div class="prrow"><b>🧩 النوع</b>${chip("type","letters","🔤 حروف",P.type==="letters","#be4bdb")}${chip("type","words","📝 كلمات",P.type==="words","#228be6")}${chip("type","sent","💬 جمل",P.type==="sent","#f59f00")}</div>
+    ${P.type==="words"?`<div class="prrow"><b>📏 الطول</b>${chip("len","all","الكل",P.len==="all","#495057")}${chip("len","3","حتى ٣ أحرف",P.len==="3","#12b886")}${chip("len","45","٤–٥ أحرف",P.len==="45","#4c6ef5")}${chip("len","6","٦ فأكثر",P.len==="6","#e64980")}</div>`:""}
+    <div class="prrow"><button class="btn y" id="prShuf">🔀 اخلط</button><button class="btn t" id="prAll">▶ اقرأ الكل</button><button class="btn" id="prRnd">🎲 بطاقة عشوائية</button>
+      <label class="prtog"><input type="checkbox" id="prCol" ${P.color?"checked":""}> 🎨 تلوين الحروف بالهجاء</label><span class="muted small">${ar(view.items.length)} بطاقة${view.total>view.items.length?` من ${ar(view.total)}`:""}</span></div>
+   </div>
+   <div class="prgrid ${P.type==="sent"?"psent":P.type==="letters"?"let":""}">${view.items.map((t,i)=>{const bg=CARDBG[i%CARDBG.length];return `<button class="prcard" data-i="${i}" style="--bg:${bg[0]};--bd:${bg[1]};animation-delay:${Math.min(i,30)*25}ms"><span class="prt">${P.color?colorize(t):esc(t)}</span><span class="prz" data-z="${i}" title="كبّر">⤢</span></button>`}).join("")||`<p class="muted">لا توجد بطاقات بهذا الاختيار — جرّب طولًا أو درسًا آخر.</p>`}</div>`;
+  A.querySelectorAll(".prc").forEach(b=>b.onclick=()=>{const g=b.dataset.g;P[g]=b.dataset.v;if(g==="src")P.unit="all";save();view.items=null;render()});
+  $("#prCol").onchange=e=>{P.color=e.target.checked;save();render()};
+  $("#prShuf").onclick=()=>{view.shuf=true;view.items=null;render();say("هَيَّا نَبْدَأُ")};
+  const cards=[...A.querySelectorAll(".prcard")];
+  cards.forEach(c=>c.onclick=e=>{const i=+c.dataset.i;if(e.target.closest("[data-z]")){prBig(i);return}c.classList.remove("pop");void c.offsetWidth;c.classList.add("pop");say(view.items[i])});
+  $("#prAll").onclick=()=>sayList(view.items,k=>cards.forEach((c,j)=>c.classList.toggle("on",j===k)));
+  $("#prRnd").onclick=()=>prBig(Math.random()*view.items.length|0)}
+function prBig(i){if(!view.items||!view.items.length)return;const P=PR();const d=document.createElement("div");d.className="dlg prbig";
+  const draw=()=>{const t=view.items[i];d.innerHTML=`<div><div class="prbn">${ar(i+1)} / ${ar(view.items.length)}</div><div class="prbt">${P.color?colorize(t):esc(t)}</div>
+    <div class="row"><button class="btn t big" id="bs">🔊 استمع</button><button class="btn y big" id="bok">⭐ قرأها صحيحة</button><button class="btn big" id="bno">🔁 يحتاج تدريب</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="bnx">التالي ←</button><button class="btn" id="bpv">→ السابق</button><button class="btn" id="bcl">✕ إغلاق</button></div></div>`;
+    d.querySelector("#bs").onclick=()=>say(t);d.querySelector("#bcl").onclick=()=>{stopSay();d.remove()};
+    d.querySelector("#bnx").onclick=()=>{i=(i+1)%view.items.length;draw();say(view.items[i])};d.querySelector("#bpv").onclick=()=>{i=(i-1+view.items.length)%view.items.length;draw();say(view.items[i])};
+    d.querySelector("#bok").onclick=()=>{const k=K();k.stars=(k.stars||0)+1;addErr(t,-1);save();drawTop();fx(14);praise();setTimeout(()=>{i=(i+1)%view.items.length;draw()},900)};
+    d.querySelector("#bno").onclick=()=>{addErr(t,1);toast("أُضيفت إلى المراجعة الذكية");say(t)}};
+  draw();d.onclick=e=>{if(e.target===d){stopSay();d.remove()}};document.body.appendChild(d);say(view.items[i])}
+
 addEventListener("keydown",e=>{if(e.key==="Escape"){const d=document.querySelector(".dlg");if(d)d.remove()}});
 addEventListener("resize",()=>{if(view.v==="stage"&&view.stn==="write"){clearTimeout(window.__rz);window.__rz=setTimeout(render,300)}});
+if(location.hash==="#practice")view={v:"practice"};
 drawTop();render();
 </script>
 </body>

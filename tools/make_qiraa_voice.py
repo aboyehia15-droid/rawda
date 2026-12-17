@@ -2,10 +2,11 @@
 تُعاد مقاطع الحروف الموجودة في voices/edge-hamed*.json كما هي، ويُولَّد الباقي مجانًا بـ edge-tts (ar-SA-HamedNeural)."""
 import asyncio, base64, json, os, sys, tempfile
 import edge_tts
-items = json.load(open("tools/voice-items-qiraa.json", encoding="utf-8"))
+ITEMS = os.environ.get("ITEMS", "tools/voice-items-qiraa.json"); OUT = os.environ.get("OUT", "qiraa/voice.json"); PID = os.environ.get("PID", "qiraa-hamed")
+items = json.load(open(ITEMS, encoding="utf-8"))
 VOICE = "ar-SA-HamedNeural"
 have = {}
-for f in ("voices/edge-hamed.json", "voices/edge-hamed-dars.json"):
+for f in ("voices/edge-hamed.json", "voices/edge-hamed-dars.json", "qiraa/voice.json"):
     try: have.update(json.load(open(f, encoding="utf-8")).get("items", {}))
     except Exception as e: print("skip", f, e)
 sem = asyncio.Semaphore(6)
@@ -31,7 +32,7 @@ async def main():
         await asyncio.gather(*(one(k, t, td, out) for k, t in items))
     reused = sum(1 for k, _ in items if k in have)
     if len(out) < len(items) * 0.97: sys.exit(f"only {len(out)}/{len(items)}")
-    json.dump({"format": "rawda-voice-pack", "version": 1, "id": "qiraa-hamed", "voice": "حامد", "items": out},
-              open("qiraa/voice.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"qiraa: {len(out)}/{len(items)} clips ({reused} reused), {os.path.getsize('qiraa/voice.json')/1e6:.2f} MB")
+    json.dump({"format": "rawda-voice-pack", "version": 1, "id": PID, "voice": "حامد", "items": out},
+              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"{OUT}: {len(out)}/{len(items)} clips ({reused} reused), {os.path.getsize(OUT)/1e6:.2f} MB")
 asyncio.run(main())

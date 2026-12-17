@@ -2,7 +2,7 @@ name: صوت حامد لبرنامج أقرأ وأكتب
 on:
   push:
     branches: [main]
-    paths: ['tools/make_qiraa_voice.py', 'tools/voice-items-qiraa.json', '.github/workflows/qiraa-voice.yml']
+    paths: ['tools/make_qiraa_voice.py', 'tools/voice-items-qiraa.json', 'tools/voice-items-noor.json', '.github/workflows/qiraa-voice.yml']
   workflow_dispatch:
 concurrency: {group: qiraa-voice, cancel-in-progress: true}
 permissions: {contents: write}
@@ -16,11 +16,13 @@ jobs:
         with: {python-version: '3.11'}
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && pip install -q edge-tts
       - run: python tools/make_qiraa_voice.py
+      - run: python tools/make_qiraa_voice.py
+        env: {ITEMS: tools/voice-items-noor.json, OUT: qiraa/voice-noor.json, PID: noor-hamed}
       - name: Commit the pack
         run: |
           git config user.name "aboyehia15-droid"
           git config user.email "aboyehia15-droid@users.noreply.github.com"
-          git add qiraa/voice.json
+          git add qiraa/voice.json qiraa/voice-noor.json
           git diff --cached --quiet && exit 0
           git commit -m "صوت حامد لبرنامج «أقرأ وأكتب»"
           git pull --rebase -q origin main
