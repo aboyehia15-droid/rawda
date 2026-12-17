@@ -4127,7 +4127,7 @@ const TL_WIDE=[59,60,61,62,63,71],TL_LOCAL=[19],TL_CLIP=i=>TL_LOCAL.includes(i)?
 const TL_THANKS={19:"🌹 شكر وتقدير: التصميم الأصلي للمدرسة القرآنية الوقفية، والتسجيل الصوتي من صفحة تلاوات ليبية — جزاهم الله خيرًا"};
 const TL={cur:null};
 /* ===== حفظ الأبيات: ترقيم أبيات المتن، واختيار «من بيت إلى بيت» وتكرار كل بيت والمقطع كله ===== */
-const TL_HIFZ={19:"taallam/tuhfa.json?v=1"};let HZD=null,HZ=null;
+const TL_HIFZ={19:"taallam/tuhfa.json?v=2"};let HZD=null,HZ=null;
 function hifzInit(i,V,host){const box=host.querySelector("#hzBox");if(!box)return;
   (HZD?Promise.resolve(HZD):fetch(TL_HIFZ[i]).then(r=>r.json()).then(d=>HZD=d)).then(D=>hifzUI(D,V,host)).catch(()=>{box.innerHTML='<p class="muted">تعذّر تحميل الأبيات — تأكد من الاتصال بالإنترنت.</p>'})}
 function hifzUI(D,V,host){const box=host.querySelector("#hzBox"),N=D.v.length,q=x=>host.querySelector(x);
@@ -4159,12 +4159,12 @@ function hifzUI(D,V,host){const box=host.querySelector("#hzBox"),N=D.v.length,q=
     const cv=q("#hzCover");if(cv)cv.hidden=!P.hide};
   const setRange=(a,b)=>{P.from=a;P.to=b;q("#hzFrom").value=a;q("#hzTo").value=b;save2();sum()};
   const stop=(msg)=>{if(HZ){HZ.on=false;clearTimeout(HZ.t);cancelAnimationFrame(HZ.raf)}HZ=null;try{V.pause()}catch(e){}q("#hzGo").disabled=false;q("#hzStop").disabled=true;const bd=q("#hzBadge");if(bd)bd.hidden=true;const cv=q("#hzCover");if(cv)cv.hidden=true;if(msg)flash(msg,"ok")};
-  const seek=n=>{const v=D.v[n-1];V.currentTime=v[0];V.play().catch(()=>{})};
+  const seek=n=>{const v=D.v[n-1];if(HZ)HZ.wait=true;V.currentTime=v[0];const go=()=>{V.removeEventListener("seeked",go);if(HZ)HZ.wait=false;V.play().catch(()=>{})};if(V.seeking)V.addEventListener("seeked",go);else go()};
   const loop=()=>{if(!HZ||!HZ.on)return;if(!document.contains(V)){stop();return}const v=D.v[HZ.cur-1];
-    if(!HZ.wait&&!V.paused&&V.currentTime>=v[1]){HZ.r++;let nx=HZ.cur;
+    if(!HZ.wait&&!V.paused&&V.currentTime>=v[1]-0.06){V.pause();HZ.r++;let nx=HZ.cur;
       if(HZ.r>=P.rep){HZ.r=0;nx=HZ.cur+1;if(nx>P.to){HZ.rr++;if(P.all===0||HZ.rr<P.all)nx=P.from;else{card(HZ.cur,P.rep-1,HZ.rr-1);stop("أحسنتم! انتهى التكرار — بارك الله فيكم");return}}}
       const go=()=>{if(!HZ||!HZ.on)return;HZ.wait=false;HZ.cur=nx;card(HZ.cur,HZ.r,HZ.rr);seek(HZ.cur)};
-      if(P.gap>0){HZ.wait=true;V.pause();card(HZ.cur,HZ.r,HZ.rr,true);HZ.t=setTimeout(go,P.gap*1000)}else go()}
+      if(P.gap>0){HZ.wait=true;card(HZ.cur,HZ.r,HZ.rr,true);HZ.t=setTimeout(go,P.gap*1000)}else go()}
     HZ.raf=requestAnimationFrame(loop)};
   const start=(a,b)=>{if(a!=null)setRange(a,b);stop();HZ={on:true,cur:P.from,r:0,rr:0,wait:false};q("#hzGo").disabled=true;q("#hzStop").disabled=false;card(HZ.cur,0,0);seek(HZ.cur);loop();
     const w=q("#tlW");if(w&&w.getBoundingClientRect().top<0)w.scrollIntoView({behavior:"smooth",block:"start"})};
