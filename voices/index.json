@@ -12,6 +12,18 @@
   "size": 45278706
  },
  {
+  "name": "edge-salma-dars.json",
+  "path": "voices/edge-salma-dars.json",
+  "sha": "9a96345fb62ebf69d809f329641388623d5959b7",
+  "size": 27374875
+ },
+ {
+  "name": "edge-salma.json",
+  "path": "voices/edge-salma.json",
+  "sha": "b17107bc138a208142bf0ec14e5a75e4583f4332",
+  "size": 30532945
+ },
+ {
   "name": "edge-zariyah.json",
   "path": "voices/edge-zariyah.json",
   "sha": "760794f223f960c73cc4248e0d42d86d4f0f5efa",
