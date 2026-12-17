@@ -24,6 +24,18 @@
   "size": 30532945
  },
  {
+  "name": "edge-sana-dars.json",
+  "path": "voices/edge-sana-dars.json",
+  "sha": "cd0958f1105790b689293515d553f641ce5d683c",
+  "size": 28646049
+ },
+ {
+  "name": "edge-sana.json",
+  "path": "voices/edge-sana.json",
+  "sha": "21d041d0893f73275fde81731eab5c9b1ae8c249",
+  "size": 31956695
+ },
+ {
   "name": "edge-zariyah.json",
   "path": "voices/edge-zariyah.json",
   "sha": "760794f223f960c73cc4248e0d42d86d4f0f5efa",
